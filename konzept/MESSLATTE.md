@@ -1,6 +1,6 @@
 # Messlatte: Knetwelt als gerenderte 3D-Modelle
 
-Stand 27.12.2026, dritte Fassung von Pidi, zweite der Gebäude. Ercan hat am 27.12.2026 Weg B aus `KNETWELT_ANALYSE.md` freigegeben („ja beides“): 3D-Modelle, zu Bildern gerendert, zuerst eine Messlatte.
+Stand 27.12.2026, vierte Fassung von Pidi, zweite der Gebäude. Ercan hat am 27.12.2026 Weg B aus `KNETWELT_ANALYSE.md` freigegeben („ja beides“): 3D-Modelle, zu Bildern gerendert, zuerst eine Messlatte.
 
 **Ansehen:** https://ercan1987.github.io/pidis-laufen-los/?insel=1&knete=2
 Bilder: `stil/messlatte/messlatte.jpg` (Tafel), `stil/messlatte/pidi_bewegungen.gif` (Vorschau der Bewegung). Entwurf der Bedienung: `bedienung/`.
@@ -16,7 +16,7 @@ Daraus die zweite Fassung.
 „Ok, Gebäude sind in diesem Format spitze. Pidis gefallen mir leider immer noch nicht. Immer noch weit weg vom Original.“
 
 - **Gebäude: Güte und Format sind damit freigegeben.** Haus, Apfelbaum und Kapsel der zweiten Fassung sind das Muster für alle weiteren Modelle
-- **Pidi: dritte Fassung gebaut (27.12.2026, online).** Sein Urteil dazu und zum Entwurf der Bedienung steht aus
+- Pidi: dritte Fassung gebaut, von Ercan nicht angenommen (siehe unten). **Vierte Fassung online, sein Urteil dazu und zum Entwurf der Bedienung steht aus**
 
 ## Pidi, dritte Fassung
 
@@ -32,7 +32,29 @@ Jetzt, mit W = Körperbreite:
 - **Flachere Aufnahme nur für Pidi:** Kamera 14° über der Waagerechten statt 30° (`PIDI_NEIG = 76`). So sieht man ihn von vorn wie in der Vorlage. Sein Schatten wird weiter in der Schrägsicht des Spiels gerendert und weich gezeichnet
 - Im Spiel steht er mit `PIDI_K4 = .8`
 
-Geblieben ist die stufenlos gerechnete Bewegung der zweiten Fassung (16 Haltungen plus Schatten).
+Geblieben ist die stufenlos gerechnete Bewegung der zweiten Fassung.
+
+## Ercans Urteil zur dritten Fassung von Pidi (27.12.2026)
+
+Er hat seine Zeichnung geschickt (dieselbe wie `stil/vorlage_pidi.png`, erste Figur) und festgelegt:
+- **Die Zeichnung ist die Ursprungsform.** Klassischer Körperbau, die Figuren können sich aber stark verformen, wie richtige Knete
+- Die Hände kleben nicht am Körper, sie sind getrennt wie bei „Rayman“. Sie haben eine Faust wie im Concept Art
+- Ein Auge ist leicht größer als das andere
+- Die Augenbrauen müssen perfekt der Vorlage entsprechen
+
+## Pidi, vierte Fassung (27.12.2026, online)
+
+Die Zeichnung wird vermessen und in Knete nachgebaut, nichts mehr nach Augenmaß:
+- `tools/blender/vorlage_messen.py` misst in der Zeichnung den Körperumriss Zeile für Zeile, beide Augen (vorn 128 × 177 Pixel, hinten rund 108 × 149), Pupillen, Lichtpunkte, die Brauen Spalte für Spalte mit ihrer Dicke, Mund, Hand und die Farben. Ergebnis: `tools/blender/pidi_vorlage.json`
+- `knete3d.py` baut daraus den Körper: Quer zur Blickrichtung des Spielbilds folgt jede Schicht genau der Zeichnung (Breite und Mitte), in der Tiefe ist sie ruhig und rund. Augen, Pupillen, Lichter, Brauen und Mund werden aus Sicht der Kamera auf den Körper gesetzt (`auf_haut`). Im Bild liegt damit alles dort, wo es in der Zeichnung liegt
+- Die Brauen sind Keile wie gezeichnet: innen dick, außen spitz, die vordere länger. Das vordere Auge ist größer
+- Mund oben gerade, unten rund, mit Zunge. Farben aus der Zeichnung, Hände dunkler als der Körper
+- **Hände:** eigene Bilder (`pidi_hand_v`, `pidi_hand_h`), Fäuste mit Fingerrillen und Daumen. Im Spiel schweben sie frei neben dem Körper, Ruheplatz wie in der Zeichnung und ein Stück abgerückt. Sie ziehen dem Körper beim Hüpfen nach, pendeln, stützen beim Tragen den Turm, greifen beim Pflücken nach oben und halten beim Bauen den Hammer
+- **Verformen wie Knete:** Stauchen bis 73 %, Strecken bis 115 %, stufenlos (`Insel.pidi_form`)
+- Bilder: Körper in 7 Fassungen (offen, Blinzeln halb und zu, Blick links, rechts, hoch, von hinten), 2 Fäuste, Schatten
+- Prüfbild: Zeichnung halb durchsichtig über das Modell gelegt (auf der Tafel `stil/messlatte/messlatte.jpg`, „Übereinandergelegt“). Umriss, Augen, Pupillen, Brauen und Mund decken sich. Unten ist das Modell etwas runder, weil die Kamera 14° von oben schaut
+
+Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht) und die Form der Faust (nach dem Knet-Blatt).
 
 ## Was in der zweiten Fassung anders ist
 
@@ -47,7 +69,7 @@ Geblieben ist die stufenlos gerechnete Bewegung der zweiten Fassung (16 Haltunge
 
 ## So entsteht ein Bild
 
-1. `pip install bpy` (Blender als Python-Modul, 5.3), dann `python tools/blender/knete3d.py haus baum kapsel apfel stamm brett stern hammer pidi`. Einzelne Pidi-Bilder: `PIDI_NUR=v_a0,schatten python tools/blender/knete3d.py pidi`. Schnell zum Ansehen: `--probe`
+1. Pidi: zuerst `python tools/blender/vorlage_messen.py` (nur nötig, wenn sich die Zeichnung ändert). Dann `pip install bpy` (Blender als Python-Modul, 5.3) und `python tools/blender/knete3d.py haus baum kapsel apfel stamm brett stern hammer pidi`. Einzelne Pidi-Bilder: `PIDI_NUR=v_a0,schatten python tools/blender/knete3d.py pidi`. Schnell zum Ansehen: `--probe`
 2. Kamera und Licht sind für alle gleich: Schrägsicht 30° von oben, 45° gedreht, ohne Fluchtpunkt. Eine Einheit ist ein Feld
 3. Bausteine für Einzelheiten: `blume`, `gras`, `stein`, `busch`, `pilz`, `reif` (Ring), `stab`, `bogen` (Wurst entlang von Punkten), `halbkugel`
 4. Größen: Feldbilder 896 × 1024 (Feldmitte bei 384 | 800), Pidi 320 × 384 (Standpunkt bei 160 | 330), Waren 288 × 288, alles vierfach

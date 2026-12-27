@@ -709,7 +709,7 @@ func _male_pidi(c: CanvasItem, p: Dorf.Pidi) -> void:
 	if not p.pfad.is_empty(): h = absf(sin(zeit * 11 + p.id)) * 6
 	elif werkelt: h = absf(sin(zeit * 8 + p.id)) * 9
 	var farbe := Color(.78, .84, 1) if p.heim and p.heim.hungrig else Color.WHITE
-	if Mal.ist_k4("pidi_v_a0"):
+	if Mal.ist_k4("pidi_v"):
 		_male_pidi_k4(c, p, fuss, werkelt)
 		return
 	Mal.schatten(c, fuss, 34)
@@ -723,8 +723,9 @@ func _male_pidi(c: CanvasItem, p: Dorf.Pidi) -> void:
 const PIDI_K4 := .8      # so groß steht das gerenderte Modell im Dorf
 var _pk := {}            # je Pidi: [Drehung -1 bis 1, Schwung 0 bis 1, letzte Zeit]
 
-## Pidi als gerendertes Modell ohne Beine. Gerendert sind nur Haltungen (Arme, Lider, Blick, vorn und hinten).
-## Hüpfen, Stauchen, Strecken, Neigen, Atmen und Umdrehen rechnet das Spiel in jedem Bild neu: Das läuft stufenlos.
+## Pidi als gerendertes Modell nach Ercans Zeichnung. Gerendert sind nur der Körper (Lider, Blick, vorn, hinten), die Faust und der Schatten.
+## Alles andere rechnet das Spiel in jedem Bild neu, es läuft stufenlos: Hüpfen, Stauchen und Strecken wie Knete, Neigen, Atmen, Umdrehen.
+## Die Hände schweben frei neben dem Körper (wie bei Rayman) und ziehen ihm beim Hüpfen nach.
 func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) -> void:
 	var laeuft := not p.pfad.is_empty()
 	var z: Array = _pk.get(p.id, [p.blick, 0.0, zeit])
@@ -737,38 +738,69 @@ func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) ->
 	var schwung := float(z[1])
 	var trag := p.zahl > 0
 	var t := zeit + p.id * .37
-	var f := pidi_form(t, schwung, trag)       # [Höhe 0 bis 1, Streckung, Neigung]
+	var f := pidi_form(t, schwung, trag)                 # [Höhe 0 bis 1, Streckung, Neigung]
+	var f2 := pidi_form(t - .085, schwung, trag)         # die Hände ziehen dem Körper nach
+	var hub := 9.0 if trag else 15.0
 	var hoch := float(f[0])
-	var sprung := hoch * (9.0 if trag else 15.0) * schwung
+	var sprung := hoch * hub * schwung
 	var s := float(f[1])
-	var neig := float(f[2]) * signf(dreh)
-	var seite := "h" if p.hoch and laeuft else "v"
-	var n := "a%d" % clampi(roundi(hoch * schwung * 4.0), 0, 4)
-	if trag: n = "trag"
-	elif seite == "v" and schwung < .05:
-		# steht: blinzelt alle paar Sekunden, schaut sich ab und zu um
-		var tb := fposmod(t, 3.1 + (p.id % 5) * .37)
-		var tg := fposmod(t, 7.3 + (p.id % 3))
-		if tb < .05 or (tb >= .11 and tb < .16): n = "zu1"
-		elif tb < .11: n = "zu2"
-		elif tg > 5.0 and tg < 5.9: n = "l"
-		elif tg > 6.2 and tg < 6.9: n = "r"
-	var g := Vector2(Mal.kopf_k4.bild[0], Mal.kopf_k4.bild[1])
-	var feld := Rect2(-Vector2(Mal.kopf_k4.stand[0], Mal.kopf_k4.stand[1]), g)
+	var ri := 1.0 if dreh >= 0.0 else -1.0
+	var neig := float(f[2]) * ri
+	var hinten := p.hoch and laeuft
+	var n := "pidi_h" if hinten else "pidi_v"
+	if not hinten:
+		if trag: n = "pidi_v_hoch"       # schaut zum Turm hoch
+		elif schwung < .05:
+			# steht: blinzelt alle paar Sekunden, schaut sich ab und zu um
+			var tb := fposmod(t, 3.1 + (p.id % 5) * .37)
+			var tg := fposmod(t, 7.3 + (p.id % 3))
+			if tb < .05 or (tb >= .11 and tb < .16): n = "pidi_v_zu1"
+			elif tb < .11: n = "pidi_v_zu2"
+			elif tg > 5.0 and tg < 5.9: n = "pidi_v_l"
+			elif tg > 6.2 and tg < 6.9: n = "pidi_v_r"
+	var m: Dictionary = Mal.kopf_k4
+	var k := PIDI_K4
+	var feld := Rect2(-Vector2(m.stand[0], m.stand[1]), Vector2(m.bild[0], m.bild[1]))
 	# Schatten: wandert mit der Sprunghöhe vom Körper weg und wird kleiner und blasser
-	c.draw_set_transform(fuss + Vector2(sprung * .55, -sprung * .2), 0, Vector2.ONE * PIDI_K4 * (1.0 - .2 * hoch * schwung))
+	c.draw_set_transform(fuss + Vector2(sprung * .55, -sprung * .2), 0, Vector2.ONE * k * (1.0 - .2 * hoch * schwung))
 	c.draw_texture_rect(Mal.bild("pidi_schatten"), feld, false, Color(1, 1, 1, 1.0 - .35 * hoch * schwung))
-	var breit := signf(dreh) * (.6 + .4 * absf(dreh)) / sqrt(s)      # beim Umdrehen kurz schmal, nie ein Strich
-	c.draw_set_transform(fuss - Vector2(0, sprung), neig, Vector2(breit, s) * PIDI_K4)
-	c.draw_texture_rect(Mal.bild("pidi_%s_%s" % [seite, n]), feld, false)
+	# Hände: Ruheplatz wie in der Zeichnung, ein Stück vom Körper abgerückt. x zeigt in Blickrichtung
+	var nach := float(f2[0]) * hub * schwung * 1.25
+	var schweb := sin(t * 2.3) * 1.3 * (1.0 - schwung)
+	var pendel := sin(t * TAU / (.5 if trag else .46)) * 2.5 * schwung
+	var nah := (Vector2(m.nah[0], m.nah[1]) + Vector2(-7 + pendel, 1 + schweb)) * k - Vector2(0, nach)
+	var fern := (Vector2(m.fern[0], m.fern[1]) + Vector2(5 - pendel, -schweb)) * k - Vector2(0, nach)
+	if hinten:
+		nah = Vector2(-27, m.nah[1] + schweb) * k - Vector2(0, nach)
+		fern = Vector2(27, m.nah[1] - schweb) * k - Vector2(0, nach)
+	var kopf := float(m.kopf) * s * k + sprung
+	if trag:                       # stützen den Turm auf dem Kopf
+		nah = Vector2(-13 * k, -kopf - 5)
+		fern = Vector2(13 * k, -kopf - 7)
+	elif p.tat == "baue": nah = Vector2(21 * k, -30 * k - sprung + sin(zeit * 14) * 3)
+	elif p.tat == "pfluecke":      # greifen abwechselnd nach oben
+		nah = Vector2(13, -50 + sin(t * 9.0) * 5) * k
+		fern = Vector2(23, -46 - sin(t * 9.0) * 5) * k
+	var hand := Mal.bild("pidi_hand_h" if hinten else "pidi_hand_v")
+	var hg := float(m.hand)
+	if hinten: _male_hand(c, hand, fuss, nah, dreh, ri, k, hg)
+	_male_hand(c, hand, fuss, fern, dreh, ri, k * (1.0 if hinten else .82), hg)
+	var breit := ri * (.6 + .4 * absf(dreh)) / sqrt(s)      # beim Umdrehen kurz schmal, nie ein Strich
+	c.draw_set_transform(fuss - Vector2(0, sprung), neig, Vector2(breit, s) * k)
+	c.draw_texture_rect(Mal.bild(n), feld, false)
 	c.draw_set_transform(Vector2.ZERO)
 	if trag:
-		var kopf := float(Mal.kopf_k4.kopf) * s * PIDI_K4 + sprung
 		var b := Mal.bild("d_" + p.ding)
-		for k in p.zahl:
-			var wack := sin(t * 9.0 - k * .7) * .9 * (k + 1) * schwung           # der Turm schwankt, oben mehr als unten
-			c.draw_texture_rect(b, Rect2(fuss + Vector2(-11 + wack, -kopf - 19 - k * 13), Vector2(22, 22)), false)
-	if p.tat == "baue": Mal.mitte(c, "z_hammer", fuss + Vector2(24 * p.blick, -34 - sprung), 30, Color.WHITE, Vector2.ONE, sin(zeit * 14) * .6)
+		for i in p.zahl:
+			var wack := sin(t * 9.0 - i * .7) * .9 * (i + 1) * schwung           # der Turm schwankt, oben mehr als unten
+			c.draw_texture_rect(b, Rect2(fuss + Vector2(-11 + wack, -kopf - 19 - i * 13), Vector2(22, 22)), false)
+	if not hinten: _male_hand(c, hand, fuss, nah, dreh, ri, k, hg)
+	if p.tat == "baue": Mal.mitte(c, "z_hammer", fuss + Vector2(nah.x * dreh, nah.y - 12), 30, Color.WHITE, Vector2(ri, 1), sin(zeit * 14) * .6)
+
+func _male_hand(c: CanvasItem, bild_: Texture2D, fuss: Vector2, ort: Vector2, dreh: float, ri: float, gr: float, hg: float) -> void:
+	c.draw_set_transform(fuss + Vector2(ort.x * dreh, ort.y), 0, Vector2(ri, 1) * gr)
+	c.draw_texture_rect(bild_, Rect2(-hg / 2, -hg / 2, hg, hg), false)
+	c.draw_set_transform(Vector2.ZERO)
 
 ## Form von Pidi zur Zeit t: [Höhe 0 bis 1, Streckung, Neigung]. Ein Hüpfer hat Bodenzeit (stauchen) und Flug (strecken),
 ## die Übergänge sind stetig. schwung blendet zwischen Stehen (atmen, wiegen) und Hüpfen
@@ -780,12 +812,12 @@ static func pidi_form(t: float, schwung: float, trag: bool) -> Array:
 	var neig := 0.0
 	if ph < BODEN:
 		var k := ph / BODEN
-		s = 1.1 - .3 * sin(k * PI)
+		s = 1.15 - .42 * sin(k * PI)        # staucht sich kräftig wie Knete
 		neig = -.07 + .14 * smoothstep(0.0, 1.0, k)
 	else:
 		var u := (ph - BODEN) / (1.0 - BODEN)
 		hoch = 4.0 * u * (1.0 - u)
-		s = 1.0 + .1 * absf(1.0 - 2.0 * u)
+		s = 1.0 + .15 * absf(1.0 - 2.0 * u)
 		neig = .07 * (1.0 - 2.0 * u)
 	return [hoch, lerpf(1.0 + .022 * sin(t * 2.3), s, schwung), lerpf(.025 * sin(t * 1.1), neig, schwung)]
 

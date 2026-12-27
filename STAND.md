@@ -15,7 +15,7 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 - Minispiel im Detail: `konzept/MINISPIEL.md`
 - Stil: `konzept/STIL.md`. Von drei Richtungen (A Knetwelt, B Comic, C Bilderbuch) hat Ercan am 27.12.2026 A gewählt: „Ich finde die Knetwelt richtig cool!“ Die erste Probe aus ausgeschnittenen Bildern (`?insel=1&knete=1`) hat ihn nicht überzeugt (unscharf, weißer Rand, Bedienung überladen). Seine Messlatte: Clash of Clans. Pidi ohne Beine, schön animiert. Analyse: `konzept/KNETWELT_ANALYSE.md`
 - **Freigegeben am 27.12.2026 („ja beides“):** Weg B, also 3D-Modelle in Blender, zu Bildern gerendert. Und: Waren oben nur zeigen, wenn sie gebraucht werden
-- **Messlatte gebaut (27.12.2026): `konzept/MESSLATTE.md`**, im Spiel unter `?insel=1&knete=2`. Verlauf am 27.12.2026: Erste Fassung „ganz OK, aber noch lange nicht Weltklasse“. Zweite Fassung: **„Gebäude sind in diesem Format spitze“ (Güte und Format der Gebäude damit freigegeben)**, aber „Pidis gefallen mir leider immer noch nicht, immer noch weit weg vom Original“. Dritte Fassung von Pidi (online): nach Knet-Blatt und Ercans Zeichnung nachgemessen, flacher aufgenommen als die Gebäude. **Ercans Urteil zu Pidi, dritte Fassung, und zum Entwurf der Bedienung (`konzept/bedienung/`) steht aus**
+- **Messlatte gebaut (27.12.2026): `konzept/MESSLATTE.md`**, im Spiel unter `?insel=1&knete=2`. Verlauf am 27.12.2026: Erste Fassung „ganz OK, aber noch lange nicht Weltklasse“. Zweite Fassung: **„Gebäude sind in diesem Format spitze“ (Güte und Format der Gebäude damit freigegeben)**, Pidi nicht. Dritte Fassung von Pidi: wieder nicht. Ercan hat daraufhin seine Zeichnung zum Maß erklärt („das ist tatsächlich die Ursprungsform“): Hände getrennt vom Körper wie bei Rayman, als Faust wie im Concept Art, ein Auge leicht größer, Brauen genau wie in der Vorlage, Körper verformbar wie Knete. **Vierte Fassung (online): Zeichnung vermessen und nachgebaut, Fäuste schweben frei.** Ercans Urteil dazu und zum Entwurf der Bedienung (`konzept/bedienung/`) steht aus
 
 ## Was drin ist
 
@@ -68,7 +68,7 @@ Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: dre
 
 ## Nächste Schritte
 
-1. **Ercans Urteil zu Pidi (dritte Fassung) und zum Entwurf der Bedienung abwarten.** Die Gebäude sind freigegeben: Nach seinem Go zu Pidi alle übrigen rund 42 Modelle in der Güte von Haus, Apfelbaum und Kapsel bauen, dazu Pidis weitere Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), zwei Bildgrößen für Mac und Handy, dann die Bedienung nach dem Entwurf
+1. **Ercans Urteil zu Pidi (vierte Fassung) und zum Entwurf der Bedienung abwarten.** Die Gebäude sind freigegeben: Nach seinem Go zu Pidi alle übrigen rund 42 Modelle in der Güte von Haus, Apfelbaum und Kapsel bauen, dazu Pidis weitere Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), zwei Bildgrößen für Mac und Handy, dann die Bedienung nach dem Entwurf
 2. Motivations-Baustein 2: Aufträge von Besuchern am Steg (von Ercan freigegeben, noch nicht gebaut), danach 3 bis 5
 3. Ercans Urteil zu den Wolken abwarten. Mit einem Kind testen (noch nicht geschehen)
 4. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen
@@ -90,7 +90,7 @@ Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: dre
 
 - `scripts/daten.gd`: alles, was Planet 1 ausmacht (Dinge, Vorkommen, Gebäude, Wünsche, Knobelziele). Neue Gebäude und Wünsche hier eintragen
 - `scripts/dorf.gd`: die Wirtschaft ohne Bild (Karte, Träger, Lager, Werkstätten, Häuser, Wünsche, Speichern). Läuft im Test ohne Fenster
-- Gerenderte Modelle: `tools/blender/knete3d.py` (Modelle, Kamera, Licht, Pidi-Bewegungen) schreibt nach `assets/roh_k4/`, `tools/atlas.py` packt daraus `assets/bilder/atlas_k4.png`. Im Spiel: `Mal.stil`, `Mal.male`, `Mal.ist_k4`, `Insel._male_pidi_k4` und `Insel.pidi_form` (Pidis Bewegung wird gerechnet, nicht abgespielt). Ablauf in `konzept/MESSLATTE.md`
+- Gerenderte Modelle: `tools/blender/knete3d.py` (Modelle, Kamera, Licht, Pidi-Bewegungen) schreibt nach `assets/roh_k4/`, `tools/atlas.py` packt daraus `assets/bilder/atlas_k4.png`. Pidi: `tools/blender/vorlage_messen.py` vermisst Ercans Zeichnung, `pidi()` und `faust()` bauen sie nach. Im Spiel: `Mal.stil`, `Mal.male`, `Mal.ist_k4`, `Insel._male_pidi_k4` und `Insel.pidi_form` (Pidis Bewegung und seine schwebenden Hände werden gerechnet, nicht abgespielt). Ablauf in `konzept/MESSLATTE.md`
 - `scripts/insel.gd`: Insel malen, Kamera, Zeiger. `scripts/anzeige.gd`: Leisten und Tafeln
 - Minispiel: `scripts/level.gd` (Maschinen als Funktionen, Rechenregel), `horde.gd` (Lauf ohne Bild), `wiese.gd` (Bauen und Laufen), `flug.gd` (Rakete), `laufkarte.gd` (Levelwahl). Level in `assets/lauf.json`, erzeugt von `tools/lauf_level.gd`
 - `scripts/karte.gd`: Planetenkarte. `schirm.gd` (Knöpfe), `main.gd` (Wechsel, Eingabe), `mal.gd` (Zeichenhilfen), `stand.gd` (Spielstand), `klang.gd`
