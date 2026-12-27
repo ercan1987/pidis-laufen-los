@@ -36,6 +36,8 @@ var _bfeld := SubViewport.new()
 var _bleinwand := Node2D.new()
 var _bbild := Sprite2D.new()
 var _unten := false
+var _greift := false                # Finger hält das Vorschau-Gebäude
+var _griff := Vector2.ZERO          # Abstand Finger zu Gebäudemitte beim Zugreifen
 var _gezogen := false
 var _start := Vector2.ZERO
 var _kam0 := Vector2.ZERO
@@ -198,6 +200,7 @@ func _begrenze() -> void:
 
 func abbruch() -> void:
 	super()
+	_greift = false
 	_unten = false
 	_gezogen = true
 
@@ -206,12 +209,51 @@ func beginn(p: Vector2) -> void:
 	_gezogen = false
 	_start = p
 	_kam0 = kam
+	# Das Vorschau-Gebäude lässt sich anfassen und verschieben
+	_greift = false
+	if (modus == "bau" or modus == "versetzen") and vorschau.x >= 0:
+		var m := bild_von(_vorschau_mitte())
+		var gr := Daten.gross(bautyp)
+		if Rect2(m + Vector2(-80, -170) * gr * zoom, Vector2(160, 230) * gr * zoom).has_point(p):
+			_greift = true
+			_griff = p - m
+
+func _vorschau_mitte() -> Vector2: return welt(Vector2(vorschau) + Vector2.ONE * Daten.gross(bautyp) * .5)
+
+## Feld, auf dem ein Gebäude steht, dessen Mitte im Bild bei p liegt
+func _feld_fuer_mitte(p: Vector2) -> Vector2i:
+	var w := (p - g / 2) / zoom + kam
+	var f := Vector2((w.x / 64 + w.y / 32) / 2, (w.y / 32 - w.x / 64) / 2)
+	if Daten.gross(bautyp) == 2: return Vector2i((f - Vector2.ONE).round())
+	return Vector2i(f.floor())
+
+## Nächstes Feld um f, auf dem das Gebäude Platz hat. Zuerst eines mit Luft ringsum, damit man es gut sieht
+func _platz_nah(f: Vector2i) -> Vector2i:
+	for luftig: bool in [true, false]:
+		for rad in Dorf.G:
+			for y in range(-rad, rad + 1):
+				for x in range(-rad, rad + 1):
+					var k := f + Vector2i(x, y)
+					if maxi(absi(x), absi(y)) != rad or not dorf.kann_bauen(bautyp, k): continue
+					var frei := true
+					var gr := Daten.gross(bautyp)
+					if luftig:
+						for yy in range(-1, gr + 1):
+							for xx in range(-1, gr + 1):
+								if dorf.belegt.has(k + Vector2i(xx, yy)): frei = false
+					if frei: return k
+	return f
 
 func zug(p: Vector2) -> void:
 	if not _unten: return
 	if not _gezogen and p.distance_to(_start) < 14: return
 	_gezogen = true
-	if modus == "weg":
+	if _greift:
+		var f := _feld_fuer_mitte(p - _griff)
+		if f != vorschau:
+			vorschau = f
+			Klang.spiele("klick", -12, 1.4 if passt() else .8)
+	elif modus == "weg":
 		var f := feld_bei(p)
 		if not dorf.wege.has(f) and dorf.kann_bauen("weg", f):
 			dorf.baue("weg", f)
@@ -223,7 +265,14 @@ func zug(p: Vector2) -> void:
 func ende(p: Vector2) -> void:
 	if not _unten: return
 	_unten = false
+	var griff := _greift
+	_greift = false
 	if _gezogen: return
+	# Tipp auf das Vorschau-Gebäude selbst: bauen
+	if griff:
+		if passt(): bestaetige()
+		else: Klang.spiele("pfft", -6)
+		return
 	var f := feld_bei(p)
 	match modus:
 		"weg":
@@ -265,14 +314,15 @@ func waehle_bau(typ: String) -> void:
 	gewaehlt = null
 	bautyp = typ
 	modus = "weg" if typ == "weg" else "bau"
-	vorschau = Vector2i(-1, -1)
+	# Das Gebäude steht sofort zur Probe da: auf dem nächsten freien Feld in der Bildmitte
+	vorschau = Vector2i(-1, -1) if typ == "weg" else _platz_nah(_feld_fuer_mitte(Vector2(g.x / 2, g.y * (.5 if hochkant else .56))))
 	anzeige.neu_blitz = 0
 
 func beginne_versetzen() -> void:
 	if not gewaehlt is Dorf.Bau: return
 	bautyp = (gewaehlt as Dorf.Bau).typ
 	modus = "versetzen"
-	vorschau = Vector2i(-1, -1)
+	vorschau = (gewaehlt as Dorf.Bau).feld
 
 func schluss() -> void:
 	modus = ""
@@ -364,6 +414,18 @@ func _male_reichweite(typ: String, f: Vector2i) -> void:
 func _male_dinge() -> void:
 	var c := _dinge
 	var probe := (modus == "bau" or modus == "versetzen") and vorschau.x >= 0
+	# Nur malen, was im Bild ist
+	var sicht := Rect2(kam - g / 2 / zoom, g / zoom).grow_individual(140, 80, 140, 460)
+	if modus != "":
+		# Beim Bauen leuchten alle freien Felder
+		var raute := Mal.bild("raute")
+		var hell := .26 + .06 * sin(zeit * 3)
+		for y in Dorf.G:
+			for x in Dorf.G:
+				var k := Vector2i(x, y)
+				if not dorf.ist_land(k) or (dorf.belegt.has(k) and not (modus == "versetzen" and dorf.belegt[k] == gewaehlt)): continue
+				var m := welt(Vector2(k) + Vector2(.5, .5))
+				if sicht.has_point(m): c.draw_texture_rect(raute, Rect2(m - Vector2(57, 28.5), Vector2(114, 57)), false, Color(1, 1, 1, hell))
 	if probe:
 		_male_reichweite(bautyp, vorschau)
 		for k in dorf.felder_ab(vorschau, Daten.gross(bautyp)): _licht(k, Color(.3, 1, .3, .8) if passt() else Color(1, .35, .3, .8))
@@ -372,8 +434,6 @@ func _male_dinge() -> void:
 		_male_reichweite(b.typ, b.feld)
 		for k in dorf.felder(b): _licht(k, Color(1, .95, .3, .85))
 	elif gewaehlt is Dorf.Natur: _licht((gewaehlt as Dorf.Natur).feld, Color(1, .95, .3, .85))
-	# Nur malen, was im Bild ist
-	var sicht := Rect2(kam - g / 2 / zoom, g / zoom).grow_individual(140, 80, 140, 460)
 	var l: Array = []
 	for o in dorf.natur:
 		if sicht.has_point(welt(Vector2(o.feld))): l.append([o.feld.x + o.feld.y + 1.0, o])
@@ -391,7 +451,17 @@ func _male_dinge() -> void:
 		var gr := Daten.gross(bautyp)
 		var m := welt(Vector2(vorschau) + Vector2.ONE * gr * .5)
 		var stufe := (gewaehlt as Dorf.Bau).stufe if modus == "versetzen" else 1
-		c.draw_texture(Mal.bild(Daten.bild(bautyp, stufe)), m - (ANKER if gr == 1 else ANKER2) + Vector2(0, -6 - 4 * sin(zeit * 5)), Color(1, 1, 1, .8) if passt() else Color(1, .5, .5, .7))
+		var hoch := Vector2(0, -18.0 if _greift else -6 - 4 * sin(zeit * 5))
+		c.draw_texture(Mal.bild(Daten.bild(bautyp, stufe)), m - (ANKER if gr == 1 else ANKER2) + hoch, Color(1, 1, 1, .92) if passt() else Color(1, .5, .5, .75))
+		# Vier Pfeile: Das hier lässt sich verschieben
+		var o := m + Vector2(0, -150.0 * gr - 34) + hoch
+		var weit := 1.0 + .12 * sin(zeit * 6)
+		for w in 4:
+			var v := Vector2.RIGHT.rotated(w * PI / 2)
+			for q: Array in [[5.0, Mal.TINTE], [0.0, Color.WHITE]]:
+				var d: float = q[0]
+				c.draw_line(o + v * 8, o + v * (22 * weit + d * .4), q[1], 8 + d * 1.6)
+				c.draw_colored_polygon(PackedVector2Array([o + v * (36 * weit + d * 1.5), o + v * 20 * weit + v.orthogonal() * (11 + d), o + v * 20 * weit - v.orthogonal() * (11 + d)]), q[1])
 	for b in dorf.bauten:
 		if sicht.has_point(welt(dorf.mitte(b))): _male_zeichen(c, b)
 	for s in schweben:

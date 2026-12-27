@@ -18,6 +18,7 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 - **Planetenkarte** mit 13 Planeten. Planet 1 ist spielbar, die anderen zeigen Klasse, Name und Spielart
 - **Planet 1 „Apfelrund“ (Klasse 1):** Insel, 6 Vorkommen, 8 Sorten im Lager plus Wasser, 15 Gebäude, Pidis als Bewohner und Arbeitskräfte, Träger, Zehnerkisten, Baustellen, Häuser mit Korb in 3 Stufen, Wege, Tag und Nacht, 30 Wünsche bis zum Raketenstart, 5 Knobelziele, Mathe-Linse, Versetzen und Abreißen, Spielstand im Browser
 - Hoch- und Querformat, Tippen, Ziehen, Mausrad, zwei Finger zum Zoomen
+- **Bauen:** Das gewählte Gebäude steht sofort zur Probe auf der Insel, alle freien Felder leuchten. Verschieben mit dem Finger, bauen mit dem Haken oder Tipp aufs Gebäude (Ercans Wunsch vom 27.12.2026: sehen, wo man bauen kann, und vor dem Bauen verschieben)
 - **Altes Spiel** „Pidis laufen los“ (Prototyp mit 5 Leveln): bleibt unter `/laufen-los/` erreichbar, Knopf auf der Karte. Quelltext im Commit `05590b6`
 
 ## Entscheidungen

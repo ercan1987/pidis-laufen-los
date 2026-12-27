@@ -88,7 +88,13 @@ func ordne() -> void:
 		tafel = Rect2(0, g.y - s.r.w - 124, g.x, 124 + s.r.w + 40)
 		s.knopf("tafel", tafel, _nichts)
 		s.knopf("abbruch", Rect2(_re - 88, tafel.position.y + 20, 88, 84), s.schluss)
-		if s.modus != "weg": s.knopf("ok", Rect2(_re - 88 - 104, tafel.position.y + 20, 96, 84), s.bestaetige)
+		if s.modus != "weg":
+			s.knopf("ok", Rect2(_re - 88 - 104, tafel.position.y + 20, 96, 84), s.bestaetige)
+			# Derselbe Haken schwebt neben dem Gebäude
+			if s.vorschau.x >= 0 and s.passt() and not s._greift:
+				var m := s.bild_von(s._vorschau_mitte()) + Vector2(96 * Daten.gross(s.bautyp), -50) * s.zoom
+				m = m.clamp(Vector2(_l + 50, _o + 110), Vector2(_re - 50, tafel.position.y - 50))
+				s.knopf("ok2", Rect2(m - Vector2(42, 40), Vector2(84, 76)), s.bestaetige)
 	elif s.menue:
 		var typen: Array[String] = []
 		for t in Daten.MENUE:
@@ -300,11 +306,12 @@ func _male_bauleiste() -> void:
 	_links(Daten.BAUTEN[s.bautyp].name, Vector2(_l + 124, y + 40), 28, Mal.TINTE, Mal.titel)
 	var tipp := "Male den Weg mit dem Finger"
 	if s.modus != "weg":
-		tipp = "Tippe auf einen Platz" if s.vorschau.x < 0 else ("Passt! Drück den Haken" if s.passt() else "Hier ist kein Platz")
-		if s.passt() and Daten.BAUTEN[s.bautyp].has("sammelt") and dorf.natur_in_reichweite(s.vorschau, s.bautyp).is_empty(): tipp = "Hier gibt es nichts zu sammeln"
+		tipp = "Tippe auf einen Platz" if s.vorschau.x < 0 else ("Schieb es hin. Der Haken baut." if s.passt() else "Kein Platz. Nimm ein helles Feld.")
+		if s.passt() and Daten.BAUTEN[s.bautyp].has("sammelt") and dorf.natur_in_reichweite(s.vorschau, s.bautyp).is_empty(): tipp = "Hier wächst nichts zum Sammeln"
 		var m := s.male_knopf(self, "ok", Mal.GRUEN if s.passt() else Color(.78, .78, .76), 22)
 		_male_haken(m, 20)
 	_links(tipp, Vector2(_l + 124, y + 82), 22)
+	if s.knoepfe.any(func(k: Dictionary) -> bool: return k.name == "ok2"): _male_haken(s.male_knopf(self, "ok2", Mal.GRUEN, 22), 18)
 	if s.modus == "bau" and not s.hochkant: _male_kosten(Daten.BAUTEN[s.bautyp].kosten, Vector2(_l + 560, y + 40), 24)
 	var m := s.male_knopf(self, "abbruch", Mal.GRUEN if s.modus == "weg" else Color(1, .5, .45), 22)
 	if s.modus == "weg": _male_haken(m, 20)
