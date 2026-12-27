@@ -50,15 +50,19 @@ def neu():
     boden = flaeche("boden", 30); boden.is_shadow_catcher = True
     return s
 
-def kamera(breit, hoch, ax, ay, ppu=PPU):
-    """Der Nullpunkt der Welt landet im Bild bei (ax | ay)"""
+def kamera(breit, hoch, ax, ay, ppu=PPU, neig=60):
+    """Der Nullpunkt der Welt landet im Bild bei (ax | ay). neig 60 ist die Schrägsicht des Spiels (30 Grad von oben).
+    Pidi wird flacher aufgenommen (neig 76): So sieht man ihn von vorn wie in der Vorlage, nicht von oben"""
     s = bpy.context.scene
     k = s.camera
+    k.rotation_euler = (math.radians(neig), 0, math.radians(45))
+    m = k.rotation_euler.to_matrix()
+    rechts, auf, sicht = m @ Vector((1, 0, 0)), m @ Vector((0, 1, 0)), m @ Vector((0, 0, -1))
     teiler = 3 if PROBE else 1
     s.render.resolution_x = breit // teiler; s.render.resolution_y = hoch // teiler
     k.data.ortho_scale = max(breit, hoch) / ppu
-    mitte = R * ((breit / 2 - ax) / ppu) + U * ((ay - hoch / 2) / ppu)
-    k.location = mitte - D * 30
+    mitte = rechts * ((breit / 2 - ax) / ppu) + auf * ((ay - hoch / 2) / ppu)
+    k.location = mitte - sicht * 30
 
 def male(pfad):
     bpy.context.scene.render.filepath = os.path.abspath(pfad)
@@ -90,13 +94,15 @@ def raeume():
 
 # ---------- Knete ----------
 _stoffe = {}
-def knete(farbe, rau=.6, huckel=.35, glanz=0.0):
-    schluessel = (tuple(farbe), rau, huckel, glanz)
+def knete(farbe, rau=.6, huckel=.35, glanz=0.0, sss=0.0):
+    schluessel = (tuple(farbe), rau, huckel, glanz, sss)
     if schluessel in _stoffe: return _stoffe[schluessel]
     m = bpy.data.materials.new("knete"); m.use_nodes = True
     nt = m.node_tree; b = nt.nodes["Principled BSDF"]
     b.inputs["Roughness"].default_value = rau
     if "Coat Weight" in b.inputs: b.inputs["Coat Weight"].default_value = glanz
+    if sss > 0 and "Subsurface Weight" in b.inputs:      # Licht dringt ein Stück ein: weiche, warme Schatten wie bei echter Knete
+        b.inputs["Subsurface Weight"].default_value = sss; b.inputs["Subsurface Radius"].default_value = (1.0, .35, .2); b.inputs["Subsurface Scale"].default_value = .06
     ort = nt.nodes.new("ShaderNodeTexCoord")
     fein = nt.nodes.new("ShaderNodeTexNoise"); fein.inputs["Scale"].default_value = 42; fein.inputs["Detail"].default_value = 5
     grob = nt.nodes.new("ShaderNodeTexNoise"); grob.inputs["Scale"].default_value = 5; grob.inputs["Detail"].default_value = 2
@@ -480,72 +486,74 @@ def halbkugel(radien, ort, farbe, schnitt=0.0, dreh=(0, 0, 0), **stoff):
     o = _objekt("halb", bm, farbe, **stoff); o.location = ort; o.rotation_euler = dreh
     return o
 
-PH, PA, PB, PE = .5, .22, .25, .74     # Pidi: Höhe, halbe Tiefe (x), halbe Breite (y), Kantigkeit (1 = Kugel, kleiner = Kissen)
-def _pidi_enge(u): return 1 - .13 * u    # unten breit, oben etwas schmaler
+# Pidi, dritte Fassung: Zug um Zug nach dem Knet-Blatt (konzept/stil/blatt_a.jpg), das Ercans Zeichnung in Knete zeigt. Maße dort abgemessen,
+# W = Körperbreite: Höhe 1,17 W, Auge 0,37 W breit und auf 62 % der Höhe, Pupille gut halb so groß wie das Auge, Braue 0,22 W lang, 0,05 W dick,
+# auf 87 % der Höhe, Mund 0,15 W breit auf 40 % der Höhe, Arm 0,22 W dick ab 43 % der Höhe, Hand etwas dicker. Füße bleiben weg (Ercan: keine Beine).
+PH, PA, PB, PE = .56, .225, .25, .78       # Höhe, halbe Tiefe (x), halbe Breite (y), Kantigkeit (1 = Kugel, kleiner = Kissen)
+P_ENGE, P_BAUCH, P_LEHN = .06, .015, .03  # oben kaum schmaler, kleines Bäuchlein, Kopf eine Spur nach hinten
+HAUT = (.98, .33, .16)
+def _pidi_u(z): return .08 + .92 * (max(z, 0) / PH) ** (1 / 1.12)
 def haut(y, z):
     """x der Körperoberfläche vorn, für Gesicht und Arme"""
-    u = .1 + .9 * (max(z, 0) / PH) ** (1 / 1.15); f = _pidi_enge(u); q = 2 / PE
+    u = _pidi_u(z); f = 1 - P_ENGE * u; q = 2 / PE
     rest = 1 - abs(2 * u - 1) ** q - (abs(y) / (PB * f)) ** q
-    return PA * f * max(rest, 0) ** (1 / q) + .02 * math.sin(math.pi * u)
+    return PA * f * max(rest, 0) ** (1 / q) + P_BAUCH * math.sin(math.pi * u) - P_LEHN * u * u
 
-BRAUE = (.07, .035, .03)
+BRAUE = (.035, .02, .02)
 def pidi(arme=0.0, lid=1.0, blick_y=0.0, trag=False, blick_z=0.0):
-    """Pidi schaut nach +x. Nach dem Knet-Blatt (konzept/stil/blatt_a.jpg), aber ohne Füße: runde Knetbohne mit Bäuchlein,
-    große runde Augen dicht beieinander, dünne hohe Brauen, offenes Lachen, rote Bäckchen, kurze dicke Arme.
-    arme 0 = hängen, 1 = oben. lid 1 = Auge offen. blick_y verschiebt die Pupillen. trag = Arme stützen den Turm"""
+    """Pidi schaut nach +x. arme 0 = hängen locker, 1 = oben. lid 1 = Auge offen. blick verschiebt die Pupillen. trag = schaut zum Turm hoch"""
     teile = []
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1)
     for v in bm.verts:
-        c = [math.copysign(abs(w) ** PE, w) for w in v.co]       # Kissenform: oben breit und rund
+        c = [math.copysign(abs(w) ** PE, w) for w in v.co]
         u = (c[2] + 1) / 2                                        # 0 unten, 1 oben
-        v.co.x = c[0] * PA * _pidi_enge(u) + .02 * math.sin(math.pi * u)   # Bäuchlein
-        v.co.y = c[1] * PB * _pidi_enge(u)
-        v.co.z = PH * max(0.0, (u - .1) / .9) ** 1.15             # flacher Boden, am dicksten im unteren Drittel
-    koerper = _objekt("koerper", bm, LACHS, rau=.5, huckel=.3)
-    weich(koerper, 0, 1, .005, .22); teile.append(koerper)
-    ez = .345
-    if trag: arme, blick_z = .3, 1.0         # trägt wie im Knet-Blatt: Arme locker, Blick nach oben zum Turm
+        f = (1 - P_ENGE * u) * (1 - .1 * (1 - u) ** 3)              # unten eine Spur eingezogen: steht wie ein runder Klumpen, nicht wie ein Klotz
+        v.co.x = c[0] * PA * f + P_BAUCH * math.sin(math.pi * u) - P_LEHN * u * u
+        v.co.y = c[1] * PB * f
+        v.co.z = PH * max(0.0, (u - .08) / .92) ** 1.12
+    koerper = _objekt("koerper", bm, HAUT, rau=.55, huckel=.22, sss=.3)
+    weich(koerper, 0, 1, .004, .22); teile.append(koerper)
+    if trag: arme, blick_z = .2, 1.0
+    ez, ey, er, pr = PH * .62, .084, (.064, .1, .106), (.037, .056, .062)
     for s in (-1, 1):
-        ort = Vector((haut(s * .08, ez) - .024, s * .08, ez))
+        ort = Vector((haut(s * ey, ez) - er[0] * .45, s * ey, ez))
         if lid > .3:
-            teile.append(kugel((.058, .088, .094 * lid), ort, (1, 1, 1), teile=4, rau=.25, huckel=0, glanz=.7))
-            pupille = ort + Vector((.036, -s * .016 + blick_y * .02, .004 + blick_z * .022))
-            teile.append(kugel((.031, .05, .056 * lid), pupille, SCHWARZ, teile=4, rau=.12, huckel=0, glanz=1))
-            teile.append(kugel((.009, .015, .016), pupille + Vector((.022, -.017, .026 * lid)), (1, 1, 1), teile=2, huckel=0))
-            teile.append(kugel((.005, .007, .007), pupille + Vector((.026, .016, -.02 * lid)), (1, 1, 1), teile=2, huckel=0))
+            teile.append(kugel((er[0], er[1], er[2] * lid), ort, (1, 1, 1), teile=4, rau=.3, huckel=0, glanz=.5))
+            pupille = ort + Vector((er[0] * .6, -s * .012 + blick_y * .022, -.006 + blick_z * .026))
+            teile.append(kugel((pr[0], pr[1], pr[2] * lid), pupille, SCHWARZ, teile=4, rau=.1, huckel=0, glanz=1))
+            teile.append(kugel((.011, .017, .019 * lid), pupille + Vector((pr[0] * .72, -.02, .028 * lid)), (1, 1, 1), teile=2, huckel=0))
+            teile.append(kugel((.006, .008, .008), pupille + Vector((pr[0] * .82, .02, -.024 * lid)), (1, 1, 1), teile=2, huckel=0))
         else:               # Auge zu: Lid in Hautfarbe, darauf ein Bogen
-            teile.append(kugel((.056, .088, .092), ort, LACHS_D, teile=4, rau=.5, huckel=.2))
-            teile += bogen([ort + Vector((.055 - abs(y) * .3, y, z)) for y, z in ((-.055, .004), (0, -.026), (.055, .004))], .007, BRAUE)
-        # Braue: dünn, kurz, hoch über dem Auge, innen eine Spur höher. Das sieht freundlich und neugierig aus
-        bz = ez + .128 - (1 - lid) * .012
-        teile += bogen([(haut(s * y, z) + .008, s * y, z) for y, z in ((.05, bz + .004), (.082, bz + .011), (.112, bz - .004))], .0095, BRAUE)
-        # Bäckchen
-        teile.append(kugel((.012, .044, .03), (haut(s * .17, .215) - .008, s * .17, .215), (.97, .24, .17), dreh=(0, 0, s * .8), teile=3, rau=.5, huckel=.2))
-        # Arm: kurzer dicker Stummel. Hängt locker, schwingt beim Hüpfen nach oben
-        schulter = Vector((.05, s * .225, .235))
-        w = -1.0 + 1.75 * arme                                          # Winkel gegen die Waagerechte
-        zeig = Vector((.35 - .2 * arme, s * math.cos(w) * 1.0, math.sin(w)))
-        zeig.normalize()
-        arm = kugel((.056, .056, .095), schulter + zeig * .066, LACHS_D, wellig=.004, groesse=.1, teile=3, rau=.5, huckel=.3)
+            teile.append(kugel((er[0] * .96, er[1], er[2] * .98), ort, tuple(c * .9 for c in HAUT), teile=4, rau=.55, huckel=.2, sss=.3))
+            teile += bogen([ort + Vector((er[0] * 1.02 - abs(y) * .32, y, z)) for y, z in ((-.062, .006), (0, -.028), (.062, .006))], .008, BRAUE)
+        # Braue wie in der Vorlage: kurz, kräftig, hoch über dem Auge, sanft gewölbt. Innen eine Spur höher, das wirkt freundlich
+        bz = PH * .87 - (1 - lid) * .014
+        teile += bogen([(haut(s * y, z) + .009, s * y, z) for y, z in ((.042, bz - .002), (.066, bz + .017), (.1, bz + .015), (.126, bz - .012))], .0135, BRAUE)
+        # Arm ab Schulterhöhe: dick, Ellbogen nach außen, runde Hand
+        schulter = Vector((.03, s * (PB - .05), PH * .5))
+        w = -1.05 + 1.65 * arme                                         # Winkel gegen die Waagerechte
+        zeig = Vector((.32 - .12 * arme, s * math.cos(w), math.sin(w))).normalized()
+        arm = kugel((.058, .058, .095), schulter + zeig * .064, HAUT, wellig=.003, groesse=.1, teile=3, rau=.55, huckel=.22, sss=.3)
         arm.rotation_euler = zeig.to_track_quat('Z', 'Y').to_euler(); teile.append(arm)
-    # Mund: breites offenes Lachen, oben gerade, unten rund, mit Zunge
-    mz = .2; mx = haut(0, mz - .025)
-    teile.append(halbkugel((.022, .048, .052), (mx - .006, 0, mz), (.32, .05, .04), schnitt=.2, rau=.5, huckel=0))
-    teile.append(kugel((.012, .03, .018), (mx + .003, 0, mz - .034), (.95, .32, .3), teile=3, huckel=0))
+        hand = Vector((.03, 0, .0)) * (1 - arme)                     # Hände locker nach vorn wie in der Vorlage
+        teile.append(kugel((.064, .062, .066), schulter + zeig * .135 + hand, HAUT, wellig=.003, groesse=.1, teile=3, rau=.55, huckel=.22, sss=.3))
+    # Mund: kleines offenes Lachen dicht unter den Augen, mit Zunge
+    mz = PH * .41; mx = haut(0, mz - .02)
+    teile.append(halbkugel((.022, .042, .05), (mx - .008, 0, mz), (.33, .05, .04), schnitt=.25, rau=.5, huckel=0))
+    teile.append(kugel((.012, .026, .016), (mx + .002, 0, mz - .034), (.95, .34, .3), teile=3, huckel=0))
     return gruppe("pidi", teile), PH
 
 # Bilder für das Spiel. Hüpfen, Stauchen, Strecken und Atmen macht das Spiel stufenlos selbst (Insel._male_pidi_k4),
 # gerendert wird nur, was sich in 3D ändert: Arme, Lider, Blick, Vorder- und Rückseite.
 PIDI_BILDER = [("v_a%d" % i, dict(arme=i / 4)) for i in range(5)] + [("v_zu1", dict(lid=.5)), ("v_zu2", dict(lid=0.0)), ("v_l", dict(blick_y=1.3)), ("v_r", dict(blick_y=-1.6)),
     ("v_trag", dict(trag=True))] + [("h_a%d" % i, dict(arme=i / 4)) for i in range(5)] + [("h_trag", dict(trag=True))]
-PIDI_B, PIDI_H, PIDI_X, PIDI_Y = 320, 384, 160, 330        # Bildgröße und Standpunkt
+PIDI_B, PIDI_H, PIDI_X, PIDI_Y, PIDI_NEIG = 320, 384, 160, 344, 76        # Bildgröße, Standpunkt, Kameraneigung (flacher als das Spiel)
 
-def pidi_bild(name, werte):
+def pidi_bild(name, werte, pfad=None):
     vorn = name.startswith("v")
     raeume(); g, kopf = pidi(blick_y=werte.pop("blick_y", -.5 if vorn else 0), **werte)
-    # von vorn: ein Stück zur Kamera gedreht und zurückgelehnt, so sieht man das Gesicht
-    g.rotation_euler = (0, -.2 if vorn else .06, math.radians(-28 if vorn else 100))
-    kamera(PIDI_B, PIDI_H, PIDI_X, PIDI_Y); male(ZIEL + "pidi_" + name + ".png")
+    g.rotation_euler = (0, -.05 if vorn else .03, math.radians(-30 if vorn else 100))      # von vorn ein Stück zur Kamera gedreht
+    kamera(PIDI_B, PIDI_H, PIDI_X, PIDI_Y, neig=PIDI_NEIG); male(pfad or ZIEL + "pidi_" + name + ".png")
 
 # ---------- Aufträge ----------
 def feldbild(name, bauen, breit=896, mass=1.0):
@@ -589,16 +597,23 @@ if __name__ == "__main__":
             bpy.data.objects["boden"].hide_render = False
     if "pidi" in was:
         nur = os.environ.get("PIDI_NUR", "").split(",") if os.environ.get("PIDI_NUR") else None      # einzelne Bilder: PIDI_NUR=v_a0,v_zu2
-        bpy.context.scene.cycles.samples = 24 if PROBE else 128
+        sz = bpy.context.scene; sz.cycles.samples = 24 if PROBE else 128
+        himmel = sz.world.node_tree.nodes["Background"].inputs[1]; himmel.default_value = .62          # Pidi heller und weicher ausgeleuchtet
         bpy.data.objects["boden"].hide_render = True                  # Pidi ohne Schatten, der kommt als eigenes Bild
         for name, werte in PIDI_BILDER:
             if nur is None or name in nur: pidi_bild(name, dict(werte))
+        himmel.default_value = .42
         bpy.data.objects["boden"].hide_render = False
-        if nur is None or "schatten" in nur:
-            raeume(); g, kopf = pidi(); g.rotation_euler = (0, -.2, math.radians(-28))
+        if nur is None or "schatten" in nur:      # Schatten in der Schrägsicht des Spiels, er liegt auf der Wiese
+            raeume(); g, kopf = pidi(); g.rotation_euler = (0, 0, math.radians(-30))
             for o in bpy.data.objects:
                 if o.name not in ("sonne", "kante", "kamera", "boden"): o.visible_camera = False
             kamera(PIDI_B, PIDI_H, PIDI_X, PIDI_Y); male(ZIEL + "pidi_schatten.png")
+            # Pidi ist flacher aufgenommen als der Boden: Der Schatten wird weich und blass, sonst steht er auf einem dunklen Teller
+            import numpy as np, cv2
+            from PIL import Image
+            sb = np.array(Image.open(ZIEL + "pidi_schatten.png").convert("RGBA")); al = cv2.GaussianBlur(sb[:, :, 3].astype(np.float32), (0, 0), 7)
+            al = np.roll(np.minimum(al, 105) * .9, -6, axis=0); sb[:, :, 3] = al.astype(np.uint8); sb[:, :, :3] = SCHATTEN; Image.fromarray(sb).save(ZIEL + "pidi_schatten.png")
         # Kopfhöhe in Spielpunkten (ein Viertel der Bildpixel), für den Turm auf dem Kopf
-        json.dump({"kopf": round(PH * PPU * math.sin(math.radians(60)) / 4, 1), "bild": [PIDI_B / 4, PIDI_H / 4], "stand": [PIDI_X / 4, PIDI_Y / 4]}, open("assets/bilder/pidi_k4.json", "w"))
+        json.dump({"kopf": round(PH * PPU * math.sin(math.radians(PIDI_NEIG)) / 4, 1), "bild": [PIDI_B / 4, PIDI_H / 4], "stand": [PIDI_X / 4, PIDI_Y / 4]}, open("assets/bilder/pidi_k4.json", "w"))
     print("fertig:", was)

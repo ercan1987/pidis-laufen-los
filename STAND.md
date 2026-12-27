@@ -15,7 +15,7 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 - Minispiel im Detail: `konzept/MINISPIEL.md`
 - Stil: `konzept/STIL.md`. Von drei Richtungen (A Knetwelt, B Comic, C Bilderbuch) hat Ercan am 27.12.2026 A gewählt: „Ich finde die Knetwelt richtig cool!“ Die erste Probe aus ausgeschnittenen Bildern (`?insel=1&knete=1`) hat ihn nicht überzeugt (unscharf, weißer Rand, Bedienung überladen). Seine Messlatte: Clash of Clans. Pidi ohne Beine, schön animiert. Analyse: `konzept/KNETWELT_ANALYSE.md`
 - **Freigegeben am 27.12.2026 („ja beides“):** Weg B, also 3D-Modelle in Blender, zu Bildern gerendert. Und: Waren oben nur zeigen, wenn sie gebraucht werden
-- **Messlatte gebaut (27.12.2026): `konzept/MESSLATTE.md`**, im Spiel unter `?insel=1&knete=2`. Erste Fassung: Ercan fand sie „ganz OK, aber noch lange nicht Weltklasse“, will mehr Liebe zum Detail, Pidis stark nach dem Concept Art (fröhlich, nicht böse) und smoothere Animationen. **Zweite Fassung (27.12.2026, online):** Pidi nach dem Knet-Blatt, Bewegung stufenlos vom Spiel gerechnet, Haus, Apfelbaum und Kapsel mit vielen Einzelheiten. Dazu der Entwurf der Bedienung als zwei Bilder in `konzept/bedienung/`. **Ercans Urteil zur zweiten Fassung und zur Bedienung steht aus**
+- **Messlatte gebaut (27.12.2026): `konzept/MESSLATTE.md`**, im Spiel unter `?insel=1&knete=2`. Verlauf am 27.12.2026: Erste Fassung „ganz OK, aber noch lange nicht Weltklasse“. Zweite Fassung: **„Gebäude sind in diesem Format spitze“ (Güte und Format der Gebäude damit freigegeben)**, aber „Pidis gefallen mir leider immer noch nicht, immer noch weit weg vom Original“. Dritte Fassung von Pidi (online): nach Knet-Blatt und Ercans Zeichnung nachgemessen, flacher aufgenommen als die Gebäude. **Ercans Urteil zu Pidi, dritte Fassung, und zum Entwurf der Bedienung (`konzept/bedienung/`) steht aus**
 
 ## Was drin ist
 
@@ -68,7 +68,7 @@ Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: dre
 
 ## Nächste Schritte
 
-1. **Ercans Urteil zur Messlatte und zum Entwurf der Bedienung abwarten** (drei Fragen am Ende von `konzept/MESSLATTE.md`). Vorher keine weiteren Modelle und keine neue Bedienung bauen. Nach seinem Go: alle rund 45 Modelle, die übrigen Pidi-Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), zwei Bildgrößen für Mac und Handy, dann die Bedienung nach dem Entwurf
+1. **Ercans Urteil zu Pidi (dritte Fassung) und zum Entwurf der Bedienung abwarten.** Die Gebäude sind freigegeben: Nach seinem Go zu Pidi alle übrigen rund 42 Modelle in der Güte von Haus, Apfelbaum und Kapsel bauen, dazu Pidis weitere Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), zwei Bildgrößen für Mac und Handy, dann die Bedienung nach dem Entwurf
 2. Motivations-Baustein 2: Aufträge von Besuchern am Steg (von Ercan freigegeben, noch nicht gebaut), danach 3 bis 5
 3. Ercans Urteil zu den Wolken abwarten. Mit einem Kind testen (noch nicht geschehen)
 4. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen

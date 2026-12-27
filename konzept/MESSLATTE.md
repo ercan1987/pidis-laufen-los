@@ -1,6 +1,6 @@
 # Messlatte: Knetwelt als gerenderte 3D-Modelle
 
-Stand 27.12.2026, zweite Fassung. Ercan hat am 27.12.2026 Weg B aus `KNETWELT_ANALYSE.md` freigegeben („ja beides“): 3D-Modelle, zu Bildern gerendert, zuerst eine Messlatte.
+Stand 27.12.2026, dritte Fassung von Pidi, zweite der Gebäude. Ercan hat am 27.12.2026 Weg B aus `KNETWELT_ANALYSE.md` freigegeben („ja beides“): 3D-Modelle, zu Bildern gerendert, zuerst eine Messlatte.
 
 **Ansehen:** https://ercan1987.github.io/pidis-laufen-los/?insel=1&knete=2
 Bilder: `stil/messlatte/messlatte.jpg` (Tafel), `stil/messlatte/pidi_bewegungen.gif` (Vorschau der Bewegung). Entwurf der Bedienung: `bedienung/`.
@@ -9,12 +9,35 @@ Bilder: `stil/messlatte/messlatte.jpg` (Tafel), `stil/messlatte/pidi_bewegungen.
 
 „Muss mehr Liebe zum Detail! Sieht ganz OK aus, aber noch lange nicht Weltklasse! Orientiere dich bei den Pidis stark auf das Concept Art. Sie sollen fröhlich und nicht böse aussehen. Zudem smoothere Animationen.“
 
-Daraus die zweite Fassung (dieses Dokument). **Sein Urteil zur zweiten Fassung und zum Entwurf der Bedienung steht aus.**
+Daraus die zweite Fassung.
+
+## Ercans Urteil zur zweiten Fassung (27.12.2026)
+
+„Ok, Gebäude sind in diesem Format spitze. Pidis gefallen mir leider immer noch nicht. Immer noch weit weg vom Original.“
+
+- **Gebäude: Güte und Format sind damit freigegeben.** Haus, Apfelbaum und Kapsel der zweiten Fassung sind das Muster für alle weiteren Modelle
+- **Pidi: dritte Fassung gebaut (27.12.2026, online).** Sein Urteil dazu und zum Entwurf der Bedienung steht aus
+
+## Pidi, dritte Fassung
+
+Was an der zweiten Fassung falsch war, am Knet-Blatt (`stil/blatt_a.jpg`) und an Ercans Zeichnung (`stil/vorlage_pidi.png`) nachgemessen: Körper zu flach und zu breit (ein Laib statt einer Bohne), Augen zu klein, Brauen dünne Striche statt kräftiger Bögen, Mund zu groß, Arme winzige Stummel, rote Bäckchen, die es in der Vorlage nicht gibt, und die Aufnahme von schräg oben, die ihn zusätzlich staucht.
+
+Jetzt, mit W = Körperbreite:
+- Körper 1,1 W hoch, oben fast so breit wie unten, unten eine Spur eingezogen, kleines Bäuchlein
+- Augen je 0,4 W breit, berühren sich, auf 62 % der Höhe. Pupille gut halb so groß wie das Auge, zwei Lichtpunkte
+- Brauen kurz und kräftig, gewölbt, hoch über den Augen auf 87 % der Höhe
+- Mund klein, auf 41 % der Höhe, mit Zunge
+- Arme dick ab halber Höhe, runde Hand, in Körperfarbe. Keine Bäckchen. Füße bleiben weg
+- Knete lässt Licht ein Stück eindringen (weiche, warme Schatten statt brauner)
+- **Flachere Aufnahme nur für Pidi:** Kamera 14° über der Waagerechten statt 30° (`PIDI_NEIG = 76`). So sieht man ihn von vorn wie in der Vorlage. Sein Schatten wird weiter in der Schrägsicht des Spiels gerendert und weich gezeichnet
+- Im Spiel steht er mit `PIDI_K4 = .8`
+
+Geblieben ist die stufenlos gerechnete Bewegung der zweiten Fassung (16 Haltungen plus Schatten).
 
 ## Was in der zweiten Fassung anders ist
 
-- **Pidi nach dem Knet-Blatt** (`stil/blatt_a.jpg`), nur ohne Füße: rundlicher, kürzer, große runde Augen dicht beieinander, dünne hohe Brauen statt dicker dunkler Bögen, offenes Lachen, rote Bäckchen, kurze dicke Arme in Körperfarbe. Beim Tragen hängen die Arme locker und er schaut zum Turm hoch, wie in der Vorlage
-- **Bewegung stufenlos:** Gerendert sind nur noch Haltungen (Arme in 5 Stellungen, Blinzeln halb und zu, Blick links und rechts, Tragen, alles auch von hinten: 17 Bilder mit Schatten). Hüpfen, Stauchen, Strecken, Neigen, Atmen, Anlaufen, Auslaufen und Umdrehen rechnet das Spiel in jedem Bild neu (`Insel._male_pidi_k4`, `Insel.pidi_form`). Vorher: 12 feste Bilder je Bewegung mit 15 Bildern je Sekunde
+- Pidi nach dem Knet-Blatt, aber noch nicht getroffen (siehe dritte Fassung oben). Beim Tragen hängen die Arme locker und er schaut zum Turm hoch, wie in der Vorlage
+- **Bewegung stufenlos:** Gerendert sind nur noch Haltungen (Arme in 5 Stellungen, Blinzeln halb und zu, Blick links und rechts, Tragen, Arme und Tragen auch von hinten: 16 Bilder plus Schatten). Hüpfen, Stauchen, Strecken, Neigen, Atmen, Anlaufen, Auslaufen und Umdrehen rechnet das Spiel in jedem Bild neu (`Insel._male_pidi_k4`, `Insel.pidi_form`). Vorher: 12 feste Bilder je Bewegung mit 15 Bildern je Sekunde
 - Der Schatten ist ein eigenes Bild, wandert mit der Sprunghöhe weg und wird blasser. Der Turm auf dem Kopf schwankt, oben mehr als unten
 - **Haus:** Feldsteinsockel, Fachwerk, dicke Dachziegel in wechselnden Tönen, Firstziegel, heller Ortgang, Moos, Schornstein mit Rauchwölkchen, Tür aus Brettern mit Riegeln und Knauf, Laterne, rundes Giebelfenster, Fenster mit Sprossen, Läden und Blumenkästen, Apfelkorb, Beerenbusch, Blumen, Gras, Trittsteine
 - **Apfelbaum:** Rinde mit Rillen, Astloch, Aststummel, Wurzeln, Krone aus großen Polstern mit rund 90 kleinen Blattpolstern und einzelnen Blättern, am Fuß Gras, Blumen, Pilze, Steine
@@ -56,6 +79,6 @@ Daraus die zweite Fassung (dieses Dokument). **Sein Urteil zur zweiten Fassung u
 
 ## Offen, für Ercan
 
-1. Ist das die Güte, in der alle rund 45 Modelle entstehen sollen?
-2. Passt Pidi jetzt (Gesicht, Form, Bewegung)?
-3. Bedienung wie im Entwurf bauen?
+1. Passt Pidi jetzt? Wenn nicht: Was genau weicht noch ab (Form, Augen, Brauen, Mund, Arme, Farbe)?
+2. Bedienung wie im Entwurf bauen?
+3. Danach: alle übrigen Modelle in der Güte der Gebäude

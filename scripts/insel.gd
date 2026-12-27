@@ -720,7 +720,7 @@ func _male_pidi(c: CanvasItem, p: Dorf.Pidi) -> void:
 		for i in p.zahl: c.draw_texture_rect(b, Rect2(fuss + Vector2(-11, -76 - h - i * 13), Vector2(22, 22)), false)
 	if p.tat == "baue": Mal.mitte(c, "z_hammer", fuss + Vector2(20 * p.blick, -40 - h), 30, Color.WHITE, Vector2.ONE, sin(zeit * 14) * .6)
 
-const PIDI_K4 := .92     # so groß steht das gerenderte Modell im Dorf
+const PIDI_K4 := .8      # so groß steht das gerenderte Modell im Dorf
 var _pk := {}            # je Pidi: [Drehung -1 bis 1, Schwung 0 bis 1, letzte Zeit]
 
 ## Pidi als gerendertes Modell ohne Beine. Gerendert sind nur Haltungen (Arme, Lider, Blick, vorn und hinten).
