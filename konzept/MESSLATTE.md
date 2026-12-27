@@ -49,18 +49,19 @@ Die Zeichnung wird vermessen und in Knete nachgebaut, nichts mehr nach Augenmaß
 - `knete3d.py` baut daraus den Körper: Quer zur Blickrichtung des Spielbilds folgt jede Schicht genau der Zeichnung (Breite und Mitte), in der Tiefe ist sie ruhig und rund. Augen, Pupillen, Lichter, Brauen und Mund werden aus Sicht der Kamera auf den Körper gesetzt (`auf_haut`). Im Bild liegt damit alles dort, wo es in der Zeichnung liegt
 - Die Brauen sind Keile wie gezeichnet: innen dick, außen spitz, die vordere länger. Das vordere Auge ist größer
 - Mund oben gerade, unten rund, mit Zunge. Farben aus der Zeichnung, Hände dunkler als der Körper
-- **Hände:** eigene Bilder (`pidi_hand_v`, `pidi_hand_h`), Fäuste mit Fingerrillen und Daumen. Im Spiel schweben sie frei neben dem Körper, Ruheplatz wie in der Zeichnung und ein Stück abgerückt. Sie ziehen dem Körper beim Hüpfen nach, pendeln, stützen beim Tragen den Turm, greifen beim Pflücken nach oben und halten beim Bauen den Hammer
+- **Hände:** eigene Bilder (`pidi_hand_v`, `pidi_hand_h`), zuerst Fäuste mit Fingerrillen, seit dem 28.12.2026 Fäustlinge nur mit Daumen (siehe unten). Im Spiel schweben sie frei neben dem Körper, Ruheplatz wie in der Zeichnung und ein Stück abgerückt. Sie ziehen dem Körper beim Hüpfen nach, pendeln, stützen beim Tragen den Turm, greifen beim Pflücken nach oben und halten beim Bauen den Hammer
 - **Verformen wie Knete:** Stauchen bis 73 %, Strecken bis 115 %, stufenlos (`Insel.pidi_form`)
 - Bilder: Körper in 7 Fassungen (offen, Blinzeln halb und zu, Blick links, rechts, hoch, von hinten), 2 Fäuste, Schatten
 - Prüfbild: Zeichnung halb durchsichtig über das Modell gelegt (auf der Tafel `stil/messlatte/messlatte.jpg`, „Übereinandergelegt“). Umriss, Augen, Pupillen, Brauen und Mund decken sich. Unten ist das Modell etwas runder, weil die Kamera 14° von oben schaut
 
-### Ercans Entscheidung am 28.12.2026: Die vierte Fassung bleibt
+### Ercans Entscheidung am 28.12.2026: vierte Fassung, aber mit den neueren Händen
 
-Zur vierten Fassung hatte er vier Punkte genannt (hinteres Auge nicht ganz rund, Wölbung nach innen rechts unten, Rückseite mit anderer Form, Hände merkwürdig: nur Daumen und Faust). Die Umsetzung davon (Commit `3a0056d`: Auge ganz vor der Haut, rechter Rand ohne Delle, Rückseite als Körper ohne Gesicht, runder Fäustling mit herausgewachsenem Daumen) hat er gesehen und abgelehnt: **„Nein, lass uns wieder zurück auf diese Version“**, mit einem Bild der vierten Fassung.
+Zur vierten Fassung hatte er vier Punkte genannt (hinteres Auge nicht ganz rund, Wölbung nach innen rechts unten, Rückseite mit anderer Form, Hände merkwürdig: nur Daumen und Faust). Die Umsetzung davon (Commit `3a0056d`) hat er gesehen und bis auf die Hände abgelehnt: **„Nein, lass uns wieder zurück auf diese Version“** (mit einem Bild der vierten Fassung), **„nur mit den neueren Händen“**.
 
-- Stand ist deshalb wieder die vierte Fassung, wie oben beschrieben (Commit `758b08c`): Fäuste mit Fingerrillen und Daumen, Rückseite als gedrehter Körper, Umriss wie gemessen
-- Der abgelehnte Versuch ist mit `git revert` zurückgenommen und bleibt im Verlauf nachlesbar. **Nicht noch einmal so bauen**, ohne dass Ercan es ausdrücklich will
-- Ob einzelne der vier Punkte doch noch gewünscht sind, ist offen
+Gültiger Stand von Pidi:
+- Körper, Augen, Brauen, Mund und Rückseite wie in der vierten Fassung oben (Commit `758b08c`)
+- **Hände aus dem neueren Stand:** runder Fäustling, nur Faust und Daumen, keine einzelnen Finger. Faust und Daumen sind ein Stück: Beide Formen werden verschmolzen und geglättet (`faust()`), der Daumen wächst mit einer weichen Falte oben vorn aus der Faust
+- Abgelehnt und zurückgenommen: Auge ganz vor der Haut (`frei_vor_haut`), rechter Rand ohne Delle, Rückseite als Körper ohne Gesicht. Im Verlauf nachlesbar (Commit `3a0056d`). **Nicht noch einmal so bauen**, ohne dass Ercan es ausdrücklich will
 
 Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht) und die Form der Faust (nach dem Knet-Blatt).
 

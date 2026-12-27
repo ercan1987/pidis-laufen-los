@@ -609,18 +609,26 @@ def pidi(lid=1.0, blick=(0.0, 0.0)):
     einlage([(mx + math.cos(w) * mb * .6, my + mh * .7 + math.sin(w) * mh * .24) for w in (k * math.tau / 14 for k in range(14))], ZUNGE, .004)
     return gruppe("pidi", teile), PH
 
-def faust():
-    """Pidis Hand: eine dicke Faust wie im Knet-Blatt, dunkler wie in der Zeichnung. Liegt quer im Bild, Finger nach rechts"""
-    b, h_ = V["hand"][0] * VS, V["hand"][1] * VS; t = h_ * .9
-    teile = [kasten((b * .92, t, h_ * .94), (0, 0, 0), HANDFARBE, rund=h_ * .36, stufen=2, wellig=.004, rau=.55, huckel=.22, sss=.25)]
-    dunkel = tuple(c * .62 for c in HANDFARBE)
-    for k in (-1, 0, 1):          # Rillen zwischen den Fingern, vorn über die Faust
-        z0 = k * h_ * .2
-        teile += bogen([(b * .30, -t * .50, z0), (b * .43, -t * .34, z0), (b * .47, 0, z0), (b * .43, t * .34, z0)], .005, dunkel)
-    # Daumen: liegt oben quer über den Fingern
-    teile.append(kugel((b * .22, t * .36, h_ * .17), (b * .2, -t * .2, h_ * .4), HANDFARBE, dreh=(0, .25, .3), wellig=.003, groesse=.1, teile=3, rau=.55, huckel=.22, sss=.25))
-    g = gruppe("faust", teile); g.rotation_euler = (0, 0, math.atan2(P_RECHTS.y, P_RECHTS.x))      # Längsachse im Bild waagerecht
-    return g
+def faust(hinten=False):
+    """Pidis Hand: ein runder Fäustling, nur Faust und Daumen, keine Finger. Faust und Daumen sind ein einziges Stück Knete:
+    Beide Formen werden verschmolzen und geglättet, der Daumen wächst mit einer weichen Falte aus der Faust. Dunkler wie in der Zeichnung.
+    Gebaut in Bildachsen: x zur Kamera, y im Bild nach rechts, z nach oben. hinten: Daumen auf der abgewandten Seite"""
+    b, h_ = V["hand"][0] * VS / 2, V["hand"][1] * VS / 2          # halbe Breite und Höhe wie gezeichnet
+    bm = bmesh.new()
+    def klumpen(radien, ort, kantig=1.0, dreh=0.0):
+        erg = bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1)
+        m = Matrix.Rotation(dreh, 3, 'X')
+        for v in erg["verts"]:
+            c = Vector([math.copysign(abs(w) ** kantig, w) for w in v.co])
+            v.co = m @ Vector((c.x * radien[0], c.y * radien[1], c.z * radien[2])) + Vector(ort)
+    klumpen((h_ * .84, b * .9, h_ * .92), (0, 0, -h_ * .06), .8)                              # Faust: rundes Kissen
+    seite = -1 if hinten else 1
+    klumpen((h_ * .4, b * .52, h_ * .4), (seite * h_ * .46, b * .22, h_ * .62), 1.0, .28 * seite)       # Daumen: liegt oben vorn auf der Faust und steht ein Stück über
+    o = _objekt("faust", bm, HANDFARBE, rau=.55, huckel=.22, sss=.25)
+    neu_ = o.modifiers.new("verschmelzen", 'REMESH'); neu_.mode = 'VOXEL'; neu_.voxel_size = .003; neu_.use_smooth_shade = True
+    glatt = o.modifiers.new("glatt", 'SMOOTH'); glatt.factor = .5; glatt.iterations = 4
+    fein = o.modifiers.new("fein", 'SUBSURF'); fein.levels = 1; fein.render_levels = 1
+    return o
 
 # Bilder für das Spiel. Hüpfen, Stauchen, Strecken, Atmen und die schwebenden Hände bewegt das Spiel stufenlos selbst (Insel._male_pidi_k4),
 # gerendert wird nur, was sich in 3D ändert: Lider, Blick, Vorder- und Rückseite, dazu die Faust und der Schatten.
@@ -680,9 +688,10 @@ if __name__ == "__main__":
         bpy.data.objects["boden"].hide_render = True                  # Pidi ohne Schatten, der kommt als eigenes Bild
         for name, werte in PIDI_BILDER:
             if nur is None or name in nur: pidi_bild(name, dict(werte))
-        for name, dreh in (("hand_v", PIDI_DREH), ("hand_h", 100)):
+        for name in ("hand_v", "hand_h"):
             if nur is None or name in nur:
-                raeume(); g = faust(); g.rotation_euler.z += math.radians(dreh); g.location = (0, 0, 0)
+                raeume(); o = faust(hinten=name == "hand_h")
+                o.rotation_euler = (Matrix.Rotation(math.radians(PIDI_DREH), 3, 'Z') @ P_ZUR_KAMERA).to_euler()
                 kamera(HAND_B, HAND_B, HAND_X, HAND_X, neig=PIDI_NEIG); male(ZIEL + "pidi_" + name + ".png")
         himmel.default_value = .42
         bpy.data.objects["boden"].hide_render = False
