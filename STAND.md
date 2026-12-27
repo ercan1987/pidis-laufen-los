@@ -27,7 +27,11 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht. Sein Urteil zum Original: 
 
 ## Nächster Schritt
 
-**Richtungswechsel (27.12.2026):** Ercan findet den Prototyp „immer noch viel zu langweilig“. Es soll ein **Aufbauspiel in Iso-Perspektive** werden, ultraleicht für Erstklässler, hochkomplex für die Oberstufe, Schritt für Schritt. Entwurf mit Bild: `konzept/AUFBAUSPIEL.md`, wartet auf Freigabe. Danach nur Schritt 1 bauen und spielen lassen. Den Prototyp nicht weiter ausbauen.
+**Richtungswechsel (27.12.2026):** Ercan findet den Prototyp „immer noch viel zu langweilig“. Es soll ein **Aufbauspiel in Iso-Perspektive** werden, ultraleicht für Erstklässler, hochkomplex für die Oberstufe. Den Prototyp nicht weiter ausbauen.
+
+Den ersten Insel-Entwurf (`konzept/AUFBAUSPIEL.md`) fand er „viel zu eindimensional“: zu wenig Möglichkeiten. Er will Rohstoffe wie in einem echten Aufbauspiel und für jede Klasse 1 bis 13 so viel Abwechslung, dass jede Klasse ein eigenständiges Spiel sein könnte. **Erst definieren und intensiv ausarbeiten, noch nicht bauen.**
+
+**Aktuelles Konzept: `konzept/PLANETEN.md`** (13 Planeten, gemeinsamer Kern mit zwölf Systemen, Steckbrief je Klasse, Lehrplan NRW). Wartet auf Ercans Rückmeldung zu den vier offenen Entscheidungen am Ende. Danach: Feindesign für einen Planeten (alle Gebäude, Rezepte, Wünsche mit Zahlen), erst dann Bau.
 
 ## Aufbau
 

@@ -1,4 +1,6 @@
-# Pidi-Insel: das Aufbauspiel (Entwurf vom 27.12.2026, wartet auf Freigabe)
+# Pidi-Insel: das Aufbauspiel (erster Entwurf vom 27.12.2026)
+
+**Abgelöst durch [PLANETEN.md](PLANETEN.md).** Ercan fand diesen Entwurf zu eindimensional. Bild und Grundton gelten weiter.
 
 ![Konzeptbild](aufbauspiel.png)
 
