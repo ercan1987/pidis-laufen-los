@@ -27,9 +27,7 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht. Sein Urteil zum Original: 
 
 ## Nächster Schritt
 
-**Kindertest:** ein paar Kinder zwischen 6 und 10 ohne Erklärung spielen lassen. Bestanden, wenn sie von selbst nochmal starten und bei den Pannen lachen. Erst danach ausbauen.
-
-Dann laut Konzept: Weiche (Teilen mit Rest), weitere Planetenwelten nach Klassenstufe, zehn Pidis verschmelzen zu einem großen, Pidi-Dorf, Endlosmodus.
+**Richtungswechsel (27.12.2026):** Ercan findet den Prototyp „immer noch viel zu langweilig“. Es soll ein **Aufbauspiel in Iso-Perspektive** werden, ultraleicht für Erstklässler, hochkomplex für die Oberstufe, Schritt für Schritt. Entwurf mit Bild: `konzept/AUFBAUSPIEL.md`, wartet auf Freigabe. Danach nur Schritt 1 bauen und spielen lassen. Den Prototyp nicht weiter ausbauen.
 
 ## Aufbau
 
