@@ -11,7 +11,7 @@ s = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(H, direc
 threading.Thread(target=s.serve_forever, daemon=True).start()
 with sync_playwright() as p:
     br = p.chromium.launch(executable_path="/usr/bin/google-chrome", args=["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"])
-    pg = br.new_page(viewport={"width": b, "height": h}, has_touch=b < h)
+    pg = br.new_page(viewport={"width": b, "height": h}, has_touch=b < h, device_scale_factor=float(__import__("os").environ.get("PIDIS_DPR", 1)))    # PIDIS_DPR=2: scharfer Bildschirm wie am Mac
     if stand: pg.add_init_script("window.pidisStand = %s" % __import__("json").dumps(stand))
     pg.on("console", lambda m: None if any(x in m.text for x in ("GL Driver", "Godot Engine", "OpenGL API", "GPU stall")) else print("KONSOLE", m.text[:300]))
     pg.on("pageerror", lambda e: print("ABSTURZ", str(e)[:300]))

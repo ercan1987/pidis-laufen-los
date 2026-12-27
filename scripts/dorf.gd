@@ -54,6 +54,7 @@ class Pidi:
 	var natur: Natur
 	var uhr := 0.0
 	var blick := 1.0
+	var hoch := false          # läuft im Bild nach oben: Man sieht den Rücken
 
 var land := PackedByteArray()
 var zone := PackedByteArray()  # je Feld: 0 = Lichtung am Landeplatz, 1 bis 6 = Gebiet unter einer Wolke
@@ -971,6 +972,7 @@ func _laufe(p: Pidi, dt: float) -> bool:
 		var d := z - p.pos
 		var l := d.length()
 		if absf(d.x - d.y) > .01: p.blick = signf(d.x - d.y)
+		if absf(d.x + d.y) > .01: p.hoch = d.x + d.y < 0
 		if l <= rest:
 			p.pos = z
 			rest -= l

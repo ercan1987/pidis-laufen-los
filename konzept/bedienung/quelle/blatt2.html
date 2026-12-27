@@ -1,0 +1,59 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="stil.css">
+<style>
+.karte{left:668px;top:130px;width:392px;border-radius:38px;padding:18px 20px 22px}
+.karte:before{content:"";position:absolute;left:-22px;top:150px;border:16px solid transparent;border-left:0;border-right:24px solid #fff3d6}
+.kopf{display:flex;align-items:center;gap:14px}
+.kopf .bild{width:108px;height:108px;border-radius:28px;background:#bfe38a;overflow:hidden;flex:none;box-shadow:inset 0 -6px 0 rgba(40,100,20,.22)}
+.kopf .t{font-family:T;font-size:28px;line-height:1.05}
+.sterne img{width:34px;height:34px;margin-right:-4px}
+.zeile{display:flex;align-items:center;gap:8px;margin-top:16px;padding:10px 14px;border-radius:22px;background:#f3e3bb;box-shadow:inset 0 3px 0 rgba(120,80,20,.14)}
+.zeile img{width:44px;height:44px;object-fit:contain}
+.zeile .pf{font-family:T;font-size:26px;color:#b08a4a;margin:0 6px}
+.knoepfe{display:flex;gap:16px;margin-top:20px;justify-content:space-between}
+.kn{position:relative;flex:1;height:84px;border-radius:26px;display:flex;align-items:center;justify-content:center;gap:4px}
+.kn img{width:44px;height:44px;object-fit:contain}
+.zu{right:-16px;top:-16px;width:56px;height:56px;display:flex;align-items:center;justify-content:center;font-family:T;font-size:26px;color:#fff}
+.pk{width:46px;height:46px;border-radius:50%;background:#bfe38a;overflow:hidden;flex:none}
+.pk img{width:82px!important;height:auto!important;margin:-4px 0 0 -18px}
+.pk.leer{background:#e4d3a8;box-shadow:inset 0 3px 0 rgba(0,0,0,.12)}
+.pfeil{width:40px;height:40px;border-radius:50%;background:#f58e5f;color:#fff;font-family:T;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(140,50,20,.3)}
+.kiste{display:grid;grid-template-columns:repeat(5,22px);gap:4px;padding:6px;border-radius:10px;background:#c99a5a;box-shadow:inset 0 3px 0 rgba(90,50,10,.3)}
+.kiste i{display:block;width:22px;height:22px;border-radius:6px;background:#e9c88e}
+.pause{display:flex;gap:10px}.pause i{display:block;width:14px;height:40px;border-radius:7px;background:#b08a4a}
+</style>
+<h1>Entwurf Bedienung: Gebäude-Karte</h1>
+<h2>Heute: Leiste über die ganze Breite</h2>
+<div class="schirm" style="background-image:url(heute2.jpg)"></div>
+<h2>Entwurf: kleine Karte direkt am Gebäude</h2>
+<div class="schirm" style="background-image:url(nackt2.jpg)">
+  <div class="k karte">
+    <div class="k rund lachs zu">✕</div>
+    <div class="kopf"><div class="bild"><img src="saftpresse.png" style="width:96px;margin:8px 0 0 6px"></div>
+      <div><div class="t">Saftpresse</div>
+        <div style="display:flex;align-items:center;gap:6px;margin-top:10px"><img src="../../../assets/roh_k4/d_apfel.png" style="width:40px"><img src="../../../assets/roh_k4/d_apfel.png" style="width:40px;margin-left:-10px"><img src="wasser.png" style="width:36px"><span style="font-family:T;font-size:24px;color:#b08a4a;margin:0 4px">➜</span><img src="saft.png" style="height:42px"></div></div></div>
+    <div class="zeile" style="background:#ffd9cf;outline:4px solid #f0604a;outline-offset:-2px"><img src="../../../assets/roh_k4/d_apfel.png"><span class="zahl" style="color:#d6402c">0</span><span style="font-weight:800;font-size:21px;color:#d6402c;margin-left:6px">Es fehlen Äpfel</span><span style="flex:1"></span><div class="pfeil">➜</div></div>
+    <div class="zeile"><img src="saft.png" style="width:auto;height:44px"><div class="kiste"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="zahl" style="margin-left:auto">0</span></div>
+    <div class="knoepfe">
+      <div class="k kn"><span class="pause"><i></i><i></i></span></div>
+      <div class="k kn"><img src="versetzen.svg"></div>
+      <div class="k kn"><img src="schaufel.png"></div>
+    </div>
+  </div>
+  <div class="marke" style="left:1056px;top:196px">1</div>
+  <div class="marke" style="left:1056px;top:298px">2</div>
+  <div class="marke" style="left:1056px;top:372px">3</div>
+  <div class="marke" style="left:1056px;top:462px">4</div>
+</div>
+<div class="legende">
+  <div><b>1</b><span>Bild, Name und Rezept in Bildern<small>2 Äpfel und 1 Wasser werden 1 Saft</small></span></div>
+  <div><b>2</b><span>Höchstens eine Zeile Text, nur wenn etwas klemmt<small>Der Pfeil führt zur Ursache</small></span></div>
+  <div><b>3</b><span>Fertige Ware als Zehnerkiste</span></div>
+  <div><b>4</b><span>Knöpfe mit Bild: Pause, Versetzen, Abreißen</span></div>
+  <div><b style="background:#7a5a3a">!</b><span>Die Karte hängt am Gebäude, das Dorf bleibt sichtbar<small>Heute nimmt die Leiste 28 % der Bildhöhe über die ganze Breite</small></span></div>
+</div>
+<div class="legende">
+  <div><b>1</b><span>Großes Bild, Name, Stufe als Sterne</span></div>
+  <div><b>2</b><span>Rezept in Bildern, daneben die Arbeiter<small>Hier: 2 Äpfel werden 1 Saft, ein Platz ist frei</small></span></div>
+  <div><b>3</b><span>Höchstens eine Zeile Text, nur wenn etwas klemmt</span></div>
+  <div><b>4</b><span>Knöpfe mit Bild: Ausbauen mit Preis, Versetzen, Pause</span></div>
+</div>

@@ -1,5 +1,7 @@
 # Knetwelt: Analyse nach Ercans Urteil zur Probe
 
+**Nachtrag 27.12.2026:** Ercan hat Weg B und den Vorschlag zur Bedienung freigegeben („ja beides“). Die Messlatte und der Entwurf der Bedienung sind gebaut: `MESSLATTE.md`.
+
 Stand 27.12.2026. **Das hier ist nur Analyse. Gebaut wird erst nach Ercans Go.**
 
 Ercans Urteil zur Probe (`?insel=1&knete=1`), 27.12.2026:

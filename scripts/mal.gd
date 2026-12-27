@@ -22,9 +22,37 @@ static func _zurueck(c: CanvasItem) -> void: c.draw_set_transform_matrix(basis)
 static var _atlas: Texture2D
 static var _orte: Dictionary = {}
 ## Probe der Knetwelt (Adresse mit ?knete=1): Was es dort schon gibt, kommt aus einem zweiten Atlas, der Rest wie bisher
+## Messlatte (?knete=2, stil "k4"): gerenderte 3D-Modelle in vierfacher Auflösung aus einem dritten Atlas
 static var stil := ""
 static var _atlas_knete: Texture2D
 static var _orte_knete: Dictionary = {}
+static var _atlas_k4: Texture2D
+static var _orte_k4: Dictionary = {}
+static var kopf_k4: Dictionary = {}      # Kopfhöhe von Pidi je Bewegung und Bild, für den Turm auf dem Kopf
+const K4 := .25                          # so viel kleiner werden die vierfachen Bilder gezeichnet
+
+static func knetig() -> bool: return stil != ""
+
+static func _lade_k4() -> void:
+	if _atlas_k4: return
+	_atlas_k4 = load("res://assets/bilder/atlas_k4.png")
+	_orte_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/atlas_k4.json"))
+	kopf_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/pidi_k4.json"))
+
+## Gibt es das Bild als gerendertes Modell?
+static func ist_k4(n: String) -> bool:
+	if stil != "k4": return false
+	_lade_k4()
+	return _orte_k4.has(n)
+
+## Größe eines Bildes im Spiel
+static func groesse(n: String) -> Vector2:
+	var b := bild(n)
+	return Vector2(b.get_width(), b.get_height()) * (K4 if ist_k4(n) else 1.0)
+
+## Bild in seiner Spielgröße, linke obere Ecke auf "ort". Vierfache Bilder werden passend verkleinert
+static func male(c: CanvasItem, n: String, ort: Vector2, farbe := Color.WHITE) -> void:
+	c.draw_texture_rect(bild(n), Rect2(ort, groesse(n)), false, farbe)
 
 static func _aus_atlas(atlas: Texture2D, o: Array) -> AtlasTexture:
 	var a := AtlasTexture.new()
@@ -37,7 +65,12 @@ static func _aus_atlas(atlas: Texture2D, o: Array) -> AtlasTexture:
 ## Fast alle Bilder liegen zugeschnitten in einem Atlas (tools/atlas.py), der Rest als einzelne Datei
 static func bild(n: String) -> Texture2D:
 	if _bilder.has(n): return _bilder[n]
-	if stil == "knete":
+	if stil == "k4":
+		_lade_k4()
+		if _orte_k4.has(n):
+			_bilder[n] = _aus_atlas(_atlas_k4, _orte_k4[n])
+			return _bilder[n]
+	if stil != "":
 		if not _atlas_knete:
 			_atlas_knete = load("res://assets/bilder/atlas_knete.png")
 			_orte_knete = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/atlas_knete.json"))

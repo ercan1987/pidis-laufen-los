@@ -13,7 +13,9 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 - Gesamtkonzept: `konzept/PLANETEN.md` (Rahmen von Ercan am 27.12.2026 freigegeben: „Hört sich super an, lass es uns bauen“)
 - Planet 1 im Detail, mit allen Zahlen: `konzept/PLANET1.md`
 - Minispiel im Detail: `konzept/MINISPIEL.md`
-- Stil: `konzept/STIL.md`. Von drei Richtungen (A Knetwelt, B Comic, C Bilderbuch) hat Ercan am 27.12.2026 A gewählt: „Ich finde die Knetwelt richtig cool!“ Probe im Spiel: `?insel=1&knete=1`. **Die Probe hat ihn nicht überzeugt** (unscharf, weißer Rand, Bedienung überladen). Seine Messlatte: Clash of Clans. Pidi ohne Beine, schön animiert. Er will erst die Analyse, dann wird gebaut: `konzept/KNETWELT_ANALYSE.md`
+- Stil: `konzept/STIL.md`. Von drei Richtungen (A Knetwelt, B Comic, C Bilderbuch) hat Ercan am 27.12.2026 A gewählt: „Ich finde die Knetwelt richtig cool!“ Die erste Probe aus ausgeschnittenen Bildern (`?insel=1&knete=1`) hat ihn nicht überzeugt (unscharf, weißer Rand, Bedienung überladen). Seine Messlatte: Clash of Clans. Pidi ohne Beine, schön animiert. Analyse: `konzept/KNETWELT_ANALYSE.md`
+- **Freigegeben am 27.12.2026 („ja beides“):** Weg B, also 3D-Modelle in Blender, zu Bildern gerendert. Und: Waren oben nur zeigen, wenn sie gebraucht werden
+- **Messlatte gebaut (27.12.2026): `konzept/MESSLATTE.md`**, im Spiel unter `?insel=1&knete=2`. Haus, Apfelbaum, Kapsel, fünf kleine Bilder und Pidi ohne Beine mit drei Bewegungen, alles vierfach aufgelöst. Dazu der Entwurf der Bedienung als zwei Bilder in `konzept/bedienung/`. **Ercans Urteil zu beidem steht aus**
 
 ## Was drin ist
 
@@ -66,7 +68,7 @@ Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: dre
 
 ## Nächste Schritte
 
-1. **Nichts an Grafik oder Bedienung bauen, bevor Ercan die Analyse freigibt** (`konzept/KNETWELT_ANALYSE.md`). Offen sind sein Ja zu Weg B (3D-Modelle zu Bildern rendern) und zum Vorschlag für die Bedienung. Danach zuerst die Messlatte: Haus, Apfelbaum, Kapsel und Pidi ohne Beine mit drei Bewegungen in vierfacher Auflösung, dazu ein Entwurf der Bedienung als Bild
+1. **Ercans Urteil zur Messlatte und zum Entwurf der Bedienung abwarten** (drei Fragen am Ende von `konzept/MESSLATTE.md`). Vorher keine weiteren Modelle und keine neue Bedienung bauen. Nach seinem Go: alle rund 45 Modelle, die übrigen Pidi-Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), zwei Bildgrößen für Mac und Handy, dann die Bedienung nach dem Entwurf
 2. Motivations-Baustein 2: Aufträge von Besuchern am Steg (von Ercan freigegeben, noch nicht gebaut), danach 3 bis 5
 3. Ercans Urteil zu den Wolken abwarten. Mit einem Kind testen (noch nicht geschehen)
 4. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen
@@ -80,12 +82,14 @@ Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: dre
 - Wolken im Browser (1280 × 720 und 390 × 844): neues Spiel, Wolken-Wunsch mit Kamerafahrt, Tafel, Wegpusten, Geschenk auspacken, alter Spielstand vom Vortag mit Wolken über den unbebauten Ecken
 - Echter Browser (Chrome, 1280 × 720 und 390 × 844): Karte, die ersten 6 Wünsche von Hand geklickt, Weg malen, Tafeln aller Gebäudearten, Raketenstart, Sternenliste, Mathe-Linse, zurück zur Karte, altes Spiel
 - Minispiel im Browser: Levelwahl quer und hochkant, Klasse 8 Level 1 (2 → 5 → 24) und Klasse 10 Level 20 (2 → 4 → 16 → 80 → 6400) von Hand gebaut und bis zur Landung gespielt
+- Messlatte (`?knete=2`): im Testbrowser quer mit doppelter Pixeldichte (1440 × 800 und 1280 × 720) und hochkant (390 × 844) angesehen, neues Dorf und Ercans Dorf. Altes Aussehen und `?knete=1` laufen unverändert. Probespieler und Minispiel-Rechner: 0 Fehler. Nicht geprüft: Ercans Mac und ein echtes Handy, vor allem Ladezeit und Speicher mit dem großen Atlas
 - **Nicht geprüft:** echtes Handy, Zoomen mit zwei Fingern, Ton nach Gehör, ein Kind am Spiel. Im Minispiel sind nur 2 der 260 Level im Browser gespielt, die übrigen nur vom Rechner
 
 ## Aufbau
 
 - `scripts/daten.gd`: alles, was Planet 1 ausmacht (Dinge, Vorkommen, Gebäude, Wünsche, Knobelziele). Neue Gebäude und Wünsche hier eintragen
 - `scripts/dorf.gd`: die Wirtschaft ohne Bild (Karte, Träger, Lager, Werkstätten, Häuser, Wünsche, Speichern). Läuft im Test ohne Fenster
+- Gerenderte Modelle: `tools/blender/knete3d.py` (Modelle, Kamera, Licht, Pidi-Bewegungen) schreibt nach `assets/roh_k4/`, `tools/atlas.py` packt daraus `assets/bilder/atlas_k4.png`. Im Spiel: `Mal.stil`, `Mal.male`, `Mal.ist_k4`, `Insel._male_pidi_k4`. Ablauf in `konzept/MESSLATTE.md`
 - `scripts/insel.gd`: Insel malen, Kamera, Zeiger. `scripts/anzeige.gd`: Leisten und Tafeln
 - Minispiel: `scripts/level.gd` (Maschinen als Funktionen, Rechenregel), `horde.gd` (Lauf ohne Bild), `wiese.gd` (Bauen und Laufen), `flug.gd` (Rakete), `laufkarte.gd` (Levelwahl). Level in `assets/lauf.json`, erzeugt von `tools/lauf_level.gd`
 - `scripts/karte.gd`: Planetenkarte. `schirm.gd` (Knöpfe), `main.gd` (Wechsel, Eingabe), `mal.gd` (Zeichenhilfen), `stand.gd` (Spielstand), `klang.gd`

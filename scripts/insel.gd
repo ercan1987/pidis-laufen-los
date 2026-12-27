@@ -97,6 +97,7 @@ func _ready() -> void:
 	add_child(_welt)
 	anzeige = Anzeige.new()
 	anzeige.insel = self
+	anzeige.visible = not Main.nackt
 	add_child(anzeige)
 	dorf.ereignisse.clear()
 	for z in Dorf.ZONEN + 1: _wolkenfelder.append([])
@@ -465,7 +466,7 @@ func _draw() -> void:
 func _male_boden() -> void:
 	var c := _bleinwand
 	var n := Dorf.G
-	var knete := Mal.stil == "knete"
+	var knete := Mal.knetig()
 	for y in n:
 		for x in n:
 			if dorf.ist_land(Vector2i(x, y)): c.draw_colored_polygon(_raute(welt(Vector2(x + .5, y + .5)) + Vector2(0, 20), 1.5), Color(.36, .76, .96))
@@ -576,7 +577,7 @@ func _male_dinge() -> void:
 		var m := welt(Vector2(vorschau) + Vector2.ONE * gr * .5)
 		var stufe := (gewaehlt as Dorf.Bau).stufe if modus == "versetzen" else 1
 		var hoch := Vector2(0, -18.0 if _greift else -6 - 4 * sin(zeit * 5))
-		c.draw_texture(Mal.bild(Daten.bild(bautyp, stufe)), m - (ANKER if gr == 1 else ANKER2) + hoch, Color(1, 1, 1, .92) if passt() else Color(1, .5, .5, .75))
+		Mal.male(c, Daten.bild(bautyp, stufe), m - (ANKER if gr == 1 else ANKER2) + hoch, Color(1, 1, 1, .92) if passt() else Color(1, .5, .5, .75))
 		# Vier Pfeile: Das hier lässt sich verschieben
 		var o := m + Vector2(0, -150.0 * gr - 34) + hoch
 		var weit := 1.0 + .12 * sin(zeit * 6)
@@ -629,7 +630,7 @@ func _male_wolken(c: CanvasItem, sicht: Rect2) -> void:
 				var r := (66.0 + h * 1.6) * (1 - fort * .7)
 				var p := m + Vector2((h - 4.5) * 2.2, -30 + sin(zeit * .9 + h * 1.7) * 3.5)
 				if fort > 0: p += ((m - mitte).normalized() * 210 + Vector2(0, -90)) * ease(fort, .5)
-				if lauf == 0 and Mal.stil == "knete": c.draw_texture_rect(rand, Rect2(p + Vector2(-r, -r + 22), Vector2(r, r) * 2), false, Color(.1, .25, .45, .16 * clampf(1 - fort * 4, 0, 1)))    # Knetwelt: weicher Schatten statt Umriss
+				if lauf == 0 and Mal.knetig(): c.draw_texture_rect(rand, Rect2(p + Vector2(-r, -r + 22), Vector2(r, r) * 2), false, Color(.1, .25, .45, .16 * clampf(1 - fort * 4, 0, 1)))    # Knetwelt: weicher Schatten statt Umriss
 				elif lauf == 0: c.draw_texture_rect(rand, Rect2(p - Vector2(r + 6, r + 6), Vector2(r + 6, r + 6) * 2), false, Color(Mal.TINTE, clampf(1 - fort * 4, 0, 1)))
 				else: c.draw_texture_rect(bausch, Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, 1 - fort))
 	# Schilder: Was liegt darunter, was kostet es? Volle Stücke = schon im Lager
@@ -666,10 +667,10 @@ func _male_natur(c: CanvasItem, o: Dorf.Natur) -> void:
 		var hupf := absf(sin(zeit * 3.2 + o.feld.x)) * 12
 		Mal.schatten(c, m + Vector2(0, 4), 40)
 		c.draw_set_transform(m - Vector2(0, hupf), sin(zeit * 6.4 + o.feld.x) * .06, Vector2.ONE)
-		c.draw_texture(Mal.bild("n_geschenk"), -ANKER)
+		Mal.male(c, "n_geschenk", -ANKER)
 		c.draw_set_transform(Vector2.ZERO)
 		return
-	c.draw_texture(Mal.bild("n_" + o.typ), m - ANKER)
+	Mal.male(c, "n_" + o.typ, m - ANKER)
 	var ding: String = Daten.NATUR[o.typ].gibt
 	if ding == "": return
 	var orte: Array = STUECKE[o.typ]
@@ -688,7 +689,7 @@ func _male_bau(c: CanvasItem, b: Dorf.Bau) -> void:
 	var s := 1.0
 	if wackel.has(b.id): s = 1 + .2 * sin(float(wackel[b.id]) * 16) * exp(-float(wackel[b.id]) * 5)
 	c.draw_set_transform(m, 0, Vector2(2 - s, s))
-	c.draw_texture(Mal.bild(name_), -anker, Color.WHITE if b.an else Color(.72, .74, .82))
+	Mal.male(c, name_, -anker, Color.WHITE if b.an else Color(.72, .74, .82))
 	c.draw_set_transform(Vector2.ZERO)
 	if b.fertig and not dorf.ist_lager(b) and (zoom >= .78 or b == gewaehlt or Stand.linse):
 		# Fertige Ware: je Sorte eine Zehnerkiste vor dem Haus. Nur aus der Nähe, sonst wird das Dorf unübersichtlich
@@ -707,14 +708,37 @@ func _male_pidi(c: CanvasItem, p: Dorf.Pidi) -> void:
 	var werkelt := p.tat == "baue" or p.tat == "pfluecke" or (p.tat == "da" and p.arbeit and dorf.ist_werk(p.arbeit) and dorf.sorge(p.arbeit) == "")
 	if not p.pfad.is_empty(): h = absf(sin(zeit * 11 + p.id)) * 6
 	elif werkelt: h = absf(sin(zeit * 8 + p.id)) * 9
+	var farbe := Color(.78, .84, 1) if p.heim and p.heim.hungrig else Color.WHITE
+	if Mal.ist_k4("pidi_stehen_v_00"):
+		_male_pidi_k4(c, p, fuss, werkelt)
+		return
 	Mal.schatten(c, fuss, 34)
 	var name_ := "pidi_helm" if p.arbeit and p.arbeit.typ == "stein" else "pidi"
-	var farbe := Color(.78, .84, 1) if p.heim and p.heim.hungrig else Color.WHITE
 	Mal.stell(c, name_, fuss - Vector2(0, h), 54, farbe, Vector2(p.blick, 1))
 	if p.zahl > 0:
 		var b := Mal.bild("d_" + p.ding)
 		for i in p.zahl: c.draw_texture_rect(b, Rect2(fuss + Vector2(-11, -76 - h - i * 13), Vector2(22, 22)), false)
 	if p.tat == "baue": Mal.mitte(c, "z_hammer", fuss + Vector2(20 * p.blick, -40 - h), 30, Color.WHITE, Vector2.ONE, sin(zeit * 14) * .6)
+
+const PIDI_K4 := .88     # so groß steht das gerenderte Modell im Dorf
+## Messlatte: Pidi als gerendertes Modell ohne Beine. Drei Bewegungen mit je 12 Bildern, von vorn und von hinten,
+## gespiegelt für die anderen beiden Richtungen. Der Schatten ist im Bild, das Hüpfen auch.
+func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) -> void:
+	var laeuft := not p.pfad.is_empty()
+	var art := "tragen" if p.zahl > 0 and (laeuft or werkelt) else ("huepfen" if laeuft or werkelt else "stehen")
+	var takt := int(zeit * (9.0 if art == "stehen" else 15.0) + p.id * 5)
+	var i := takt % 12
+	if art == "stehen" and i >= 8 and i <= 10 and (takt / 12 + p.id) % 3 != 0: i = 7 if i < 10 else 11     # blinzelt nur jede dritte Runde
+	var n := "pidi_%s_%s_%02d" % [art, "h" if p.hoch and laeuft else "v", i]
+	# Bild 320 x 384 in vierfach, Standpunkt bei (128 | 320)
+	c.draw_set_transform(fuss, 0, Vector2(p.blick, 1) * PIDI_K4)
+	c.draw_texture_rect(Mal.bild(n), Rect2(-32, -80, 80, 96), false)     # Hunger zeigen vorerst nur die Schilder am Haus, bis es dafür eine eigene Bewegung gibt
+	c.draw_set_transform(Vector2.ZERO)
+	if p.zahl > 0:
+		var kopf := (float(Mal.kopf_k4[art][i]) if art != "stehen" else float(Mal.kopf_k4.stehen[0])) * PIDI_K4
+		var b := Mal.bild("d_" + p.ding)
+		for k in p.zahl: c.draw_texture_rect(b, Rect2(fuss + Vector2(-11, -kopf - 26 - k * 13), Vector2(22, 22)), false)
+	if p.tat == "baue": Mal.mitte(c, "z_hammer", fuss + Vector2(24 * p.blick, -34), 30, Color.WHITE, Vector2.ONE, sin(zeit * 14) * .6)
 
 ## Schilder über den Gebäuden: Was fehlt auf der Baustelle? Wo klemmt es?
 func _male_zeichen(c: CanvasItem, b: Dorf.Bau) -> void:

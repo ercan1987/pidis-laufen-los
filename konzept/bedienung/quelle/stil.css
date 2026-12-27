@@ -1,0 +1,22 @@
+@font-face{font-family:T;src:url(../../../assets/schrift/titel.woff2)}
+@font-face{font-family:N;src:url(../../../assets/schrift/text.woff2);font-weight:200 1000}
+*{box-sizing:border-box}
+body{margin:0;width:1280px;font-family:N;color:#2a1a2e;background:#fff3d6}
+h1{font-family:T;font-weight:400;font-size:44px;margin:0;padding:22px 28px 14px;line-height:1.1}
+h2{font-family:T;font-weight:400;font-size:34px;margin:0;padding:16px 28px 10px;color:#7a5a3a}
+.schirm{position:relative;width:1280px;height:720px;overflow:hidden;background:#99c94a center/cover}
+.k{position:absolute;border-radius:44px;background-color:#fff3d6;background-image:url(korn.png);background-blend-mode:soft-light;
+  box-shadow:inset 0 4px 0 rgba(255,255,255,.8),inset 0 -8px 0 rgba(150,100,40,.22),0 5px 0 rgba(96,62,24,.55),0 14px 20px rgba(20,40,10,.3)}
+.k.rund{border-radius:50%}
+.k.lachs{background-color:#f58e5f;box-shadow:inset 0 5px 0 rgba(255,255,255,.45),inset 0 -10px 0 rgba(140,50,20,.28),0 6px 0 rgba(120,50,20,.7),0 16px 22px rgba(20,40,10,.32)}
+.k.gruen{background-color:#8fd04a;box-shadow:inset 0 5px 0 rgba(255,255,255,.45),inset 0 -9px 0 rgba(40,100,20,.28),0 6px 0 rgba(50,100,20,.75),0 16px 22px rgba(20,40,10,.32)}
+.k.fehlt{background-color:#ffd9cf;outline:4px solid #f0604a;outline-offset:-2px}
+.zahl{font-family:T;font-size:30px;line-height:1}
+.klein{font-family:N;font-weight:800;font-size:19px;color:#8a6a4a}
+.chip{display:flex;align-items:center;gap:6px;height:60px;padding:0 20px 4px 8px;top:18px}
+.chip img{width:50px;height:50px;object-fit:contain}
+.marke{position:absolute;width:44px;height:44px;border-radius:50%;background:#2a1a2e;color:#fff;font-family:T;font-size:24px;display:flex;align-items:center;justify-content:center;border:4px solid #fff;box-shadow:0 3px 8px rgba(0,0,0,.35);z-index:9}
+.legende{padding:14px 28px 30px}
+.legende div{display:flex;align-items:flex-start;gap:18px;font-size:38px;font-weight:700;line-height:1.22;margin:16px 0}
+.legende b{flex:none;width:58px;height:58px;border-radius:50%;background:#2a1a2e;color:#fff;font-family:T;font-weight:400;font-size:30px;display:flex;align-items:center;justify-content:center}
+.legende small{display:block;font-size:30px;font-weight:600;color:#7a5a3a}

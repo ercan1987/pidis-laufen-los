@@ -343,10 +343,10 @@ func _male_haus(typ: String, stufe: int, m: Vector2, hoch: float, farbe := Color
 	if typ == "weg":
 		Mal.mitte(self, "weg", m, hoch * .5, farbe)
 		return
-	var b := Mal.bild(Daten.bild(typ, stufe))
+	var n := Daten.bild(typ, stufe)
 	var k := hoch / (190.0 if Daten.gross(typ) == 1 else 420.0)
 	var anker := Vector2(96, 130) if Daten.gross(typ) == 1 else Vector2(192, 200)
-	draw_texture_rect(b, Rect2(m - anker * k, Vector2(b.get_size()) * k), false, farbe)
+	draw_texture_rect(Mal.bild(n), Rect2(m - anker * k, Mal.groesse(n) * k), false, farbe)
 
 ## Kosten als Zahl mit Bild, mittig um m
 func _male_kosten(k: Dictionary, m: Vector2, gr := 22) -> void:

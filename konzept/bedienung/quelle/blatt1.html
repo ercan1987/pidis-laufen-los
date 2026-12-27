@@ -1,0 +1,51 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="stil.css">
+<style>
+.pidikopf{width:66px;height:66px;border-radius:50%;background:#bfe38a;overflow:hidden;flex:none;box-shadow:inset 0 -5px 0 rgba(40,100,20,.25)}
+.pidikopf img{width:62px;margin:6px 0 0 4px}
+.band{left:18px;top:14px;height:84px;display:flex;align-items:center;gap:14px;padding:0 26px 5px 9px}
+.band .t{font-family:T;font-size:25px;line-height:1}
+.balken{width:150px;height:14px;border-radius:9px;background:#e4d3a8;margin-top:9px;overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.12)}
+.balken i{display:block;height:100%;width:0;background:#7cc63a;border-radius:9px}
+.blase{left:54px;top:112px;height:58px;border-radius:30px;display:flex;align-items:center;gap:10px;padding:0 10px 4px 14px;background-color:#ffe2c9}
+.blase:before{content:"";position:absolute;left:34px;top:-14px;border:12px solid transparent;border-top:0;border-bottom:16px solid #ffe7d2}
+.blase span{font-weight:800;font-size:20px}
+.blase img{width:40px;height:40px;object-fit:contain}
+.pfeil{width:40px;height:40px;border-radius:50%;background:#f58e5f;color:#fff;font-family:T;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:inset 0 -4px 0 rgba(140,50,20,.3)}
+.menue{display:flex;flex-direction:column;gap:5px;margin-left:10px}
+.menue i{display:block;width:26px;height:5px;border-radius:3px;background:#b08a4a}
+</style>
+<h1>Entwurf Bedienung: Spielbild</h1>
+<h2>Heute: bis zu 21 feste Elemente</h2>
+<div class="schirm" style="background-image:url(heute.jpg)"></div>
+<h2>Entwurf: 6 feste Elemente, alles aus Knete</h2>
+<div class="schirm" style="background-image:url(nackt.jpg)">
+  <div class="k band"><div class="pidikopf"><img src="kopf.png"></div>
+    <div><div class="t">Ein Blumenbeet fürs Dorf</div><div class="balken"><i></i></div></div>
+    <img src="../../../assets/roh_k4/stern.png" style="width:52px;margin:0 -8px 0 8px;filter:grayscale(1) opacity(.45)"></div>
+  <div class="k blase"><img src="blume.png"><span>Niemand sammelt Blumen</span><div class="pfeil">➜</div></div>
+
+  <div class="k chip" style="left:640px"><img src="kopf.png"><span class="zahl">6</span><span class="klein">frei</span></div>
+  <div class="k chip fehlt" style="left:800px"><img src="blume.png"><span class="zahl" style="color:#d6402c">0</span><span class="klein" style="color:#d6402c">/ 3</span></div>
+  <div class="k chip" style="left:948px"><img src="../../../assets/roh_k4/d_brett.png"><span class="zahl">20</span><span class="zahl" style="color:#5aa82a;font-size:24px">✓</span></div>
+  <div class="k chip" style="right:18px;background-color:#ffd84a;padding-left:10px"><img src="../../../assets/roh_k4/stern.png"><span class="zahl">29</span><div class="menue"><i></i><i></i><i></i></div></div>
+
+  <div class="k rund" style="left:20px;bottom:24px;width:92px;height:92px;display:flex;align-items:center;justify-content:center"><img src="../../../assets/roh_k4/b_haus1.png" style="width:118px;margin:-46px 0 0 -4px"></div>
+  <div class="k rund lachs" style="right:22px;bottom:24px;width:124px;height:124px;display:flex;align-items:center;justify-content:center"><img src="../../../assets/roh_k4/z_hammer.png" style="width:120px;margin:-4px 0 0 0"></div>
+
+  <div class="marke" style="left:560px;top:66px">1</div>
+  <div class="marke" style="left:392px;top:146px">2</div>
+  <div class="marke" style="left:690px;top:88px">3</div>
+  <div class="marke" style="left:920px;top:88px">4</div>
+  <div class="marke" style="left:1160px;top:88px">5</div>
+  <div class="marke" style="left:1100px;bottom:60px">6</div>
+  <div class="marke" style="left:124px;bottom:48px">7</div>
+</div>
+<div class="legende">
+  <div><b>1</b><span>Wunsch-Band: ein Satz, Fortschritt, Stern als Lohn<small>Antippen fährt die Kamera zum Ziel</small></span></div>
+  <div><b>2</b><span>Sprechblase nur, wenn etwas klemmt<small>Der Pfeil zeigt die Stelle auf der Insel</small></span></div>
+  <div><b>3</b><span>Freie Pidis</span></div>
+  <div><b>4</b><span>Höchstens 3 Waren: nur was der Wunsch gerade braucht<small>Rot, was fehlt. Alle Waren zeigt das Lager beim Antippen</small></span></div>
+  <div><b>5</b><span>Sterne, dahinter das Menü<small>Ton, Mathe-Linse, Planetenkarte</small></span></div>
+  <div><b>6</b><span>Bauen</span></div>
+  <div><b>7</b><span>Überblick: das ganze Dorf ins Bild<small>Plus und Minus entfallen: zwei Finger oder Mausrad</small></span></div>
+</div>

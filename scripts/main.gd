@@ -6,6 +6,7 @@ var _blende := 0.0        # 0 offen, 1 zu
 var _ziel: Callable
 var _zu := false
 var _decke := Node2D.new()
+static var nackt := false      # ?nackt=1: Insel ohne Bedienung, für Bilder und Entwürfe
 
 func _ready() -> void:
 	get_window().size_changed.connect(_passe)
@@ -14,7 +15,8 @@ func _ready() -> void:
 	add_child(_decke)
 	_passe()
 	Level.lade()
-	if _adresse("knete") > 0: Mal.stil = "knete"
+	if _adresse("knete") > 0: Mal.stil = "k4" if _adresse("knete") == 2 else "knete"
+	nackt = _adresse("nackt") > 0
 	if _adresse("insel") > 0: zeige_insel()
 	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)
 	elif _adresse("lauf") > 0: zeige_lauf(_adresse("lauf"))
