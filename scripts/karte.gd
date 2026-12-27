@@ -59,8 +59,7 @@ func _neu() -> void:
 		ordne()
 	else: _frage = 3.0
 
-func _alt() -> void:
-	if OS.has_feature("web"): JavaScriptBridge.eval("location.href='laufen-los/'")
+func _alt() -> void: main.zeige_lauf()
 
 func _process(dt: float) -> void:
 	zeit += dt
@@ -100,5 +99,6 @@ func _draw() -> void:
 		m = male_knopf(self, "neu", Color(1, .5, .45) if _frage > 0 else Mal.CREME, 16)
 		Mal.schreib(self, "Wirklich?" if _frage > 0 else "Neu anfangen", m, 19, Mal.TINTE, 0, Mal.text_)
 	m = male_knopf(self, "alt", Mal.CREME, 16)
-	Mal.schreib(self, "Altes Spiel", m, 19, Mal.TINTE, 0, Mal.text_)
+	Mal.mitte(self, "rakete", m + Vector2(-70 if not hochkant else -52, 0), 44, Color.WHITE, Vector2.ONE, .5)
+	Mal.schreib(self, "Minispiel", m + Vector2(12, 0), 19, Mal.TINTE, 0, Mal.text_)
 	male_ton(self)

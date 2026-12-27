@@ -8,6 +8,7 @@ const GELB := Color(1, .82, .18)
 const CREME := Color(1, .97, .88)
 static var titel: Font = preload("res://assets/schrift/titel.woff2")
 static var text_: Font = preload("res://assets/schrift/text.woff2")
+static var formel: Font = preload("res://assets/schrift/formel.ttf")     # für Wurzel, Hochzahlen, Integral
 static var _bilder: Dictionary = {}
 
 ## Grundlage für alle Hilfen hier: So lässt sich ein ganzer Bereich größer oder verschoben malen
@@ -120,10 +121,36 @@ static func kiste(c: CanvasItem, m: Vector2, inhalt: Dictionary, z: float) -> vo
 			c.draw_texture_rect(bild("d_" + d), Rect2(o + Vector2(3 + (i % 5) * z, 3 + floorf(i / 5.0) * z), Vector2.ONE * z), false)
 			i += 1
 
-static func schild(c: CanvasItem, t: String, m: Vector2, groesse := 34, farbe := CREME) -> void:
-	var b := maxf(breite(t, groesse) + 26, groesse * 1.7)
+static func schild(c: CanvasItem, t: String, m: Vector2, groesse := 34, farbe := CREME, schrift: Font = null) -> void:
+	var b := maxf(breite(t, groesse, schrift) + 26, groesse * 1.7)
 	kasten(c, Rect2(m - Vector2(b / 2, groesse * .72), Vector2(b, groesse * 1.44)), farbe, 14, 4, 4)
-	schreib(c, t, m, groesse, TINTE)
+	schreib(c, t, m, groesse, TINTE, 0, schrift)
+
+# ---------- Minispiel: Maschinen mit Aufschrift ----------
+static func farbe_teil(teil: String) -> Color:
+	if teil.begins_with("+"): return Color(1, .84, .5)
+	if teil.begins_with("x"): return Color(.62, .87, 1)
+	if teil.begins_with("-"): return Color(1, .72, .66)
+	return Color(.86, .8, 1)
+
+static func schrift_teil(teil: String) -> Font: return titel if Level.schlicht(teil) else formel
+
+## Breite des Schilds einer Maschine bei dieser Schriftgröße
+static func teilbreite(teil: String, groesse: int) -> float:
+	return maxf(breite(Level.schoen(teil), groesse, schrift_teil(teil)) + 26, groesse * 1.7)
+
+## Schild mit der Aufschrift einer Maschine, höchstens so breit wie "platz"
+static func teilschild(c: CanvasItem, teil: String, m: Vector2, groesse: int, platz := 9999.0) -> void:
+	var gr := groesse
+	while gr > 14 and teilbreite(teil, gr) > platz: gr -= 2
+	schild(c, Level.schoen(teil), m, gr, farbe_teil(teil), schrift_teil(teil))
+
+static func verlauf(c: CanvasItem, f: Rect2, a: Color, b: Color) -> void:
+	c.draw_polygon(PackedVector2Array([f.position, f.position + Vector2(f.size.x, 0), f.end, f.position + Vector2(0, f.size.y)]), PackedColorArray([a, a, b, b]))
+
+static func baum(c: CanvasItem, p: Vector2, h: float) -> void:
+	schatten(c, p + Vector2(h * .06, -h * .04), h * .55)
+	stell(c, "baum", p, h)
 
 static func rakete(c: CanvasItem, m: Vector2, hoehe: float, dreh: float, streck: Vector2, feuer: float, t: float) -> void:
 	if feuer > 0:

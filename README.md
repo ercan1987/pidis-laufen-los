@@ -11,6 +11,8 @@ Ein Aufbauspiel, in dem Mathe zum Werkzeug wird. 13 Planeten, einer je Klasse 1 
 - Das Spiel stellt nie eine Rechenaufgabe. Wer zählt, baut schneller
 - Die Lupe zeigt, was gerade gerechnet wird: 8 + 5 = 13
 
-Spielidee, Figuren und Zeichnungen: Ercan Bastürk. Klänge, Musik und die übrigen Bilder entstehen aus den Skripten in `tools/`. Schriften: Bowlby One und Nunito (SIL Open Font License, Texte in `assets/schrift/`).
+**Minispiel „Pidis laufen los“:** Stell Maschinen in den Weg der Pidis und triff mit der Rakete den richtigen Planeten. 260 Level für Klasse 1 bis 13, von +2 bis zum Integral.
+
+Spielidee, Figuren und Zeichnungen: Ercan Bastürk. Klänge, Musik und die übrigen Bilder entstehen aus den Skripten in `tools/`. Schriften: Bowlby One und Nunito (SIL Open Font License), für Formeln ein Auszug aus DejaVu Sans Bold (Lizenztexte in `assets/schrift/`).
 
 Weiterarbeiten: zuerst [STAND.md](STAND.md) lesen. Konzept: [konzept/PLANETEN.md](konzept/PLANETEN.md), Planet 1: [konzept/PLANET1.md](konzept/PLANET1.md).

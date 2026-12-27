@@ -7,7 +7,6 @@ RAND, BREIT = 4, 2048
 teile = []
 for pfad in sorted(glob.glob("assets/roh/*.png")):
     name = os.path.basename(pfad)[:-4]
-    if name in ("baum", "berg"): continue        # stecken schon in n_tanne und n_fels
     bild = Image.open(pfad).convert("RGBA")
     kasten = bild.getbbox()
     teile.append((name, bild.crop(kasten), kasten, bild.size))

@@ -13,7 +13,10 @@ func _ready() -> void:
 	_decke.draw.connect(_male_blende)
 	add_child(_decke)
 	_passe()
+	Level.lade()
 	if _adresse("insel") > 0: zeige_insel()
+	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)
+	elif _adresse("lauf") > 0: zeige_lauf(_adresse("lauf"))
 	else: zeige_karte()
 
 ## ?insel=1 in der Adresse springt direkt auf den Planeten
@@ -43,6 +46,9 @@ func rand() -> Vector4:
 
 func zeige_karte() -> void: _wechsel(func() -> Schirm: return Karte.neu(self))
 func zeige_insel() -> void: _wechsel(func() -> Schirm: return Insel.neu(self))
+## Minispiel „Pidis laufen los“: Levelwahl einer Klasse und ein einzelnes Level
+func zeige_lauf(klasse := 0) -> void: _wechsel(func() -> Schirm: return Laufkarte.neu(self, klasse))
+func zeige_wiese(nr: int) -> void: _wechsel(func() -> Schirm: return Wiese.neu(self, nr))
 
 func _wechsel(bau: Callable) -> void:
 	if _zu: return
