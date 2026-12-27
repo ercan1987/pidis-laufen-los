@@ -13,6 +13,7 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 - Gesamtkonzept: `konzept/PLANETEN.md` (Rahmen von Ercan am 27.12.2026 freigegeben: „Hört sich super an, lass es uns bauen“)
 - Planet 1 im Detail, mit allen Zahlen: `konzept/PLANET1.md`
 - Minispiel im Detail: `konzept/MINISPIEL.md`
+- Stil: `konzept/STIL.md` mit dem Concept Art in drei Richtungen (A Knetwelt, B Comic, C Bilderbuch). **Ercans Entscheidung steht aus**
 
 ## Was drin ist
 
@@ -61,15 +62,16 @@ Motivations-Bausteine, in dieser Reihenfolge:
 4. Mehr Leben (Namen, Feste, Wetter, Igel): offen. Zu klären: Wie passen Wetter und Igel zu „Pannen statt Strafen“?
 5. Weniger Wartezeit am Anfang: offen
 
-Stil: noch nicht entschieden. Erst das Concept Art, dann die Entscheidung. Bis dahin werden Pidi, Rakete und die Gebäude nicht neu gezeichnet
+Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: drei Richtungen, je ein Inselbild und ein Blatt mit Pidi, Gebäuden, Natur, Zehnerkiste und Waren. Bilder in `konzept/stil/`, Vergleich und Einschätzung in `konzept/STIL.md`, alles auch in Canva (Design `DAHe8q__TQo`). Bis Ercan entscheidet, werden Pidi, Rakete und die Gebäude nicht neu gezeichnet
 
 ## Nächste Schritte
 
-1. Ercans Urteil zu Planet 1 abwarten: Macht Bauen, Tragen und Versorgen Spaß? Stimmt das Tempo?
-2. Mit einem Kind testen (noch nicht geschehen)
-3. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen
-4. Minispiel: Ercans Urteil abwarten. Offen sind negative Zahlen, eigene Bilder je Maschine, Verbindung zum Dorf (siehe `konzept/MINISPIEL.md`)
-5. Feindesign Planet 2 „Krümel“ (Backen und Laden, Geld, Uhr, Einmaleins), dann bauen
+1. Ercans Stilentscheidung (A, B, C oder eine Mischung), danach die Schritte aus `konzept/STIL.md`
+2. Motivations-Baustein 2: Aufträge von Besuchern am Steg (von Ercan freigegeben, noch nicht gebaut), danach 3 bis 5
+3. Ercans Urteil zu den Wolken abwarten. Mit einem Kind testen (noch nicht geschehen)
+4. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen
+5. Minispiel: Ercans Urteil abwarten. Offen sind negative Zahlen, eigene Bilder je Maschine, Verbindung zum Dorf (siehe `konzept/MINISPIEL.md`)
+6. Feindesign Planet 2 „Krümel“ (Backen und Laden, Geld, Uhr, Einmaleins), dann bauen
 
 ## Geprüft am 27.12.2026
 
