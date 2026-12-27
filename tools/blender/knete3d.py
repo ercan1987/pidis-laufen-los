@@ -3,7 +3,7 @@ Aufruf aus dem Hauptordner:  python tools/blender/knete3d.py haus baum kapsel ap
 Braucht Blender als Python-Modul: pip install bpy
 Maße: 1 Einheit = 1 Feld. Kamera wie im Spiel: 45 Grad gedreht, 30 Grad von oben, ohne Fluchtpunkt.
 Bilder in vierfacher Größe: ein Feldbild ist 768 x 1024, die Feldmitte liegt bei (384 | 800). Durchsichtig, Schatten mit drin."""
-import bpy, bmesh, math, sys, os, json
+import bpy, bmesh, math, sys, os, json, random
 from mathutils import Vector, Matrix
 
 ZIEL = "assets/roh_k4/"
@@ -36,6 +36,14 @@ def neu():
     licht = bpy.data.lights.new("sonne", 'SUN'); licht.energy = 1.55; licht.angle = math.radians(14); licht.color = (1, .96, .88)
     o = bpy.data.objects.new("sonne", licht); s.collection.objects.link(o)
     o.rotation_euler = Vector((-.12, -.6, 1.0)).to_track_quat('Z', 'Y').to_euler()
+    # Kantenlicht von hinten rechts: zeichnet die Formen nach, wirft keinen zweiten Schatten
+    kante = bpy.data.lights.new("kante", 'SUN'); kante.energy = .55; kante.angle = math.radians(20); kante.color = (.8, .9, 1)
+    try: kante.use_shadow = False
+    except Exception: pass
+    o2 = bpy.data.objects.new("kante", kante); s.collection.objects.link(o2)
+    o2.rotation_euler = Vector((.7, .55, .5)).to_track_quat('Z', 'Y').to_euler()
+    try: s.view_settings.look = 'Medium High Contrast'
+    except Exception: pass
     kam = bpy.data.cameras.new("kamera"); kam.type = 'ORTHO'
     k = bpy.data.objects.new("kamera", kam); s.collection.objects.link(k); s.camera = k
     k.rotation_euler = (math.radians(60), 0, math.radians(45))
@@ -78,7 +86,7 @@ def sauber(pfad):
 
 def raeume():
     for o in list(bpy.data.objects):
-        if o.name not in ("sonne", "kamera", "boden"): bpy.data.objects.remove(o, do_unlink=True)
+        if o.name not in ("sonne", "kante", "kamera", "boden"): bpy.data.objects.remove(o, do_unlink=True)
 
 # ---------- Knete ----------
 _stoffe = {}
@@ -165,94 +173,257 @@ def gruppe(name, teile, ort=(0, 0, 0)):
     return leer
 
 # ---------- Farben ----------
-LACHS, LACHS_D = (.96, .38, .23), (.72, .24, .14)
+LACHS, LACHS_D = (.94, .34, .2), (.86, .29, .17)
 CREME, ROT, HOLZ, HOLZ_D = (.93, .8, .56), (.78, .07, .05), (.6, .36, .16), (.42, .24, .1)
 STEIN, BLAU, GRUEN, GRUEN_H, WEISS = (.5, .51, .56), (.2, .55, .9), (.2, .52, .1), (.36, .66, .14), (.92, .92, .9)
 GELB, SCHWARZ = (.98, .72, .08), (.02, .02, .025)
 
 # ---------- Modelle ----------
+def reif(radius, dicke, ort, farbe, dreh=(0, 0, 0), **stoff):
+    """Geschlossener Ring aus einer runden Wurst, liegt flach in der Ebene x/y"""
+    kurve = bpy.data.curves.new("reif", 'CURVE'); kurve.dimensions = '3D'
+    sp = kurve.splines.new('NURBS'); n = 12; sp.points.add(n - 1)
+    for i, q in enumerate(sp.points):
+        a = i * math.tau / n; q.co = (math.cos(a) * radius * 1.04, math.sin(a) * radius * 1.04, 0, 1)
+    sp.use_cyclic_u = True; sp.order_u = 4
+    kurve.bevel_depth = dicke; kurve.bevel_resolution = 4; kurve.resolution_u = 8
+    kurve.materials.append(knete(farbe, **stoff))
+    o = bpy.data.objects.new("reif", kurve); bpy.context.scene.collection.objects.link(o)
+    o.location = ort; o.rotation_euler = dreh
+    return o
+
+def stab(von, bis, r, farbe, **stoff):
+    von, bis = Vector(von), Vector(bis)
+    o = walze(r, r, (bis - von).length, von, farbe, ecken=10, rund=r * .4, wellig=0, **stoff)
+    o.rotation_euler = (bis - von).to_track_quat('Z', 'Y').to_euler()
+    return o
+
+def blume(ort, farbe, gr=1.0):
+    x, y, z = ort
+    walze(.008 * gr, .006 * gr, .09 * gr, (x, y, z), (.12, .4, .06), ecken=6, rund=0, wellig=0)
+    for i in range(5):
+        a = i * math.tau / 5
+        kugel((.024 * gr, .024 * gr, .013 * gr), (x + math.cos(a) * .028 * gr, y + math.sin(a) * .028 * gr, z + .094 * gr), farbe, teile=2, huckel=.1)
+    kugel(.017 * gr, (x, y, z + .1 * gr), (1.0, .68, .04), teile=2, huckel=0)
+    kugel((.032 * gr, .015 * gr, .006 * gr), (x + .026 * gr, y - .01 * gr, z + .034 * gr), (.17, .46, .05), dreh=(0, -.5, -.4), teile=2)
+
+def gras(ort, n=4, gr=1.0):
+    x, y, z = ort
+    for k in range(n):
+        a = k * 2.4 + x * 20
+        walze(.017 * gr, .003 * gr, (.06 + .028 * (k % 3)) * gr, (x + math.cos(a) * .02 * gr, y + math.sin(a) * .02 * gr, z), (.2, .52, .08) if k % 2 else (.13, .4, .05),
+              dreh=(math.cos(a) * .4, math.sin(a) * .4, 0), ecken=6, rund=0, wellig=0)
+
+def stein(ort, r, ton=1.0):
+    kugel((r, r * .85, r * .62), (ort[0], ort[1], ort[2] + r * .35), tuple(c * ton for c in STEIN), dreh=(0, 0, ort[0] * 9 + ort[1] * 5), wellig=.012, groesse=.07, teile=3)
+
+def busch(ort, r, beeren=None):
+    x, y, z = ort
+    for i, (dx, dy, dz, q) in enumerate(((0, 0, .6, 1), (.6, .1, .45, .75), (-.55, -.15, .45, .8), (.1, -.6, .4, .72), (-.1, .55, .45, .7))):
+        kugel(r * q, (x + dx * r, y + dy * r, z + dz * r), (.1, .36, .04) if i % 2 else (.15, .44, .05), wellig=.02, groesse=.1, teile=3, huckel=.5)
+    if beeren:
+        for i in range(6):
+            a = i * 1.9 + .4
+            kugel(r * .15, (x + math.cos(a) * r * .8 + r * .2, y + math.sin(a) * r * .8 - r * .25, z + r * (.7 + .3 * math.sin(i * 2.1))), beeren, teile=2, glanz=.6, huckel=0)
+
+def pilz(ort, gr=1.0):
+    x, y, z = ort
+    walze(.02 * gr, .015 * gr, .055 * gr, (x, y, z), (.95, .92, .85), ecken=8, rund=.004, wellig=0)
+    kugel((.05 * gr, .05 * gr, .032 * gr), (x, y, z + .065 * gr), (.85, .08, .06), teile=3, glanz=.5, huckel=.1)
+    for i in range(4):
+        a = i * 1.7 + .3
+        kugel(.009 * gr, (x + math.cos(a) * .028 * gr, y + math.sin(a) * .028 * gr, z + .086 * gr), (1, 1, 1), teile=2, huckel=0)
+
 def haus():
-    b, t, h, g = .68, .72, .4, .4          # Breite (y), Tiefe (x), Wandhöhe, Giebelhöhe: niedrige Wand, großes Dach
-    profil([(-b / 2, 0), (b / 2, 0), (b / 2, h), (0, h + g), (-b / 2, h)], t, (0, 0, 0), CREME, rund=.045)
-    # Dach: je Seite vier Reihen dicker Ziegel, die wie Schindeln übereinanderliegen
-    neigung = math.atan2(g, b / 2)
-    lang = math.hypot(g, b / 2) + .12
+    """Wohnhaus Stufe 1 nach dem Knet-Bausatz: Feldsteinsockel, Fachwerk, dicke Dachziegel, Fensterläden, Blumenkasten, Laterne, Rauch"""
+    b, t, h, g = .66, .7, .46, .42          # Breite (y), Tiefe (x), Wandhöhe, Giebelhöhe
+    WAND, BALKEN, LADEN, PUTZ = (.95, .82, .6), (.3, .15, .06), (.1, .42, .3), (.99, .93, .8)
+    rng = random.Random(4)
+    # Sockel aus Feldsteinen
+    kasten((t + .05, b + .05, .1), (0, 0, .05), tuple(c * .8 for c in STEIN), rund=.03)
+    for i in range(8):
+        stein((t / 2 + .035, -b / 2 + .05 + i * (b - .1) / 7, 0), .042 + .014 * rng.random(), .8 + .4 * rng.random())
+        stein((-t / 2 + .05 + i * (t - .1) / 7, -b / 2 - .035, 0), .042 + .014 * rng.random(), .8 + .4 * rng.random())
+    profil([(-b / 2, .06), (b / 2, .06), (b / 2, h), (0, h + g), (-b / 2, h)], t, (0, 0, 0), WAND, rund=.04)
+    # Fachwerk: Eckpfosten, Schwellen, Balken unter Giebel und Traufe, Streben im Giebel
+    for x, y in ((t / 2, -b / 2), (t / 2, b / 2), (-t / 2, -b / 2)):
+        kasten((.075, .075, h - .06), (x, y, .09 + (h - .06) / 2), BALKEN, rund=.022, wellig=.007)
+    kasten((.05, b + .03, .06), (t / 2 + .014, 0, h + .005), BALKEN, rund=.02, wellig=.006)
+    kasten((t + .03, .05, .06), (0, -b / 2 - .014, h - .012), BALKEN, rund=.02, wellig=.006)
+    kasten((t + .03, .05, .05), (0, -b / 2 - .014, .125), BALKEN, rund=.018)
+    kasten((.05, b + .03, .05), (t / 2 + .014, 0, .125), BALKEN, rund=.018)
+    kasten((.045, .05, g * .52), (t / 2 + .014, 0, h + g * .78), BALKEN, rund=.018)                   # Firstständer
+    kasten((.05, .05, h - .16), (.02, -b / 2 - .014, .1 + (h - .1) / 2), BALKEN, rund=.018)            # Pfosten in der Seitenwand
+    # Tür mit Bogen: Rahmen, drei Bretter, Querriegel, Knauf, Stufe, Trittsteine
+    ty = -.15
+    kasten((.05, .25, .34), (t / 2 + .016, ty, .255), BALKEN, rund=.075)
+    for k in range(3): kasten((.04, .06, .27), (t / 2 + .036, ty + (k - 1) * .063, .235), tuple(c * (.9 + .14 * (k % 2)) for c in HOLZ), rund=.022, wellig=.004)
+    kasten((.03, .2, .026), (t / 2 + .052, ty, .31), BALKEN, rund=.01); kasten((.03, .2, .026), (t / 2 + .052, ty, .16), BALKEN, rund=.01)
+    kugel(.018, (t / 2 + .066, ty + .062, .235), GELB, glanz=.8, huckel=0)
+    kasten((.14, .3, .055), (t / 2 + .09, ty, .035), STEIN, rund=.022)
+    stein((t / 2 + .23, ty - .03, -.01), .07, 1.15); stein((t / 2 + .36, ty + .04, -.012), .06, 1.0)
+    # Laterne über der Tür
+    kasten((.07, .025, .025), (t / 2 + .04, ty, .5), BALKEN, rund=.008)
+    kasten((.05, .05, .065), (t / 2 + .075, ty, .455), (1, .78, .2), rund=.016, glanz=.7, huckel=0, rau=.2)
+    kasten((.072, .072, .02), (t / 2 + .075, ty, .494), BALKEN, rund=.008); kasten((.06, .06, .016), (t / 2 + .075, ty, .418), BALKEN, rund=.006)
+    # rundes Fenster im Giebel
+    rund = reif(.058, .017, (t / 2 + .022, .0, h + g * .3), BALKEN, dreh=(0, math.pi / 2, 0))
+    kugel((.012, .054, .054), (t / 2 + .014, .0, h + g * .3), BLAU, glanz=.9, rau=.2, huckel=0)
+    kasten((.03, .012, .1), (t / 2 + .022, 0, h + g * .3), BALKEN, rund=.005); kasten((.03, .1, .012), (t / 2 + .022, 0, h + g * .3), BALKEN, rund=.005)
+    def fenster(ort, quer, kiste):
+        """quer 0: Giebelseite (+x), 1: Traufseite (-y). Mit Sprossen, Läden und Blumenkasten"""
+        w = 0 if quer == 0 else math.radians(-90)
+        def pu(dx, dy, dz): return Vector(ort) + (Vector((dx, dy, dz)) if quer == 0 else Vector((dy, -dx, dz)))      # dx aus der Wand, dy an der Wand entlang
+        kasten((.045, .2, .2), pu(0, 0, 0), BALKEN, rund=.026, dreh=(0, 0, w))
+        kasten((.03, .14, .14), pu(.016, 0, 0), BLAU, rund=.015, dreh=(0, 0, w), glanz=.9, rau=.2, huckel=0)
+        kasten((.036, .016, .14), pu(.022, 0, 0), PUTZ, rund=.006, dreh=(0, 0, w)); kasten((.036, .14, .016), pu(.022, 0, 0), PUTZ, rund=.006, dreh=(0, 0, w))
+        for s_ in (-1, 1):
+            kasten((.026, .08, .2), pu(.022, s_ * .15, 0), LADEN, rund=.016, dreh=(0, 0, w - s_ * .3), wellig=.004)
+            kasten((.012, .05, .016), pu(.04, s_ * .155, .05), tuple(c * .7 for c in LADEN), rund=.005, dreh=(0, 0, w - s_ * .3)); kasten((.012, .05, .016), pu(.04, s_ * .155, -.05), tuple(c * .7 for c in LADEN), rund=.005, dreh=(0, 0, w - s_ * .3))
+        if kiste:
+            kasten((.075, .23, .055), pu(.05, 0, -.135), HOLZ, rund=.02, dreh=(0, 0, w), wellig=.004)
+            for i, f in enumerate(((1, .3, .5), (1, .72, .08), (.95, .22, .28))):
+                q = pu(.055, (i - 1) * .072, -.115)
+                kugel((.036, .036, .028), q, (.14, .42, .05), teile=2, wellig=.012, groesse=.05, huckel=.5)
+                blume((q.x, q.y, q.z), f, .72)
+    fenster((t / 2 + .014, .17, .3), 0, True)
+    fenster((-.17, -b / 2 - .014, .29), 1, True); fenster((.2, -b / 2 - .014, .29), 1, False)
+    # Dach: je Seite vier Reihen dicker, runder Ziegel in leicht wechselnden Tönen
+    neigung = math.atan2(g + .07, b / 2 + .075)
+    lang = math.hypot(g + .07, b / 2 + .075) + .02
     for seite in (-1, 1):
         for reihe in range(4):
             a = (reihe + .5) / 4
-            y = seite * (a * (b / 2 + .09))
-            z = h + g + .03 - a * (g + .07) + .012 * reihe
-            for k in range(5):
-                x = (k - 2) * (t + .2) / 5 + (.03 if reihe % 2 else -.03)
-                ton = tuple(c * (1 + .08 * (((k * 7 + reihe * 3 + (seite > 0)) % 3) - 1)) for c in ROT)
-                kasten(((t + .2) / 5 - .008, lang / 4 + .04, .085), (x, y, z), ton, rund=.03, dreh=(seite * -neigung, 0, 0), wellig=.005)
-    walze(.06, .06, t + .26, (-(t + .26) / 2, 0, h + g + .06), tuple(c * .9 for c in ROT), dreh=(0, math.radians(90), 0), ecken=12)   # First
-    # Tür mit Bogen, Türknauf, Stufe
-    kasten((.05, .17, .25), (t / 2 + .012, -.1, .125), HOLZ, rund=.05)
-    kasten((.03, .21, .29), (t / 2 + .004, -.1, .14), HOLZ_D, rund=.06)
-    kugel(.016, (t / 2 + .045, -.05, .13), GELB, glanz=.6)
-    kasten((.12, .24, .035), (t / 2 + .07, -.1, .017), STEIN, rund=.015)
-    # Fenster vorn und an der Seite: Rahmen, Scheibe, Kreuz
-    for ort, dreh in (((t / 2 + .012, .15, .24), 0), ((.02, -b / 2 - .012, .22), 90)):
-        w = math.radians(dreh)
-        kasten((.04, .17, .19), ort, HOLZ, rund=.03, dreh=(0, 0, w))
-        vor = Vector((math.cos(w), -math.sin(w), 0)) * .016 if dreh == 0 else Vector((0, -.016, 0))
-        kasten((.03, .115, .135), Vector(ort) + vor, BLAU, rund=.02, dreh=(0, 0, w), glanz=.8, rau=.25)
-        kasten((.036, .014, .135), Vector(ort) + vor * 1.3, HOLZ, rund=.006, dreh=(0, 0, w))
-        kasten((.036, .115, .014), Vector(ort) + vor * 1.3, HOLZ, rund=.006, dreh=(0, 0, w))
-    # Schornstein
-    kasten((.11, .11, .3), (-.16, .13, h + g - .02), STEIN, rund=.02)
-    kasten((.15, .15, .05), (-.16, .13, h + g + .13), tuple(c * .8 for c in STEIN), rund=.02)
-    # Steine und Grasbüschel am Sockel
-    for x, y, r in ((t / 2 + .03, .27, .05), (-.2, -b / 2 - .05, .045), (t / 2 - .05, -b / 2 - .04, .035)):
-        kugel((r, r, r * .6), (x, y, r * .4), STEIN, wellig=.01, groesse=.08)
-    for x, y in ((t / 2 + .05, .12), (t / 2 + .04, .2), (.18, -b / 2 - .05), (-.05, -b / 2 - .06)):
-        for k in range(3): walze(.016, .002, .07 + .02 * k, (x + .02 * k - .02, y + .012 * (k % 2), 0), GRUEN_H, dreh=(math.radians(8 * (k - 1)), math.radians(10 * (k - 1)), 0), ecken=6, rund=0, wellig=0)
+            y = seite * (a * (b / 2 + .075)); z = h + g + .035 - a * (g + .07) + .014 * reihe
+            for k in range(6):
+                x = (k - 2.5) * (t + .22) / 6 + (.035 if reihe % 2 else -.035)
+                ton = tuple(c * (1 + .13 * (rng.random() - .5) * 2) for c in ROT)
+                kasten(((t + .22) / 6 - .006, lang / 4 + .045, .09), (x, y, z), ton, rund=.034, dreh=(seite * -neigung, 0, rng.uniform(-.04, .04)), wellig=.006)
+        # heller Ortgang am Giebel
+        kasten((.04, lang + .02, .05), (t / 2 + .125, seite * (b / 2 + .075) / 2, h + g / 2 - .04), PUTZ, rund=.016, dreh=(seite * -neigung, 0, 0))
+    for k in range(7):     # Firstziegel wie aufgereihte Halbschalen
+        kugel((.085, .075, .055), ((k - 3) * (t + .2) / 7, 0, h + g + .075), tuple(c * (.82 + .1 * (k % 2)) for c in ROT), teile=3, wellig=.006, groesse=.1)
+    for x, y in ((-.2, -.22), (.14, -.34)):      # Moospolster aus kleinen Klümpchen
+        for dx, dy, r in ((0, 0, .032), (.04, .012, .024), (-.03, .03, .02), (.012, -.035, .018)):
+            zz = h + g + .035 - (abs(y + dy) / (b / 2 + .075)) * (g + .07) + .068
+            kugel((r, r, r * .6), (x + dx, y + dy, zz), (.13, .33, .06), teile=2, wellig=.008, groesse=.03, huckel=.6)
+    # Schornstein aus Steinen, darüber zwei Rauchwölkchen
+    kasten((.13, .13, .3), (-.18, .13, h + g - .03), STEIN, rund=.025, wellig=.008)
+    for i, (dx, dy, dz) in enumerate(((.066, -.03, .06), (.066, .03, -.03), (-.03, -.066, .0), (.03, -.066, .09))):
+        kugel((.03, .035, .026) if abs(dx) > .05 else (.035, .03, .026), (-.18 + dx, .13 + dy, h + g + dz), tuple(c * (.75 + .5 * rng.random()) for c in STEIN), teile=2, wellig=.008, groesse=.05)
+    kasten((.17, .17, .05), (-.18, .13, h + g + .13), tuple(c * .75 for c in STEIN), rund=.022)
+    for dx, dz, r in ((.0, .23, .05), (-.03, .32, .065), (.02, .43, .05)):
+        kugel(r, (-.18 + dx, .13 + dx, h + g + dz), (.96, .96, .97), teile=3, wellig=.012, groesse=.06, rau=.7, huckel=.2)
+    # Drumherum: Apfelkorb, Beerenbusch, Blumen, Gras, Steine
+    walze(.06, .08, .085, (-.02, -b / 2 - .15, 0), (.62, .38, .14), ecken=14, rund=.015, wellig=.006)
+    reif(.08, .013, (-.02, -b / 2 - .15, .085), (.45, .25, .09)); reif(.068, .009, (-.02, -b / 2 - .15, .04), (.45, .25, .09))
+    for dx, dy, dz in ((0, 0, .09), (.04, .02, .08), (-.035, .025, .08), (.0, -.04, .08)): apfel((-.02 + dx, -b / 2 - .15 + dy, dz - .02), .32)
+    busch((-t / 2 - .04, -b / 2 - .1, 0), .1, (.2, .12, .6))
+    for x, y, f in ((t / 2 + .12, .3, (1, .3, .5)), (t / 2 + .2, .2, (1, 1, 1)), (t / 2 + .06, .38, (1, .72, .08)), (.3, -b / 2 - .16, (1, 1, 1))): blume((x, y, 0), f, .9)
+    for x, y in ((t / 2 + .16, .34), (t / 2 + .1, -.38), (.36, -b / 2 - .1), (-.3, -b / 2 - .2), (t / 2 + .3, -.3)): gras((x, y, 0), 4)
 
 def baum():
-    STAMM = (.36, .17, .07)
-    walze(.12, .075, .55, (0, 0, 0), STAMM, ecken=14, wellig=.012)
-    for w in range(5):   # Wurzeln
-        a = w * math.tau / 5 + .4
-        kugel((.09, .05, .06), (math.cos(a) * .11, math.sin(a) * .11, .035), STAMM, dreh=(0, 0, a), wellig=.008, groesse=.1)
-    # Krone: Klumpen aus Kugeln mit Blätterbeulen
-    for x, y, z, r, hell in ((0, 0, 1.0, .36, 0), (.26, .06, .88, .27, 1), (-.25, -.05, .9, .28, 0), (.03, -.26, .86, .27, 1), (-.04, .26, .9, .27, 0),
-                             (.12, -.1, 1.24, .26, 1), (-.14, .08, 1.2, .25, 0), (.2, -.22, 1.02, .2, 1), (-.22, -.22, 1.05, .2, 0)):
-        # satte Blattfarben, runde Knetkugeln mit sanften Dellen
-        o = kugel(r, (x, y, z), (.17, .46, .05) if hell else (.08, .31, .03), wellig=.035, groesse=.16, teile=4, huckel=.5)
+    """Apfelbaum nach dem Knet-Blatt: dicker kurzer Stamm mit Rinde und Astloch, runde Krone aus Blattpolstern, am Fuß Gras, Blumen, Pilz"""
+    STAMM, RINDE = (.36, .17, .07), (.2, .09, .035)
+    rng = random.Random(11)
+    walze(.15, .09, .5, (0, 0, 0), STAMM, ecken=16, wellig=.016)
+    for w in range(6):   # Wurzeln
+        a = w * math.tau / 6 + .4
+        kugel((.12, .055, .07), (math.cos(a) * .14, math.sin(a) * .14, .04), STAMM, dreh=(0, 0, a), wellig=.01, groesse=.1)
+    for w in range(8):   # Rillen in der Rinde
+        a = w * math.tau / 8 + .2
+        bogen([(math.cos(a + d) * (.147 - z * .118), math.sin(a + d) * (.147 - z * .118), z) for z, d in ((.09, 0), (.21, .1), (.34, -.06), (.45, .04))], .008, RINDE)
+    blick = Vector((1, -1, 0)).normalized()
+    reif(.036, .013, blick * .118 + Vector((0, 0, .27)), tuple(c * 1.25 for c in STAMM), dreh=blick.to_track_quat('Z', 'Y').to_euler())     # Astloch
+    loch = kugel((.03, .03, .012), blick * .112 + Vector((0, 0, .27)), (.08, .035, .015), teile=2, huckel=0); loch.rotation_euler = blick.to_track_quat('Z', 'Y').to_euler()
+    ast = stab((.05, .06, .36), (.2, .2, .52), .03, STAMM)                                                                                # Aststummel
+    # Krone: große Polster, darauf viele kleine Blattpolster und einzelne Blätter
+    polster = ((0, 0, 1.02, .37), (.28, .05, .86, .29), (-.27, -.06, .88, .3), (.03, -.29, .84, .29), (-.05, .28, .88, .29),
+               (.13, -.1, 1.25, .26), (-.15, .07, 1.21, .26), (.23, -.25, 1.05, .21), (-.23, -.25, 1.06, .22))
+    gruen = ((.07, .29, .03), (.11, .37, .04), (.17, .46, .05), (.24, .54, .07))
+    for i, (x, y, z, r) in enumerate(polster):
+        kugel(r, (x, y, z), gruen[1] if i % 2 else gruen[0], wellig=.03, groesse=.16, teile=4, huckel=.5)
+    for i in range(95):
+        x, y, z, r = polster[rng.randrange(len(polster))]
+        d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(.25, 1))).normalized()
+        ort = Vector((x, y, z)) + d * r * .93
+        if ort.z < .62: continue
+        q = rng.uniform(.05, .085)
+        ton = gruen[3] if d.z > .55 else (gruen[2] if d.z > .0 else gruen[1])
+        k = kugel((q, q, q * .62), ort, tuple(c * rng.uniform(.9, 1.1) for c in ton), teile=2, wellig=.008, groesse=.05, huckel=.5)
+        k.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    for i in range(16):   # einzelne Blätter, die aus der Krone ragen
+        x, y, z, r = polster[rng.randrange(len(polster))]
+        d = Vector((rng.gauss(0, 1), rng.gauss(0, 1), rng.gauss(.1, .8))).normalized()
+        k = kugel((.03, .012, .055), Vector((x, y, z)) + d * (r + .03), gruen[3], teile=2, huckel=.2)
+        k.rotation_euler = d.to_track_quat('Z', 'Y').to_euler()
+    # am Fuß
+    for x, y in ((.24, -.2), (-.26, -.16), (.1, .3), (.34, .08), (-.12, -.32)): gras((x, y, 0), 4)
+    blume((.3, -.3, 0), (1, 1, 1), .95); blume((-.2, -.34, 0), (1, .3, .5), .9); blume((.38, -.1, 0), (1, .72, .08), .8)
+    pilz((.02, -.3, 0), 1.1); pilz((.1, -.36, 0), .7)
+    stein((-.32, -.02, 0), .06, 1.0); stein((.3, .22, 0), .045, 1.2)
 
 def kapsel():
-    # Ei: Kugel, unten etwas flacher. Roter Ring und rote Tür aus eigenen Teilen
-    kugel((.29, .29, .4), (0, 0, .62), WEISS, wellig=.004, teile=4, rau=.45, huckel=.2)
-    walze(.262, .29, .1, (0, 0, .33), ROT, ecken=32, rund=.02)
-    walze(.2, .262, .07, (0, 0, .26), WEISS, ecken=32, rund=.02, rau=.45)
-    blick = Vector((1, -1, 0)).normalized()
-    # Bullauge zum Betrachter hin
-    mitte = Vector((0, 0, .72)) + blick * .262
-    ring = kugel((.115, .115, .05), mitte, STEIN, teile=3)
-    ring.rotation_euler = blick.to_track_quat('Z', 'Y').to_euler()
-    glas = kugel((.085, .085, .05), mitte + blick * .022, BLAU, teile=3, glanz=1.0, rau=.12, huckel=.0)
-    glas.rotation_euler = ring.rotation_euler
-    licht = kugel((.022, .03, .012), mitte + blick * .06 + Vector((0, 0, .035)) + R * -.03, (1, 1, 1), teile=2, huckel=0)
-    licht.rotation_euler = ring.rotation_euler
-    # Tür unter dem Bullauge
-    tuer = kasten((.11, .13, .03), Vector((0, 0, .42)) + blick * .262, ROT, rund=.03)
-    tuer.rotation_euler = (blick.to_track_quat('Z', 'Y').to_matrix().to_4x4() @ Matrix.Rotation(0, 4, 'Z')).to_euler()
-    # drei Beine mit Tellerfüßen
+    """Landekapsel nach dem Knet-Blatt: weißes Ei mit Plattennähten, rot-weißes Band, Bullauge mit Nieten, rote Tür mit Leiter, dicke Beine, Fahne"""
+    blick = Vector((1, -1, 0)).normalized(); quer = Vector((1, 1, 0)).normalized(); oben = Vector((0, 0, 1))
+    drehung = blick.to_track_quat('Z', 'Y').to_euler()
+    HELL, GRAU, DUNKEL = (.93, .93, .9), (.42, .44, .5), (.16, .17, .2)
+    MZ, RX, RZ = .7, .3, .44
+    def rad(z): return RX * math.sqrt(max(1 - ((z - MZ) / RZ) ** 2, 0))
+    kugel((RX, RX, RZ), (0, 0, MZ), HELL, wellig=.004, teile=4, rau=.4, huckel=.2, glanz=.3)
+    # Plattennähte: zwei Ringe und sechs Längsnähte
+    for z in (.9, 1.02): reif(rad(z) + .002, .0065, (0, 0, z), GRAU)
+    for i in range(6):
+        a = math.radians(15 + i * 60)
+        bogen([(math.cos(a) * (rad(z) + .003), math.sin(a) * (rad(z) + .003), z) for z in (.53, .66, .78, .9)], .006, GRAU)
+    # rot-weiß gestreiftes Band
+    n = 18; rb = rad(.44) + .012
+    for i in range(n):
+        a = i * math.tau / n
+        kasten((.05, math.tau * rb / n + .004, .13), (math.cos(a) * rb, math.sin(a) * rb, .43), ROT if i % 2 else HELL, rund=.02, dreh=(0, 0, a), wellig=.003, rau=.4)
+    reif(rad(.5) + .01, .012, (0, 0, .5), GRAU); reif(rad(.365) + .012, .012, (0, 0, .365), GRAU)
+    walze(.15, .1, .11, (0, 0, .17), DUNKEL, ecken=24, rund=.02)                         # Düse
+    reif(.15, .014, (0, 0, .175), GRAU)
+    # Bullauge mit acht Nieten
+    mitte = Vector((0, 0, .82)) + blick * (rad(.82) - .02)
+    for teil, radien, farbe, vor, stoff in (("ring", (.13, .13, .05), GRAU, 0, {}), ("glas", (.095, .095, .05), BLAU, .022, dict(glanz=1.0, rau=.1, huckel=0))):
+        o = kugel(radien, mitte + blick * vor, farbe, teile=4, **stoff); o.rotation_euler = drehung
+    for i in range(8):
+        a = i * math.tau / 8 + .39
+        kugel(.012, mitte + blick * .036 + (quer * math.cos(a) + oben * math.sin(a)) * .112, HELL, teile=2, glanz=.6, huckel=0)
+    licht = kugel((.026, .034, .012), mitte + blick * .064 + oben * .036 - quer * .034, (1, 1, 1), teile=2, huckel=0); licht.rotation_euler = drehung
+    kugel(.01, mitte + blick * .066 - oben * .03 + quer * .036, (1, 1, 1), teile=2, huckel=0)
+    # Tür mit kleinem Fenster und Griff, davor eine Leiter
+    tz = .56; tuer = mitte.copy(); tuer = Vector((0, 0, tz)) + blick * (rad(tz) - .005)
+    o = kasten((.15, .17, .04), tuer, ROT, rund=.035, rau=.4); o.rotation_euler = drehung
+    o = kasten((.17, .19, .02), tuer - blick * .008, GRAU, rund=.04); o.rotation_euler = drehung
+    o = kugel((.032, .032, .012), tuer + blick * .022 + oben * .03, BLAU, teile=3, glanz=1.0, rau=.1, huckel=0); o.rotation_euler = drehung
+    kugel(.013, tuer + blick * .028 - oben * .04 + quer * .04, GELB, teile=2, glanz=.8, huckel=0)
+    for s_ in (-1, 1): stab(Vector((0, 0, .46)) + blick * .27 + quer * s_ * .05, Vector((0, 0, .02)) + blick * .5 + quer * s_ * .05, .012, GRAU)
+    for k in range(4):
+        w = (k + .5) / 4; q = Vector((0, 0, .46)).lerp(Vector((0, 0, .02)), w) + blick * (.27 + .23 * w)
+        stab(q - quer * .055, q + quer * .055, .01, GRAU)
+    # drei dicke Beine mit rotem Knie und Tellerfuß
     for i in range(3):
-        a = math.radians(-45 + i * 120)
+        a = math.radians(15 + i * 120)          # kein Bein vor der Leiter
         aus = Vector((math.cos(a), math.sin(a), 0))
-        oben = Vector((0, 0, .3)) + aus * .2; unten = aus * .37 + Vector((0, 0, .03))
-        bein = walze(.04, .034, (oben - unten).length, unten, WEISS, ecken=12, rau=.45)
-        bein.rotation_euler = (oben - unten).to_track_quat('Z', 'Y').to_euler()
-        kugel((.07, .07, .035), unten, STEIN, teile=2)
-    # Fahne
-    walze(.012, .012, .3, (0, 0, 1.0), STEIN, ecken=8, rund=0, wellig=0)
-    bm = bmesh.new()
-    v = [bm.verts.new(p) for p in ((0, 0, 1.3), (0, 0, 1.18), (.16, .0, 1.24), (0, .012, 1.3), (0, .012, 1.18), (.16, .012, 1.24))]
+        obn = Vector((0, 0, .36)) + aus * .2; knie = aus * .36 + Vector((0, 0, .22)); unten = aus * .43 + Vector((0, 0, .04))
+        stab(obn, knie, .05, HELL, rau=.4); stab(knie, unten, .042, HELL, rau=.4)
+        kugel(.06, knie, ROT, teile=3, rau=.4)
+        kugel((.095, .095, .04), unten, GRAU, teile=3); kugel((.07, .07, .03), unten + Vector((0, 0, .025)), DUNKEL, teile=2)
+    # Kappe, Fahnenstange mit Kugel, Wimpel
+    kugel((.09, .09, .04), (0, 0, MZ + RZ - .012), ROT, teile=3, rau=.4)
+    stab((0, 0, MZ + RZ), (0, 0, MZ + RZ + .36), .012, GRAU)
+    kugel(.026, (0, 0, MZ + RZ + .37), GELB, teile=2, glanz=.7, huckel=0)
+    bm = bmesh.new(); z0 = MZ + RZ + .33
+    v = [bm.verts.new(p) for p in ((0, -.01, z0), (0, -.01, z0 - .15), (.2, -.01, z0 - .075), (0, .01, z0), (0, .01, z0 - .15), (.2, .01, z0 - .075))]
     bm.faces.new(v[:3]); bm.faces.new(v[3:][::-1]); bm.faces.new([v[0], v[3], v[5], v[2]]); bm.faces.new([v[1], v[2], v[5], v[4]]); bm.faces.new([v[0], v[1], v[4], v[3]])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    f = _objekt("fahne", bm, GELB, glatt=False); f.rotation_euler = (0, 0, math.radians(-25))
+    f = _objekt("fahne", bm, GELB, glatt=False); weich(f, .006, 0, 0); f.rotation_euler = (0, 0, math.radians(-25))
+    # Landeplatz: Steine, Gras, eine Blume
+    for x, y, r in ((.46, -.1, .05), (-.1, -.5, .045), (.3, .42, .04)): stein((x, y, 0), r, 1.0)
+    for x, y in ((.4, -.4), (-.3, -.44), (.5, .2)): gras((x, y, 0), 4)
+    blume((.44, -.26, 0), (1, .72, .08), .85)
 
 def apfel(ort=(0, 0, 0), gr=1.0):
     kugel((.13 * gr, .13 * gr, .115 * gr), Vector(ort) + Vector((0, 0, .115 * gr)), (.82, .06, .05), wellig=.004 * gr, groesse=.1, teile=3, glanz=.5, rau=.35, huckel=.15)
@@ -309,97 +480,103 @@ def halbkugel(radien, ort, farbe, schnitt=0.0, dreh=(0, 0, 0), **stoff):
     o = _objekt("halb", bm, farbe, **stoff); o.location = ort; o.rotation_euler = dreh
     return o
 
-PH, PA, PB, PE = .54, .21, .24, .8       # Pidi: Höhe, halbe Tiefe (x), halbe Breite (y), Kantigkeit (1 = Kugel, kleiner = Kissen)
-def _pidi_enge(u): return 1 - .2 * u    # unten breit, oben etwas schmaler
+PH, PA, PB, PE = .5, .22, .25, .74     # Pidi: Höhe, halbe Tiefe (x), halbe Breite (y), Kantigkeit (1 = Kugel, kleiner = Kissen)
+def _pidi_enge(u): return 1 - .13 * u    # unten breit, oben etwas schmaler
 def haut(y, z):
     """x der Körperoberfläche vorn, für Gesicht und Arme"""
     u = .1 + .9 * (max(z, 0) / PH) ** (1 / 1.15); f = _pidi_enge(u); q = 2 / PE
     rest = 1 - abs(2 * u - 1) ** q - (abs(y) / (PB * f)) ** q
-    return PA * f * max(rest, 0) ** (1 / q)
+    return PA * f * max(rest, 0) ** (1 / q) + .02 * math.sin(math.pi * u)
 
-def pidi(arme_hoch=0.0, lid=1.0, blick_y=0.0):
-    """Pidi schaut nach +x. Keine Beine: eine Knetbohne wie in der Vorlage, unten breit, oben rund,
-    mit Stummelarmen, großen Augen und Brauen. Gibt [Gruppe, Kopfhöhe] zurück. arme_hoch 0 bis 1, lid 1 = Auge offen"""
+BRAUE = (.07, .035, .03)
+def pidi(arme=0.0, lid=1.0, blick_y=0.0, trag=False, blick_z=0.0):
+    """Pidi schaut nach +x. Nach dem Knet-Blatt (konzept/stil/blatt_a.jpg), aber ohne Füße: runde Knetbohne mit Bäuchlein,
+    große runde Augen dicht beieinander, dünne hohe Brauen, offenes Lachen, rote Bäckchen, kurze dicke Arme.
+    arme 0 = hängen, 1 = oben. lid 1 = Auge offen. blick_y verschiebt die Pupillen. trag = Arme stützen den Turm"""
     teile = []
-    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1)
+    bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1)
     for v in bm.verts:
-        c = [math.copysign(abs(w) ** PE, w) for w in v.co]       # Kissenform: oben breit und rund statt spitz
+        c = [math.copysign(abs(w) ** PE, w) for w in v.co]       # Kissenform: oben breit und rund
         u = (c[2] + 1) / 2                                        # 0 unten, 1 oben
-        v.co.x = c[0] * PA * _pidi_enge(u); v.co.y = c[1] * PB * _pidi_enge(u)
+        v.co.x = c[0] * PA * _pidi_enge(u) + .02 * math.sin(math.pi * u)   # Bäuchlein
+        v.co.y = c[1] * PB * _pidi_enge(u)
         v.co.z = PH * max(0.0, (u - .1) / .9) ** 1.15             # flacher Boden, am dicksten im unteren Drittel
-    koerper = _objekt("koerper", bm, LACHS, rau=.55, huckel=.3)
-    weich(koerper, 0, 1, .006, .2); teile.append(koerper)
-    # Augen: groß, berühren sich, stehen leicht heraus. Große Pupillen mit Lichtpunkt
+    koerper = _objekt("koerper", bm, LACHS, rau=.5, huckel=.3)
+    weich(koerper, 0, 1, .005, .22); teile.append(koerper)
+    ez = .345
+    if trag: arme, blick_z = .3, 1.0         # trägt wie im Knet-Blatt: Arme locker, Blick nach oben zum Turm
     for s in (-1, 1):
-        ort = Vector((haut(s * .078, .325) - .014, s * .078, .325))
+        ort = Vector((haut(s * .08, ez) - .024, s * .08, ez))
         if lid > .3:
-            teile.append(kugel((.058, .086, .102 * lid), ort, (1, 1, 1), teile=3, rau=.3, huckel=0, glanz=.6))
-            pupille = ort + Vector((.036, -s * .012 + blick_y * .022, .012))
-            teile.append(kugel((.028, .052, .062 * lid), pupille, SCHWARZ, teile=3, rau=.15, huckel=0, glanz=1))
-            teile.append(kugel((.008, .016, .018), pupille + Vector((.024, -.02, .03 * lid)), (1, 1, 1), teile=2, huckel=0))
-        else:               # Auge zu: Lid in Hautfarbe mit einem fröhlichen Bogen
-            teile.append(kugel((.056, .086, .1), ort, LACHS_D, teile=3, rau=.55, huckel=.2))
-            teile += bogen([ort + Vector((.058 - abs(y) * .25, y, z)) for y, z in ((-.06, .0), (0, -.03), (.06, .0))], .009, SCHWARZ)
-        # Braue: sanfter, kräftiger Bogen über dem Auge
-        bz = .455 - (1 - lid) * .02
-        teile += bogen([(haut(s * y, z) + .008, s * y, z) for y, z in ((.028, bz - .006), (.08, bz + .016), (.132, bz - .02))], .015, SCHWARZ)
-    # Mund: offenes Lachen, oben gerade, unten rund, mit Zunge
-    mx = haut(0, .165)
-    teile.append(halbkugel((.02, .06, .06), (mx - .004, 0, .188), (.3, .07, .05), schnitt=.25, rau=.5, huckel=0))
-    teile.append(kugel((.012, .035, .018), (mx + .006, 0, .15), (.85, .3, .27), teile=2, huckel=0))
-    # Stummelarme wie Fäustlinge, dunkler wie in der Vorlage. Beim Tragen streckt Pidi sie zur Seite und hält das Gleichgewicht
-    for s in (-1, 1):
-        runter = Vector((.08, s * .225, .15)); hoch = Vector((.02, s * .24, .28))
-        ort = runter.lerp(hoch, arme_hoch)
-        teile.append(kugel((.075 - .012 * arme_hoch, .06 + .02 * arme_hoch, .058), ort, LACHS_D, dreh=(-s * .3 * arme_hoch, 0, s * .35 * (1 - arme_hoch)), wellig=.004, groesse=.1, teile=3))
+            teile.append(kugel((.058, .088, .094 * lid), ort, (1, 1, 1), teile=4, rau=.25, huckel=0, glanz=.7))
+            pupille = ort + Vector((.036, -s * .016 + blick_y * .02, .004 + blick_z * .022))
+            teile.append(kugel((.031, .05, .056 * lid), pupille, SCHWARZ, teile=4, rau=.12, huckel=0, glanz=1))
+            teile.append(kugel((.009, .015, .016), pupille + Vector((.022, -.017, .026 * lid)), (1, 1, 1), teile=2, huckel=0))
+            teile.append(kugel((.005, .007, .007), pupille + Vector((.026, .016, -.02 * lid)), (1, 1, 1), teile=2, huckel=0))
+        else:               # Auge zu: Lid in Hautfarbe, darauf ein Bogen
+            teile.append(kugel((.056, .088, .092), ort, LACHS_D, teile=4, rau=.5, huckel=.2))
+            teile += bogen([ort + Vector((.055 - abs(y) * .3, y, z)) for y, z in ((-.055, .004), (0, -.026), (.055, .004))], .007, BRAUE)
+        # Braue: dünn, kurz, hoch über dem Auge, innen eine Spur höher. Das sieht freundlich und neugierig aus
+        bz = ez + .128 - (1 - lid) * .012
+        teile += bogen([(haut(s * y, z) + .008, s * y, z) for y, z in ((.05, bz + .004), (.082, bz + .011), (.112, bz - .004))], .0095, BRAUE)
+        # Bäckchen
+        teile.append(kugel((.012, .044, .03), (haut(s * .17, .215) - .008, s * .17, .215), (.97, .24, .17), dreh=(0, 0, s * .8), teile=3, rau=.5, huckel=.2))
+        # Arm: kurzer dicker Stummel. Hängt locker, schwingt beim Hüpfen nach oben
+        schulter = Vector((.05, s * .225, .235))
+        w = -1.0 + 1.75 * arme                                          # Winkel gegen die Waagerechte
+        zeig = Vector((.35 - .2 * arme, s * math.cos(w) * 1.0, math.sin(w)))
+        zeig.normalize()
+        arm = kugel((.056, .056, .095), schulter + zeig * .066, LACHS_D, wellig=.004, groesse=.1, teile=3, rau=.5, huckel=.3)
+        arm.rotation_euler = zeig.to_track_quat('Z', 'Y').to_euler(); teile.append(arm)
+    # Mund: breites offenes Lachen, oben gerade, unten rund, mit Zunge
+    mz = .2; mx = haut(0, mz - .025)
+    teile.append(halbkugel((.022, .048, .052), (mx - .006, 0, mz), (.32, .05, .04), schnitt=.2, rau=.5, huckel=0))
+    teile.append(kugel((.012, .03, .018), (mx + .003, 0, mz - .034), (.95, .32, .3), teile=3, huckel=0))
     return gruppe("pidi", teile), PH
 
-# ---------- Bewegungen: je 12 Bilder, laufen im Kreis ----------
-N = 12
-def pose(art, i):
-    """Für Bild i: Höhe über dem Boden, Stauchung (1 = normal), Neigung, Arme, Lid"""
-    t = i / N
-    p = dict(z=0.0, stauch=1.0, neig=0.0, arme=0.0, lid=1.0)
-    if art == "stehen":
-        p["stauch"] = 1 + .03 * math.sin(t * math.tau)
-        p["lid"] = 0.0 if i == 9 else (.5 if i in (8, 10) else 1.0)
-    else:
-        hoch = .2 if art == "huepfen" else .11
-        if t < .2:      # in die Knie
-            k = t / .2; p["stauch"] = 1 - .2 * math.sin(k * math.pi / 2)
-        elif t < .8:    # Flug
-            k = (t - .2) / .6
-            p["z"] = hoch * 4 * k * (1 - k)
-            p["stauch"] = 1 + .16 * math.cos(k * math.pi) * (1 if k < .5 else .6)
-            p["neig"] = .16 * math.cos(k * math.pi)
-        else:           # Landung federt nach
-            k = (t - .8) / .2; p["stauch"] = 1 - .22 * math.sin(k * math.pi) * (1 - k * .5)
-        p["arme"] = 1.0 if art == "tragen" else .25 * math.sin(t * math.tau)
-    return p
+# Bilder für das Spiel. Hüpfen, Stauchen, Strecken und Atmen macht das Spiel stufenlos selbst (Insel._male_pidi_k4),
+# gerendert wird nur, was sich in 3D ändert: Arme, Lider, Blick, Vorder- und Rückseite.
+PIDI_BILDER = [("v_a%d" % i, dict(arme=i / 4)) for i in range(5)] + [("v_zu1", dict(lid=.5)), ("v_zu2", dict(lid=0.0)), ("v_l", dict(blick_y=1.3)), ("v_r", dict(blick_y=-1.6)),
+    ("v_trag", dict(trag=True))] + [("h_a%d" % i, dict(arme=i / 4)) for i in range(5)] + [("h_trag", dict(trag=True))]
+PIDI_B, PIDI_H, PIDI_X, PIDI_Y = 320, 384, 160, 330        # Bildgröße und Standpunkt
 
-def stelle(g, p, richtung):
-    s = p["stauch"]; q = 1 / math.sqrt(s)
-    g.location = (0, 0, p["z"])
-    g.scale = (q, q, s)
-    g.rotation_euler = (0, p["neig"] - .1, math.radians(richtung))     # leicht zurückgelehnt: So sieht man von oben das Gesicht
+def pidi_bild(name, werte):
+    vorn = name.startswith("v")
+    raeume(); g, kopf = pidi(blick_y=werte.pop("blick_y", -.5 if vorn else 0), **werte)
+    # von vorn: ein Stück zur Kamera gedreht und zurückgelehnt, so sieht man das Gesicht
+    g.rotation_euler = (0, -.2 if vorn else .06, math.radians(-28 if vorn else 100))
+    kamera(PIDI_B, PIDI_H, PIDI_X, PIDI_Y); male(ZIEL + "pidi_" + name + ".png")
 
 # ---------- Aufträge ----------
 def feldbild(name, bauen, breit=896, mass=1.0):
     """Feldmitte bei (384 | 800). Für lange Schatten ist das Bild nach rechts breiter.
-    mass vergrößert das ganze Modell um die Feldmitte, damit es sein Feld gut füllt"""
+    mass vergrößert das ganze Modell um die Feldmitte, damit es sein Feld gut füllt.
+    Zwei Durchgänge: erst der Gegenstand allein (saubere Kanten ohne Hof), dann nur sein Schatten. Beides wird übereinandergelegt"""
     raeume(); bauen()
+    fremd = ("sonne", "kante", "kamera", "boden")
     for o in bpy.data.objects:
-        if o.parent is None and o.name not in ("sonne", "kamera", "boden"):
+        if o.parent is None and o.name not in fremd:
             o.location = Vector(o.location) * mass; o.scale = Vector(o.scale) * mass
-    kamera(breit, 1024, 384, 800); male(ZIEL + name + ".png")
+    kamera(breit, 1024, 384, 800)
+    sz = bpy.context.scene; boden = bpy.data.objects["boden"]; ziel = ZIEL + name + ".png"
+    boden.hide_render = True
+    sz.render.filepath = os.path.abspath(ziel); bpy.ops.render.render(write_still=True)
+    boden.hide_render = False
+    for o in bpy.data.objects:
+        if o.name not in fremd: o.visible_camera = False
+    proben = sz.cycles.samples; sz.cycles.samples = min(proben, 48)
+    male(ziel[:-4] + "_schatten.png"); sz.cycles.samples = proben
+    from PIL import Image
+    schatten = Image.open(ziel[:-4] + "_schatten.png").convert("RGBA"); schatten.alpha_composite(Image.open(ziel).convert("RGBA"))
+    schatten.save(ziel); os.remove(ziel[:-4] + "_schatten.png")
 
 if __name__ == "__main__":
     os.makedirs(ZIEL, exist_ok=True); open(ZIEL + ".gdignore", "w").close()
     neu()
     was = [a for a in sys.argv[1:] if not a.startswith("--")]
-    if "haus" in was: feldbild("b_haus1", haus, mass=1.22)
-    if "baum" in was: feldbild("n_apfelbaum", baum, mass=1.12)
-    if "kapsel" in was: feldbild("b_landeplatz", kapsel, mass=1.22)
+    if "haus" in was: feldbild("b_haus1", haus, mass=1.12)
+    if "baum" in was: feldbild("n_apfelbaum", baum, mass=1.08)
+    if "kapsel" in was: feldbild("b_landeplatz", kapsel, mass=1.08)
     if "apfel" in was:
         # Ware: ohne Boden und Schatten, sie liegt auch in Kisten, auf Köpfen und in der Leiste
         raeume(); apfel(); bpy.data.objects["boden"].hide_render = True
@@ -411,20 +588,17 @@ if __name__ == "__main__":
             kamera(288, 288, ax, ay, ppu=PPU * mass); male(ZIEL + name + ".png")
             bpy.data.objects["boden"].hide_render = False
     if "pidi" in was:
-        # einzelne Bewegung neu rendern: PIDI_ART=tragen
-        koepfe = json.load(open("assets/bilder/pidi_k4.json")) if os.path.exists("assets/bilder/pidi_k4.json") else {}
-        for art in ("stehen", "huepfen", "tragen"):
-            if os.environ.get("PIDI_ART", art) != art: continue
-            koepfe[art] = []
-            for richtung, kurz in ((0, "v"), (90, "h")):
-                for i in range(N):
-                    if PROBE and i not in (0, 5): continue
-                    p = pose(art, i)
-                    # nach vorn schaut Pidi ein Stück zur Kamera: So sieht man das Gesicht
-                    raeume(); g, kopf = pidi(arme_hoch=max(p["arme"], 0), lid=p["lid"], blick_y=-1 if richtung == 0 else 0)
-                    stelle(g, p, richtung - (22 if richtung == 0 else 0))
-                    kamera(320, 384, 128, 320); male(ZIEL + "pidi_%s_%s_%02d.png" % (art, kurz, i))
-                    # Kopfhöhe in Spielpunkten (ein Viertel der Bildpixel), für den Turm auf dem Kopf
-                    if richtung == 0: koepfe[art].append(round((p["z"] + kopf * p["stauch"]) * PPU * math.sin(math.radians(60)) / 4, 1))
-        if not PROBE: json.dump(koepfe, open("assets/bilder/pidi_k4.json", "w"))
+        nur = os.environ.get("PIDI_NUR", "").split(",") if os.environ.get("PIDI_NUR") else None      # einzelne Bilder: PIDI_NUR=v_a0,v_zu2
+        bpy.context.scene.cycles.samples = 24 if PROBE else 128
+        bpy.data.objects["boden"].hide_render = True                  # Pidi ohne Schatten, der kommt als eigenes Bild
+        for name, werte in PIDI_BILDER:
+            if nur is None or name in nur: pidi_bild(name, dict(werte))
+        bpy.data.objects["boden"].hide_render = False
+        if nur is None or "schatten" in nur:
+            raeume(); g, kopf = pidi(); g.rotation_euler = (0, -.2, math.radians(-28))
+            for o in bpy.data.objects:
+                if o.name not in ("sonne", "kante", "kamera", "boden"): o.visible_camera = False
+            kamera(PIDI_B, PIDI_H, PIDI_X, PIDI_Y); male(ZIEL + "pidi_schatten.png")
+        # Kopfhöhe in Spielpunkten (ein Viertel der Bildpixel), für den Turm auf dem Kopf
+        json.dump({"kopf": round(PH * PPU * math.sin(math.radians(60)) / 4, 1), "bild": [PIDI_B / 4, PIDI_H / 4], "stand": [PIDI_X / 4, PIDI_Y / 4]}, open("assets/bilder/pidi_k4.json", "w"))
     print("fertig:", was)
