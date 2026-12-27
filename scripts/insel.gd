@@ -25,7 +25,13 @@ var zoom := .9
 var modus := ""                     # "", bau, weg, versetzen
 var bautyp := ""
 var vorschau := Vector2i(-1, -1)    # Feld, auf dem das neue Gebäude probeweise steht
-var gewaehlt: Variant = null        # Dorf.Bau oder Dorf.Natur
+var gewaehlt: Variant = null        # Dorf.Bau, Dorf.Natur oder die Nummer einer Wolke
+var lueften := {}                   # Wolke -> Sekunden, seit sie weggepustet wurde
+var _wolkenfelder: Array = []       # je Gebiet die Felder, von hinten nach vorn
+var _fahrt := 1.0                   # Kamerafahrt zu einem Ziel: 0 bis 1
+var _fahrt_von := Vector2.ZERO
+var _fahrt_nach := Vector2.ZERO
+var _fahrt_zoom := Vector2.ZERO     # Zoom am Anfang und am Ende
 var menue := false
 var liste := false
 var jubel := false                  # Tafel nach dem Raketenstart
@@ -91,6 +97,11 @@ func _ready() -> void:
 	anzeige.insel = self
 	add_child(anzeige)
 	dorf.ereignisse.clear()
+	for z in Dorf.ZONEN + 1: _wolkenfelder.append([])
+	for summe in Dorf.G * 2:
+		for x in Dorf.G:
+			var f := Vector2i(x, summe - x)
+			if dorf.ist_land(f): _wolkenfelder[dorf.zone[f.y * Dorf.G + f.x]].append(f)
 
 func ordne() -> void:
 	if _erstes:
@@ -129,6 +140,15 @@ func _process(dt: float) -> void:
 	for k: int in wackel.keys():
 		wackel[k] += dt
 		if wackel[k] > 1.2: wackel.erase(k)
+	for z: int in lueften.keys():
+		lueften[z] += dt
+		if lueften[z] > 1.5: lueften.erase(z)
+	if gewaehlt is int and dorf.auf[int(gewaehlt)]: gewaehlt = null
+	if _fahrt < 1:
+		_fahrt = minf(1, _fahrt + dt / .8)
+		var k := smoothstep(0, 1, _fahrt)
+		kam = _fahrt_von.lerp(_fahrt_nach, k)
+		zoom = lerpf(_fahrt_zoom.x, _fahrt_zoom.y, k)
 	if rakete >= 0 and rakete < 50:
 		rakete += dt
 		if rakete > 4.5:
@@ -178,12 +198,25 @@ func _ereignisse() -> void:
 				Klang.spiele("stern")
 				anzeige.wunsch_blitz = 1.0
 				Stand.dorf_sichern(dorf)
+				zeige_ziel(true)
 			"tuefteln":
 				Klang.spiele("sieg", -4)
 				anzeige.wunsch_blitz = 1.0
-			"neu": anzeige.neu_blitz = 6.0
+			"neu":
+				if str(e.typ) != "wolke": anzeige.neu_blitz = 6.0
 			"betankt": Klang.spiele("stern")
 			"weg": boden_neu()
+			"wolke":
+				lueften[int(e.zone)] = 0.0
+				Klang.spiele("pfft", -3, .55)
+				Klang.spiele("stern", -2)
+				Stand.dorf_sichern(dorf)
+			"fund":
+				var nr := 0
+				for d: String in e.inhalt:
+					schweben.append({pos = Vector2(e.feld) + Vector2(.5, .5), hoch = 96.0 + nr * 44, text = "+%d" % int(e.inhalt[d]), ding = d, bild = "", rechnung = "", t = -.25 * nr})
+					nr += 1
+				Klang.spiele("sieg", -5)
 			"start":
 				rakete = 0.0
 				gewaehlt = null
@@ -201,10 +234,26 @@ func schwebe(b: Dorf.Bau, text: String, ding: String, rechnung: String, bild := 
 
 # ---------- Zeiger ----------
 func rad(f: float, um: Vector2) -> void:
+	_fahrt = 1
 	var w := (um - g / 2) / zoom + kam
 	zoom = clampf(zoom * f, _zoom_min(), 1.7)
 	kam = w - (um - g / 2) / zoom
 	_begrenze()
+
+## Die Kamera fährt dorthin, wo der Wunsch spielt. Bisher: zur Wolke, die weggepustet werden soll
+func zeige_ziel(nur_wolke := false) -> void:
+	if dorf.wunsch >= Daten.WUENSCHE.size(): return
+	var w: Dictionary = Daten.WUENSCHE[dorf.wunsch]
+	var z := 0
+	if str(w.art) == "sicht": z = dorf.wolke_mit(str(w.ding))
+	if z > 0 and not dorf.waechst_sichtbar(str(w.ding)): _fahre_zu(_schild_ort(z) + Vector2(0, 60), clampf(zoom, .5, .8))
+	elif not nur_wolke: Klang.spiele("klick", -8)
+
+func _fahre_zu(ziel: Vector2, zoom_: float) -> void:
+	_fahrt = 0
+	_fahrt_von = kam
+	_fahrt_nach = ziel
+	_fahrt_zoom = Vector2(zoom, zoom_)
 
 ## Überblick: das ganze Dorf ins Bild holen
 func ueberblick() -> void:
@@ -228,6 +277,7 @@ func abbruch() -> void:
 
 func beginn(p: Vector2) -> void:
 	_unten = true
+	_fahrt = 1
 	_gezogen = false
 	_start = p
 	_kam0 = kam
@@ -315,7 +365,11 @@ func ende(p: Vector2) -> void:
 			menue = false
 			liste = false
 			var neu_: Variant = _finde(p)
-			gewaehlt = null if neu_ == gewaehlt else neu_
+			# Ein Geschenk geht beim Antippen auf, wenn der Inhalt ins Lager passt
+			if neu_ is Dorf.Natur and (neu_ as Dorf.Natur).typ == "geschenk" and dorf.oeffne(neu_):
+				gewaehlt = null
+				return
+			gewaehlt = null if typeof(neu_) == typeof(gewaehlt) and neu_ == gewaehlt else neu_
 			if gewaehlt != null: Klang.spiele("klick", -4)
 
 ## Passt das Gebäude auf das Vorschaufeld?
@@ -364,8 +418,15 @@ func zur_karte() -> void:
 ## Was liegt unter dem Finger? Erst das Feld, dann die Bilder, die über ihr Feld hinausragen
 func _finde(p: Vector2) -> Variant:
 	var f := feld_bei(p)
-	if dorf.belegt.has(f): return dorf.belegt[f]
 	var w := (p - g / 2) / zoom + kam
+	# Wolken: das Schild oder irgendein Feld darunter
+	var pusten := dorf.frei.has("wolke")
+	for z in range(1, Dorf.ZONEN + 1):
+		if pusten and not dorf.auf[z] and Rect2(_schild_ort(z) + Vector2(-70, -90) * _schild_mass(), Vector2(140, 140) * _schild_mass()).has_point(w): return z
+	if dorf.ist_land(f) and not dorf.sichtbar(f):
+		if pusten: return int(dorf.zone[f.y * Dorf.G + f.x])
+		return null
+	if dorf.belegt.has(f): return dorf.belegt[f]
 	var bestes: Variant = null
 	var tiefe := -INF
 	for b in dorf.bauten:
@@ -376,7 +437,7 @@ func _finde(p: Vector2) -> Variant:
 			bestes = b
 	for o in dorf.natur:
 		var m := welt(Vector2(o.feld) + Vector2(.5, .5))
-		if o.typ != "wiese" and o.typ != "teich" and Rect2(m + Vector2(-40, -120), Vector2(80, 130)).has_point(w) and m.y > tiefe:
+		if o.typ != "wiese" and o.typ != "teich" and o.typ != "geschenk" and dorf.sichtbar(o.feld) and Rect2(m + Vector2(-40, -120), Vector2(80, 130)).has_point(w) and m.y > tiefe:
 			tiefe = m.y
 			bestes = o
 	return bestes
@@ -437,7 +498,7 @@ func _male_reichweite(typ: String, f: Vector2i) -> void:
 	var w := int(D.weite)
 	for y in range(-w, w + 1):
 		for x in range(-w, w + 1):
-			if dorf.ist_land(f + Vector2i(x, y)): _licht(f + Vector2i(x, y), Color(1, 1, 1, .2))
+			if dorf.frei_land(f + Vector2i(x, y)): _licht(f + Vector2i(x, y), Color(1, 1, 1, .2))
 	for o in dorf.natur_in_reichweite(f, typ): _licht(o.feld, Color(1, .9, .2, .75))
 
 func _male_dinge() -> void:
@@ -452,7 +513,7 @@ func _male_dinge() -> void:
 		for y in Dorf.G:
 			for x in Dorf.G:
 				var k := Vector2i(x, y)
-				if not dorf.ist_land(k) or (dorf.belegt.has(k) and not (modus == "versetzen" and dorf.belegt[k] == gewaehlt)): continue
+				if not dorf.frei_land(k) or (dorf.belegt.has(k) and not (modus == "versetzen" and dorf.belegt[k] == gewaehlt)): continue
 				var m := welt(Vector2(k) + Vector2(.5, .5))
 				if sicht.has_point(m): c.draw_texture_rect(raute, Rect2(m - Vector2(57, 28.5) * S, Vector2(114, 57) * S), false, Color(1, 1, 1, hell))
 	if probe:
@@ -465,7 +526,7 @@ func _male_dinge() -> void:
 	elif gewaehlt is Dorf.Natur: _licht((gewaehlt as Dorf.Natur).feld, Color(1, .95, .3, .85))
 	var l: Array = []
 	for o in dorf.natur:
-		if sicht.has_point(welt(Vector2(o.feld))): l.append([o.feld.x + o.feld.y + 1.0, o])
+		if sicht.has_point(welt(Vector2(o.feld))) and dorf.sichtbar(o.feld): l.append([o.feld.x + o.feld.y + 1.0, o])
 	for b in dorf.bauten:
 		var m := dorf.mitte(b)
 		if sicht.has_point(welt(m)): l.append([m.x + m.y, b])
@@ -491,6 +552,7 @@ func _male_dinge() -> void:
 				var d: float = q[0]
 				c.draw_line(o + v * 8, o + v * (22 * weit + d * .4), q[1], 8 + d * 1.6)
 				c.draw_colored_polygon(PackedVector2Array([o + v * (36 * weit + d * 1.5), o + v * 20 * weit + v.orthogonal() * (11 + d), o + v * 20 * weit - v.orthogonal() * (11 + d)]), q[1])
+	_male_wolken(c, sicht)
 	for b in dorf.bauten:
 		if sicht.has_point(welt(dorf.mitte(b))): _male_zeichen(c, b)
 	for s in schweben:
@@ -505,8 +567,68 @@ func _male_dinge() -> void:
 			Mal.mitte(c, "d_" + str(s.ding), p + Vector2(-22, 0), 34 * gr)
 			Mal.schreib(c, s.text, p + Vector2(20, 0), 30, Color.WHITE, 8, null, gr)
 
+func _schild_mass() -> float: return clampf(.8 / zoom, 1, 2.3)
+
+## Wo das Schild einer Wolke schwebt (Weltpunkt)
+func _schild_ort(z: int) -> Vector2: return welt(Vector2(dorf.zmitte[z]) + Vector2(.5, .5)) + Vector2(0, -70)
+
+## Wolkendecke über allem, was noch nicht entdeckt ist. Eine weggepustete Wolke treibt auseinander.
+func _male_wolken(c: CanvasItem, sicht: Rect2) -> void:
+	var rand := Mal.bild("punkt")
+	var bausch := Mal.bild("nebel")
+	var weit := sicht.grow(120)
+	for lauf in 2:
+		for z in range(1, Dorf.ZONEN + 1):
+			var t := float(lueften.get(z, -1.0))
+			if dorf.auf[z] and t < 0: continue
+			var fort := clampf(t / 1.3, 0, 1) if t >= 0 else 0.0
+			var mitte := welt(Vector2(dorf.zmitte[z]) + Vector2(.5, .5))
+			for f: Vector2i in _wolkenfelder[z]:
+				var m := welt(Vector2(f) + Vector2(.5, .5))
+				if not weit.has_point(m): continue
+				var h := float((f.x * 7 + f.y * 13) % 10)
+				var r := (66.0 + h * 1.6) * (1 - fort * .7)
+				var p := m + Vector2((h - 4.5) * 2.2, -30 + sin(zeit * .9 + h * 1.7) * 3.5)
+				if fort > 0: p += ((m - mitte).normalized() * 210 + Vector2(0, -90)) * ease(fort, .5)
+				if lauf == 0: c.draw_texture_rect(rand, Rect2(p - Vector2(r + 6, r + 6), Vector2(r + 6, r + 6) * 2), false, Color(Mal.TINTE, clampf(1 - fort * 4, 0, 1)))
+				else: c.draw_texture_rect(bausch, Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, 1 - fort))
+	# Schilder: Was liegt darunter, was kostet es? Volle Stücke = schon im Lager
+	var ziel := 0
+	if dorf.wunsch < Daten.WUENSCHE.size() and str(Daten.WUENSCHE[dorf.wunsch].art) == "sicht": ziel = dorf.wolke_mit(str(Daten.WUENSCHE[dorf.wunsch].ding))
+	for z in range(1, Dorf.ZONEN + 1):
+		if dorf.auf[z] or not dorf.frei.has("wolke"): continue
+		var geht := dorf.kann_entdecken(z)
+		var p := _schild_ort(z) + Vector2(0, sin(zeit * (5.0 if geht else 2.0) + z) * (7.0 if geht else 3.0))
+		if not sicht.grow(60).has_point(p): continue
+		var k := dorf.kosten_wolke(z)
+		var hat := {}
+		for d: String in k: hat[d] = dorf.verfuegbar(d)
+		var gewaehlt_ := gewaehlt is int and int(gewaehlt) == z
+		# Aus der Ferne wachsen die Schilder mit, damit man sie lesen kann
+		Mal.basis = Transform2D(0.0, Vector2.ONE * _schild_mass(), 0.0, p)
+		c.draw_set_transform_matrix(Mal.basis)
+		male_bedarf(c, Vector2(0, 30), k, hat, 15, Color(1, .9, .4) if geht or gewaehlt_ else Mal.CREME)
+		var unter := dorf.unter_wolke(z)
+		Mal.kasten(c, Rect2(Vector2(-34, -78), Vector2(68, 68)), Color(1, .9, .4) if geht or gewaehlt_ else Mal.CREME, 34, 4, 4)
+		if not unter.is_empty(): Mal.mitte(c, "d_" + unter[0], Vector2(0, -44), 46)
+		if z == ziel:
+			# Der Wunsch zeigt auf diese Wolke
+			var q := Vector2(0, -112 - absf(sin(zeit * 4)) * 18)
+			c.draw_colored_polygon(PackedVector2Array([q + Vector2(-30, -30), q + Vector2(30, -30), q + Vector2(0, 14)]), Mal.TINTE)
+			c.draw_colored_polygon(PackedVector2Array([q + Vector2(-19, -25), q + Vector2(19, -25), q + Vector2(0, 5)]), Mal.GELB)
+		Mal.basis = Transform2D.IDENTITY
+		c.draw_set_transform_matrix(Mal.basis)
+
 func _male_natur(c: CanvasItem, o: Dorf.Natur) -> void:
 	var m := welt(Vector2(o.feld) + Vector2(.5, .5))
+	if o.typ == "geschenk":
+		# hüpft und wackelt: Tipp mich an!
+		var hupf := absf(sin(zeit * 3.2 + o.feld.x)) * 12
+		Mal.schatten(c, m + Vector2(0, 4), 40)
+		c.draw_set_transform(m - Vector2(0, hupf), sin(zeit * 6.4 + o.feld.x) * .06, Vector2.ONE)
+		c.draw_texture(Mal.bild("n_geschenk"), -ANKER)
+		c.draw_set_transform(Vector2.ZERO)
+		return
 	c.draw_texture(Mal.bild("n_" + o.typ), m - ANKER)
 	var ding: String = Daten.NATUR[o.typ].gibt
 	if ding == "": return

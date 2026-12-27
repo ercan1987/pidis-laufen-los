@@ -39,6 +39,10 @@ func _jubel_zu() -> void: insel.jubel = false
 func _naeher() -> void: insel.rad(1.25, insel.g / 2)
 func _weiter() -> void: insel.rad(.8, insel.g / 2)
 
+func _wolke_weg() -> void:
+	if dorf.entdecke(int(insel.gewaehlt)): insel.gewaehlt = null
+	else: Klang.spiele("pfft", -6)
+
 func _tat(name_: String) -> void:
 	var b: Dorf.Bau = insel.gewaehlt
 	match name_:
@@ -70,6 +74,8 @@ func ordne() -> void:
 	s.knopf("ton", Rect2(_re - 58, _o, 58, 58), Klang.umschalten)
 	s.knopf("lupe", Rect2(_re - 124, _o, 58, 58), _linse_um)
 	s.knopf("sterne", Rect2(_re - 232, _o, 100, 58), _liste_um)
+	# Tipp auf den Wunsch: Die Kamera zeigt, wo er spielt
+	if not s.jubel and not s.liste: s.knopf("wunsch", Rect2(_l, _o + (126.0 if s.hochkant else 64.0), minf(_re - _l, 620), 76), s.zeige_ziel)
 	if s.jubel:
 		var b := minf(g.x - 20, 620)
 		tafel = Rect2(g.x / 2 - b / 2, g.y / 2 - 200, b, 400)
@@ -129,6 +135,7 @@ func ordne() -> void:
 				x -= breit
 				s.knopf("t_" + _taten[i], Rect2(x, tafel.position.y + th - 96, breit, 80), _tat.bind(_taten[i]))
 				x -= 10
+		elif s.gewaehlt is int: s.knopf("t_wolke", Rect2(_re - 240, tafel.position.y + th - 96, 240, 80), _wolke_weg)
 	else: s.knopf("bauen", Rect2(_re - 120, g.y - s.r.w - 130, 120, 120), _menue_auf)
 	var zy := (tafel.position.y if tafel.size.y > 0 else g.y - s.r.w) - 140
 	s.knopf("heim", Rect2(_l, zy - 66, 58, 58), s.ueberblick)
@@ -211,6 +218,7 @@ func _tipp() -> Array:
 	var pidi := false
 	var hunger := false
 	var knapp: Array = []
+	var wolke := _tipp_wolke()
 	for b in dorf.bauten:
 		var so := dorf.sorge(b)
 		if so == "voll": voll = true
@@ -225,10 +233,28 @@ func _tipp() -> Array:
 				elif d != "wasser" and dorf.vorrat(d) == 0: knapp = ["d_" + d, "%s fehlen. Sammle mehr davon!" % Daten.DING_NAME[d]]
 		if b.hungrig: hunger = true
 	if hunger: return ["d_apfel", "Die Pidis haben Hunger. Sammle mehr Früchte!"]
+	if not wolke.is_empty(): return wolke
 	if voll and dorf.stau() and dorf.frei.has("lager"): return ["z_kiste", "Das Lager ist voll. Baue noch ein Lager!"]
 	if pidi and dorf.frei.has("haus"): return ["pidi", "Es fehlen Pidis. Baue ein Haus!"]
 	if pidi: return ["pidi", "Es fehlen Pidis. Tippe auf eine Hütte: Pause"]
 	return knapp
+
+## Braucht der Wunsch etwas, das noch unter einer Wolke liegt?
+func _tipp_wolke() -> Array:
+	if dorf.wunsch >= Daten.WUENSCHE.size() or not dorf.frei.has("wolke"): return []
+	var w: Dictionary = Daten.WUENSCHE[dorf.wunsch]
+	var dinge: Array = []
+	match str(w.art):
+		"sicht", "vorrat": dinge = [w.ding]
+		"bau": dinge = Daten.BAUTEN[w.typ].get("sammelt", [])
+	for d: String in dinge:
+		var z := dorf.wolke_mit(d)
+		if z == 0 or dorf.waechst_sichtbar(d): continue
+		if dorf.kann_entdecken(z): return ["d_" + d, "Tippe auf die Wolke und puste sie weg!"]
+		var k := dorf.kosten_wolke(z)
+		for kd: String in k:
+			if dorf.verfuegbar(kd) < int(k[kd]): return ["d_" + kd, "Die Wolke kostet %d %s. Sammle sie!" % [int(k[kd]), Daten.DING_NAME[kd]]]
+	return []
 
 func _male_wunsch() -> void:
 	var s := insel
@@ -338,12 +364,22 @@ func _male_auskunft() -> void:
 	var s := insel
 	var y := tafel.position.y
 	var x := _l + 150
+	if s.gewaehlt is int:
+		_male_wolke(int(s.gewaehlt), x, y)
+		return
 	if s.gewaehlt is Dorf.Natur:
 		var o: Dorf.Natur = s.gewaehlt
 		var D: Dictionary = Daten.NATUR[o.typ]
 		_male_tafel(D.name, 136)
 		draw_texture_rect(Mal.bild("n_" + o.typ), Rect2(_l + 6, y + 14, 132, 176), false)
-		if str(D.gibt) != "":
+		if o.typ == "geschenk":
+			var inhalt: Dictionary = Daten.WOLKEN[dorf.zone[o.feld.y * Dorf.G + o.feld.x] - 1].fund
+			var kx := x
+			for d: String in inhalt:
+				Mal.kiste(self, Vector2(kx + 62, y + 96), {d: int(inhalt[d])}, 22)
+				kx += 140
+			_links("Kein Platz im Lager. Baue noch ein Lager!", Vector2(x, y + 160), 21, Mal.ROT)
+		elif str(D.gibt) != "":
 			Mal.stuecke(self, Vector2(x, y + 74), D.gibt, int(D.voll), o.stueck, 44)
 			_links("Wächst nach. Eine Hütte in der Nähe sammelt es.", Vector2(x, y + 150), 21)
 		else: _links("Hier schwimmen nur Enten.", Vector2(x, y + 90), 21)
@@ -363,6 +399,33 @@ func _male_auskunft() -> void:
 	Mal.basis = Transform2D.IDENTITY
 	draw_set_transform_matrix(Mal.basis)
 	_male_taten(b, D)
+
+## Tafel zu einer Wolke: Was liegt darunter, was kostet das Wegpusten?
+func _male_wolke(z: int, x: float, y: float) -> void:
+	_male_tafel("Wolke", 136)
+	Mal.mitte(self, "wolke", Vector2(_l + 70, y + 96), 84)
+	Mal.schreib(self, "?", Vector2(_l + 70, y + 100), 44, Mal.BLAU)
+	# Auf dem Handy ist die Tafel höher: Inhalt um 30 % größer malen
+	var gross := 1.3 if insel.hochkant else 1.0
+	Mal.basis = Transform2D(0.0, Vector2(gross, gross), 0.0, Vector2(x, y + 56) * (1 - gross))
+	draw_set_transform_matrix(Mal.basis)
+	# Darunter: was dort wächst, und ein Geschenk
+	var kx := x
+	for d in dorf.unter_wolke(z):
+		Mal.mitte(self, "d_" + d, Vector2(kx + 24, y + 84), 46)
+		kx += 56
+	draw_texture_rect(Mal.bild("n_geschenk"), Rect2(kx - 36, y - 26, 120, 160), false)
+	# Preis als Stücke: volle sind schon im Lager
+	var k := dorf.kosten_wolke(z)
+	var ky := y + 122.0
+	for d: String in k:
+		Mal.stuecke(self, Vector2(x, ky), d, int(k[d]), dorf.verfuegbar(d), 30)
+		ky += Mal.stuecke_gr(int(k[d]), 30).y + 4
+	Mal.basis = Transform2D.IDENTITY
+	draw_set_transform_matrix(Mal.basis)
+	var geht := dorf.kann_entdecken(z)
+	var m := insel.male_knopf(self, "t_wolke", Mal.GRUEN if geht else Color(.82, .82, .8), 22)
+	Mal.schreib(self, "Wegpusten", m, 30, Color.WHITE, 8)
 
 func _male_inhalt(b: Dorf.Bau, D: Dictionary, x: float, zeile: float) -> void:
 	var s := insel

@@ -235,6 +235,23 @@ def bilder_natur():
         linie(x, [(a, 10), (a + 2, -26)], (.25, .6, .2), 4); oval(x, a + 2, -30, 4.5, 9, HOLZ_D, 2.5)
     x.new_path(); x.arc(-14, 2, 9, math.pi * 1.15, math.pi * 1.85); x.set_source_rgba(1, 1, 1, .7); x.set_line_width(3); x.stroke()
     f.write_to_png(Z + "n_teich.png")
+    f, x = neu(); schatten(x, 4, 6, 40)   # Geschenk: Kiste mit Schleife
+    quader(x, .22, .22, .56, .56, 0, 44, (1, .86, .3), (1, .74, .2), (.93, .6, .14))
+    q = lambda a, b, h: P(a, b, h)
+    viel(x, [q(.44, .78, 44), q(.56, .78, 44), q(.56, .78, 0), q(.44, .78, 0)], (.93, .2, .25), 3)      # Band links herunter
+    viel(x, [q(.78, .44, 44), q(.78, .56, 44), q(.78, .56, 0), q(.78, .44, 0)], (.8, .14, .2), 3)       # Band rechts herunter
+    viel(x, [q(.44, .22, 44), q(.56, .22, 44), q(.56, .78, 44), q(.44, .78, 44)], (.98, .3, .32), 3)    # Band über den Deckel
+    viel(x, [q(.22, .44, 44), q(.78, .44, 44), q(.78, .56, 44), q(.22, .56, 44)], (.98, .3, .32), 3)
+    mx, my = q(.5, .5, 46)
+    for v in (-1, 1): viel(x, [(mx, my), (mx + v * 26, my - 24), (mx + v * 30, my - 2)], (.98, .3, .32), 3.5)   # Schleife
+    kreis(x, mx, my - 3, 7, (.8, .14, .2), 3)
+    f.write_to_png(Z + "n_geschenk.png")
+    f, x = zeichen(160)                   # Wolkenbausch: weiß, unten bläulich, zarter Rand. Viele davon ergeben die Wolkendecke
+    x.new_path(); x.arc(0, 0, 78, 0, 7); x.set_source_rgb(.8, .88, .97); x.fill()
+    x.new_path(); x.arc(0, 0, 78, 0, 7); x.clip()
+    x.new_path(); x.arc(-3, -9, 76, 0, 7); x.set_source_rgb(1, 1, 1); x.fill()
+    x.reset_clip(); x.new_path(); x.arc(0, 0, 77, 0, 7); x.set_source_rgba(.62, .74, .9, .9); x.set_line_width(3); x.stroke()
+    f.write_to_png(Z + "nebel.png")
 
 
 # ---------- Gebäude ----------

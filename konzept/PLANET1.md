@@ -14,13 +14,14 @@ Ein Aufbauspiel in Schrägsicht auf einer Insel mit 376 Feldern.
 - **Baustellen** zeigen jedes Stück, das noch fehlt, als blasses Bild.
 - **Häuser** haben einen Korb. Jeder Pidi isst am Morgen 1 Frucht. Ab Stufe 2 will das Haus dazu 1 Saft, ab Stufe 3 noch 1 Kuchen. Ist der Korb gefüllt, zieht ein neuer Pidi ein.
 - **Werkstätten** mit Rezepten, **Wege** (Pidis laufen fast doppelt so schnell), **Tag und Nacht** (80 Sekunden).
-- **Geschichte** mit 30 Wünschen bis zum Raketenstart, danach freies Bauen. Dazu 5 Knobelziele.
+- **Wolken:** Am Anfang sieht man nur die Lichtung am Landeplatz mit Apfelbäumen und Tannen. Sechs Wolken decken den Rest zu. Wegpusten kostet Waren aus dem Lager. Darunter liegen neue Vorkommen (Felsen, Beeren, Blumen) und je ein Geschenk mit Waren der nächsten Stufe. Schilder über den Wolken zeigen, was darunter wächst und was es kostet: Volle Stücke liegen schon im Lager, blasse fehlen noch.
+- **Geschichte** mit 33 Wünschen bis zum Raketenstart, danach freies Bauen. Dazu 6 Knobelziele.
 - **Mathe-Linse** (Lupe): zeigt an jedem Vorkommen die Zahl und bei jeder Lagerbewegung die Rechnung, zum Beispiel 8 + 5 = 13.
 - **Versetzen** jedes Gebäudes ohne Kosten. Abreißen gibt das Material zurück, solange im Lager Platz ist.
 
 ## Regeln für Klasse 1
 
-- **Zahlenraum bis 20.** Mehr als 20 von einer Sorte passt nicht ins Dorf, mehr als 20 Pidis ziehen nicht ein, die teuersten Bauten kosten 20 von einer Sorte. Einzige Ausnahme: Die Sterne zählen weiter (30 Wünsche und 5 Knobelziele).
+- **Zahlenraum bis 20.** Mehr als 20 von einer Sorte passt nicht ins Dorf, mehr als 20 Pidis ziehen nicht ein, die teuersten Bauten kosten 20 von einer Sorte. Einzige Ausnahme: Die Sterne zählen weiter (33 Wünsche und 6 Knobelziele).
 - **Jede Zahl ist ein Haufen Dinge.** Kosten, Vorrat und Bedarf erscheinen als Stücke in Fünfer- und Zehnergruppen.
 - **Das Spiel fragt nie etwas ab.** Wer zählt und rechnet, baut schneller.
 - **Pannen statt Strafen:** Hungrige Pidis laufen langsamer, niemand verschwindet. Ein Schild zeigt, was fehlt.
@@ -33,7 +34,7 @@ Ein Aufbauspiel in Schrägsicht auf einer Insel mit 376 Feldern.
 | Mengen bis 20 erfassen | Stücke an Vorkommen, im Korb, auf der Baustelle |
 | Zehnerbündelung | Zehnerkiste: 12 Äpfel sind eine volle Kiste und 2 |
 | Plus und Minus | Träger bringen und holen: 8 + 5 = 13, 13 − 2 = 11 (Mathe-Linse) |
-| Ergänzen | Baustelle: 6 von 10 Stämmen liegen da, 4 fehlen |
+| Ergänzen | Baustelle: 6 von 10 Stämmen liegen da, 4 fehlen. Wolke: 7 von 10 Steinen sind im Lager, 3 fehlen |
 | Verdoppeln | Säge: aus 1 Stamm werden 2 Bretter |
 | Zerlegen | 5 tragen, wenn 8 gebraucht werden: 5 und 3 |
 | Mehr, weniger, gleich | Reicht der Korb für alle im Haus? |
@@ -54,9 +55,9 @@ Der Probespieler in `tests/dorf.gd` spielt die ganze Geschichte durch:
 
 | Tempo des Spielers | Spielzeit bis zum Raketenstart |
 | --- | --- |
-| handelt sofort | 9 Minuten |
-| eine Tat pro Minute | 19 Minuten |
-| eine Tat alle 4 Minuten | 76 Minuten |
+| handelt sofort | 8 Minuten |
+| eine Tat pro Minute | 20 Minuten |
+| eine Tat alle 4 Minuten | 80 Minuten |
 
 Am Ende stehen 13 Pidis und rund 21 Gebäude. Ein Kind wird länger brauchen, das ist noch nicht gemessen.
 
@@ -69,7 +70,7 @@ Am Ende stehen 13 Pidis und rund 21 Gebäude. Ein Kind wird länger brauchen, da
 
 | Vorkommen | gibt | Stücke höchstens | ein Stück wächst nach in |
 | --- | --- | --- | --- |
-| Apfelbaum | Äpfel | 5 | 12 s |
+| Apfelbaum | Äpfel | 5 | 9 s |
 | Beerenbusch | Beeren | 3 | 14 s |
 | Blumenwiese | Blumen | 2 | 18 s |
 | Tanne | Stämme | 4 | 11 s |
@@ -104,7 +105,20 @@ Am Ende stehen 13 Pidis und rund 21 Gebäude. Ein Kind wird länger brauchen, da
 | Haus | 4 Bretter + 2 Steine | 6 Bretter + 4 Steine und Schmuck in der Nähe |
 | Baumhaus | 12 Bretter + 8 Steine + 4 Saft | 20 Bretter + 10 Blumen + 5 Kuchen |
 
-### Die Geschichte: 30 Wünsche
+### Wolken
+
+Am Anfang liegt alles außer der Lichtung am Landeplatz (133 von 376 Feldern) unter sechs Wolken.
+
+| Wolke | Wegpusten kostet | darunter wächst | im Geschenk |
+| --- | --- | --- | --- |
+| 1 | 5 Äpfel | Steine, Teich | 5 Steine |
+| 2 | 10 Stämme | Stämme | 5 Bretter |
+| 3 | 10 Steine | Beeren | 3 Saft |
+| 4 | 10 Bretter | Blumen, Äpfel | 3 Kuchen |
+| 5 | 5 Saft | Äpfel, Blumen, Teich | 10 Steine |
+| 6 | 5 Kuchen | Beeren, Steine | 10 Bretter |
+
+### Die Geschichte: 33 Wünsche
 
 | Nr. | Wunsch | schaltet frei |
 | --- | --- | --- |
@@ -114,30 +128,33 @@ Am Ende stehen 13 Pidis und rund 21 Gebäude. Ein Kind wird länger brauchen, da
 | 4 | Baue ein Haus für neue Pidis | Haus |
 | 5 | 5 Pidis sollen hier wohnen |  |
 | 6 | Lege 5 Felder Weg | Weg |
-| 7 | Baue eine Steinhütte am Felsen | Steinhütte |
-| 8 | Sammle 6 Steine |  |
-| 9 | Baue ein Lager | Lager |
-| 10 | Sammle 12 Äpfel: eine volle Kiste und 2 |  |
-| 11 | Baue ein zweites Haus |  |
-| 12 | Baue eine Säge | Säge |
-| 13 | Säge 6 Bretter |  |
-| 14 | Baue einen Brunnen | Brunnen |
-| 15 | Baue eine Saftpresse | Saftpresse |
-| 16 | Presse 4 Saft |  |
-| 17 | Mach ein Haus größer | Haus Stufe 2 |
-| 18 | 8 Pidis im Dorf |  |
-| 19 | Baue das große Baumhaus | Baumhaus |
-| 20 | Sammle 9 Beeren |  |
-| 21 | Baue eine Backstube | Backstube |
-| 22 | Backe 3 Kuchen |  |
-| 23 | Mach das Dorf schön: ein Blumenbeet | Blumenbeet, Bank, Laterne |
-| 24 | Ein Haus für 4 Pidis | Haus Stufe 3 |
-| 25 | Baue eine Hütte ins Baumhaus | Baumhaus Stufe 2 |
-| 26 | 12 Pidis im Dorf |  |
-| 27 | Schmücke das Baumhaus zum Fest | Baumhaus Stufe 3 |
-| 28 | Baue die Startrampe | Startrampe |
-| 29 | Pack ein: 10 Saft und 10 Kuchen |  |
-| 30 | Starte die Rakete! |  |
+| 7 | Puste die Wolke mit dem Stein weg | Wolken wegpusten |
+| 8 | Baue eine Steinhütte am Felsen | Steinhütte |
+| 9 | Sammle 6 Steine |  |
+| 10 | Baue ein Lager | Lager |
+| 11 | Sammle 12 Äpfel: eine volle Kiste und 2 |  |
+| 12 | Baue ein zweites Haus |  |
+| 13 | Baue eine Säge | Säge |
+| 14 | Säge 6 Bretter |  |
+| 15 | Baue einen Brunnen | Brunnen |
+| 16 | Baue eine Saftpresse | Saftpresse |
+| 17 | Presse 4 Saft |  |
+| 18 | Mach ein Haus größer | Haus Stufe 2 |
+| 19 | 8 Pidis im Dorf |  |
+| 20 | Baue das große Baumhaus | Baumhaus |
+| 21 | Puste die Wolke mit den Beeren weg |  |
+| 22 | Sammle 9 Beeren |  |
+| 23 | Baue eine Backstube | Backstube |
+| 24 | Backe 3 Kuchen |  |
+| 25 | Puste die Wolke mit den Blumen weg |  |
+| 26 | Mach das Dorf schön: ein Blumenbeet | Blumenbeet, Bank, Laterne |
+| 27 | Ein Haus für 4 Pidis | Haus Stufe 3 |
+| 28 | Baue eine Hütte ins Baumhaus | Baumhaus Stufe 2 |
+| 29 | 12 Pidis im Dorf |  |
+| 30 | Schmücke das Baumhaus zum Fest | Baumhaus Stufe 3 |
+| 31 | Baue die Startrampe | Startrampe |
+| 32 | Pack ein: 10 Saft und 10 Kuchen |  |
+| 33 | Starte die Rakete! |  |
 
 ### Knobelziele
 
@@ -146,3 +163,4 @@ Am Ende stehen 13 Pidis und rund 21 Gebäude. Ein Kind wird länger brauchen, da
 - Eine lange Straße: 20 Felder Weg
 - 3 Häuser für 4 Pidis
 - 20 Pidis im Dorf
+- Alle 6 Wolken weg

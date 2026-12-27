@@ -7,6 +7,7 @@ func _init() -> void:
 	print("### Vorkommen\n\n| Vorkommen | gibt | Stücke höchstens | ein Stück wächst nach in |\n| --- | --- | --- | --- |")
 	for n: String in Daten.NATUR:
 		var D: Dictionary = Daten.NATUR[n]
+		if n == "geschenk": continue
 		if str(D.gibt) == "": print("| %s | nichts (Schmuck der Insel) | – | – |" % D.name)
 		else: print("| %s | %s | %d | %d s |" % [D.name, Daten.DING_NAME[D.gibt], D.voll, D.wachsen])
 	print("\n### Gebäude\n\n| Gebäude | Kosten | braucht Pidi | Was es tut |\n| --- | --- | --- | --- |")
@@ -28,11 +29,19 @@ func _init() -> void:
 	for typ: String in ["haus", "baumhaus"]:
 		var st: Array = Daten.BAUTEN[typ].stufen
 		print("| %s | %s | %s |" % [Daten.BAUTEN[typ].name, _menge(st[0]), _menge(st[1]) + (" und Schmuck in der Nähe" if typ == "haus" else "")])
+	print("\n### Wolken\n\nAm Anfang liegt alles außer der Lichtung am Landeplatz (133 von 376 Feldern) unter sechs Wolken.\n\n| Wolke | Wegpusten kostet | darunter wächst | im Geschenk |\n| --- | --- | --- | --- |")
+	var d := Dorf.new()
+	for z in range(1, Dorf.ZONEN + 1):
+		var unter: Array = []
+		for k in d.unter_wolke(z): unter.append("Teich" if k == "wasser" else Daten.DING_NAME[k])
+		print("| %d | %s | %s | %s |" % [z, _menge(Daten.WOLKEN[z - 1].kosten), ", ".join(unter), _menge(Daten.WOLKEN[z - 1].fund)])
 	print("\n### Die Geschichte: %d Wünsche\n\n| Nr. | Wunsch | schaltet frei |\n| --- | --- | --- |" % Daten.WUENSCHE.size())
 	for i in Daten.WUENSCHE.size():
 		var w: Dictionary = Daten.WUENSCHE[i]
 		var frei: Array = []
-		for f: String in w.get("frei", []): frei.append(Daten.BAUTEN[f].name if Daten.BAUTEN.has(f) else "%s Stufe %s" % [Daten.BAUTEN[f.left(-1)].name, f.right(1)])
+		for f: String in w.get("frei", []):
+			if f == "wolke": frei.append("Wolken wegpusten")
+			else: frei.append(Daten.BAUTEN[f].name if Daten.BAUTEN.has(f) else "%s Stufe %s" % [Daten.BAUTEN[f.left(-1)].name, f.right(1)])
 		print("| %d | %s | %s |" % [i + 1, w.text, ", ".join(frei)])
 	print("\n### Knobelziele\n")
 	for w in Daten.TUEFTELN: print("- %s" % w.text)

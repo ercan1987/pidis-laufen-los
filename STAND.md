@@ -17,7 +17,7 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 ## Was drin ist
 
 - **Planetenkarte** mit 13 Planeten. Planet 1 ist spielbar, die anderen zeigen Klasse, Name und Spielart
-- **Planet 1 „Apfelrund“ (Klasse 1):** Insel, 6 Vorkommen, 8 Sorten im Lager plus Wasser, 15 Gebäude, Pidis als Bewohner und Arbeitskräfte, Träger, Zehnerkisten, Baustellen, Häuser mit Korb in 3 Stufen, Wege, Tag und Nacht, 30 Wünsche bis zum Raketenstart, 5 Knobelziele, Mathe-Linse, Versetzen und Abreißen, Spielstand im Browser
+- **Planet 1 „Apfelrund“ (Klasse 1):** Insel, 6 Vorkommen, 8 Sorten im Lager plus Wasser, 15 Gebäude, Pidis als Bewohner und Arbeitskräfte, Träger, Zehnerkisten, Baustellen, Häuser mit Korb in 3 Stufen, Wege, Tag und Nacht, sechs Wolken zum Wegpusten mit Geschenken darunter, 33 Wünsche bis zum Raketenstart, 6 Knobelziele, Mathe-Linse, Versetzen und Abreißen, Spielstand im Browser
 - Hoch- und Querformat, Tippen, Ziehen, Mausrad, zwei Finger zum Zoomen
 - **Bauen:** Das gewählte Gebäude steht sofort zur Probe auf der Insel, alle freien Felder leuchten. Verschieben mit dem Finger, bauen mit dem Haken oder Tipp aufs Gebäude (Ercans Wunsch vom 27.12.2026: sehen, wo man bauen kann, und vor dem Bauen verschieben)
 - **Minispiel „Pidis laufen los“:** Das erste Spiel (der Prototyp) ist jetzt Teil dieses Spiels, Knopf „Minispiel“ auf der Planetenkarte. 13 Klassen mit je 20 Leveln, drei Sterne je Level, Maschinen von +2 bis Integral. Ercans Vorgabe vom 27.12.2026: Das alte Spiel darf nicht verloren gehen
@@ -49,9 +49,18 @@ Fehler vom 27.12.2026 („Obwohl es genug Äpfel gibt, werden sie nicht geliefer
 
 Entschieden von Ercan (27.12.2026): Alle Motivations-Bausteine bauen, nacheinander. Vor einer Stilrichtung braucht es ein Concept Art „mit allem Drum und Dran“.
 
-Vorgeschlagen:
-- Stil: ein fester Stil für alles. Offen ist, ob Pidi und Rakete (Ercans Zeichnungen, feinere Linien) an die dicken Umrisse angepasst werden oder umgekehrt
-- Motivation, in dieser Reihenfolge: (1) Insel liegt unter Wolken und wird Stück für Stück aufgedeckt, (2) Aufträge von Besuchern am Steg mit Belohnung, (3) Dorfstufen mit Geschenken, (4) mehr Leben: Namen, Feste, Wetter, Igel, (5) weniger Wartezeit am Anfang
+Motivations-Bausteine, in dieser Reihenfolge:
+1. **Insel unter Wolken: gebaut (27.12.2026).** Am Anfang sieht man nur die Lichtung am Landeplatz (133 von 376 Feldern). Sechs Wolken decken den Rest zu. Mit Wunsch 7 („Puste die Wolke mit dem Stein weg“) kommen Schilder über die Wolken: oben, was darunter wächst, unten der Preis als Stücke (volle liegen schon im Lager). Tipp auf Wolke oder Schild öffnet die Tafel mit dem Knopf „Wegpusten“. Darunter liegen Vorkommen und ein Geschenk, das beim Antippen aufgeht. Preise folgen dem Dorf: 5 Äpfel, 10 Stämme, 10 Steine, 10 Bretter, 5 Saft, 5 Kuchen. Keine Wolke kostet etwas, das nur unter ihr selbst zu finden ist. Zahlen und Inhalte: `Daten.WOLKEN` und `Daten.HAINE`, Tabelle in `konzept/PLANET1.md`
+   - Drei neue Wünsche (Stein, Beeren, Blumen) und ein neues Knobelziel („Alle 6 Wolken weg“)
+   - Tipp auf den Wunsch oben links: Die Kamera fährt zur gemeinten Wolke. Bei einem neuen Wolken-Wunsch fährt sie von selbst
+   - Alte Spielstände (Version 1): Wo gebaut, gesammelt oder ein Weg gelegt ist, liegt keine Wolke. Der Wunsch-Zähler rückt um die neuen Wünsche weiter. Ercans Dorf bleibt also spielbar und bekommt über den unbebauten Ecken Wolken
+   - Spätere Bausteine sollen unter den Wolken wohnen: der Steg (Baustein 2) an der Küste unter Wolke 5, der Igel (Baustein 4) im Wald unter Wolke 2
+2. Aufträge von Besuchern am Steg mit Belohnung: offen
+3. Dorfstufen mit Geschenken: offen
+4. Mehr Leben (Namen, Feste, Wetter, Igel): offen. Zu klären: Wie passen Wetter und Igel zu „Pannen statt Strafen“?
+5. Weniger Wartezeit am Anfang: offen
+
+Stil: noch nicht entschieden. Erst das Concept Art, dann die Entscheidung. Bis dahin werden Pidi, Rakete und die Gebäude nicht neu gezeichnet
 
 ## Nächste Schritte
 
@@ -63,7 +72,8 @@ Vorgeschlagen:
 
 ## Geprüft am 27.12.2026
 
-- Probespieler ohne Fenster: Geschichte dreimal bis zum Raketenstart (9, 19 und 76 Minuten Spielzeit), Regeln in jeder Sekunde, zwei wilde Spiele, Speichern und Laden mittendrin: 0 Fehler
+- Probespieler ohne Fenster: Geschichte dreimal bis zum Raketenstart (8, 20 und 80 Minuten Spielzeit, alle sechs Wolken weg), Regeln in jeder Sekunde (auch: kein Pidi, Gebäude oder Weg unter einer Wolke), Einzelregeln zu Wolken, Geschenken und alten Spielständen, zwei wilde Spiele, Speichern und Laden mittendrin: 0 Fehler
+- Wolken im Browser (1280 × 720 und 390 × 844): neues Spiel, Wolken-Wunsch mit Kamerafahrt, Tafel, Wegpusten, Geschenk auspacken, alter Spielstand vom Vortag mit Wolken über den unbebauten Ecken
 - Echter Browser (Chrome, 1280 × 720 und 390 × 844): Karte, die ersten 6 Wünsche von Hand geklickt, Weg malen, Tafeln aller Gebäudearten, Raketenstart, Sternenliste, Mathe-Linse, zurück zur Karte, altes Spiel
 - Minispiel im Browser: Levelwahl quer und hochkant, Klasse 8 Level 1 (2 → 5 → 24) und Klasse 10 Level 20 (2 → 4 → 16 → 80 → 6400) von Hand gebaut und bis zur Landung gespielt
 - **Nicht geprüft:** echtes Handy, Zoomen mit zwei Fingern, Ton nach Gehör, ein Kind am Spiel. Im Minispiel sind nur 2 der 260 Level im Browser gespielt, die übrigen nur vom Rechner

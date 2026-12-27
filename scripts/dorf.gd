@@ -9,6 +9,7 @@ const KISTE := 10           # Zehnerkiste
 const GRENZE := 20          # mehr als 20 von einem Ding passt nicht ins Dorf
 const TAG := 80.0           # Sekunden von Frühstück zu Frühstück
 const NACHBARN: Array[Vector2i] = [Vector2i(1, 0), Vector2i(0, 1), Vector2i(-1, 0), Vector2i(0, -1)]
+const ZONEN := 6            # so viele Gebiete liegen am Anfang unter Wolken
 
 class Natur:
 	var typ := ""
@@ -55,6 +56,9 @@ class Pidi:
 	var blick := 1.0
 
 var land := PackedByteArray()
+var zone := PackedByteArray()  # je Feld: 0 = Lichtung am Landeplatz, 1 bis 6 = Gebiet unter einer Wolke
+var auf: Array[bool] = []      # je Gebiet: Wolke schon weg?
+var zmitte: Array[Vector2i] = []   # je Gebiet: Feld in der Mitte, dort schwebt das Schild
 var natur: Array[Natur] = []
 var bauten: Array[Bau] = []
 var pidis: Array[Pidi] = []
@@ -86,29 +90,47 @@ func _init(saat := 7, leer := false) -> void:
 	netz.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_NEVER
 	netz.update()
 	land.resize(G * G)
+	zone.resize(G * G)
 	var m := Vector2(G, G) / 2.0
+	var summe: Array[Vector2] = []
+	var zahl: Array[int] = []
+	for z in ZONEN + 1:
+		auf.append(z == 0)
+		summe.append(Vector2.ZERO)
+		zahl.append(0)
+		zmitte.append(Vector2i(G / 2, G / 2))
 	for y in G:
 		for x in G:
 			var d := Vector2(x + .5, y + .5) - m
 			var w := d.angle()
 			var rad := G * .42 + sin(w * 3 + 1.0) * 1.3 + sin(w * 5 + 2.0) * .8
 			land[y * G + x] = 1 if d.length() < rad else 0
-			netz.set_point_solid(Vector2i(x, y), land[y * G + x] == 0)
+			var z := zone_von(Vector2i(x, y))
+			zone[y * G + x] = z
+			if land[y * G + x] == 1:
+				summe[z] += Vector2(x, y)
+				zahl[z] += 1
+	for z in range(1, ZONEN + 1):
+		# Schild in die Mitte des Gebiets, auf ein Feld, das auch dazugehört
+		var ziel := summe[z] / maxf(zahl[z], 1)
+		var nah := INF
+		for y in G:
+			for x in G:
+				var f := Vector2i(x, y)
+				if not ist_land(f) or zone[y * G + x] != z or Vector2(f).distance_to(ziel) >= nah: continue
+				nah = Vector2(f).distance_to(ziel)
+				zmitte[z] = f
 	for t in Daten.TUEFTELN: tuefteln.append(false)
-	if leer: return
+	if leer:
+		_netz_neu()
+		return
 	var c := Vector2i(G / 2, G / 2)
-	_hain("apfelbaum", c + Vector2i(5, -2), 5, 2)
-	_hain("tanne", c + Vector2i(-2, -6), 8, 3)
-	_hain("fels", c + Vector2i(-6, 1), 5, 2)
-	_hain("busch", c + Vector2i(2, 7), 6, 2)
-	_hain("wiese", c + Vector2i(-5, 6), 6, 2)
-	_hain("teich", c + Vector2i(7, 3), 1, 0)
-	_hain("teich", c + Vector2i(-7, -3), 1, 0)
-	_hain("tanne", c + Vector2i(8, -5), 4, 2)
-	_hain("apfelbaum", c + Vector2i(-8, 4), 3, 2)
-	_hain("fels", c + Vector2i(6, 7), 3, 1)
-	_hain("busch", c + Vector2i(1, -9), 3, 1)
-	_hain("wiese", c + Vector2i(9, 0), 3, 1)
+	# Die Lichtung am Landeplatz: Äpfel und Wald. Alles andere liegt unter Wolken.
+	_hain("apfelbaum", c + Vector2i(5, -2), 5, 2, 0)
+	_hain("tanne", c + Vector2i(-2, -6), 7, 3, 0)
+	for e: Array in Daten.HAINE: _hain(e[1], c + Vector2i(int(e[2]), int(e[3])), int(e[4]), int(e[5]), int(e[0]))
+	for z in range(1, ZONEN + 1): _lege_geschenk(z)
+	_netz_neu()
 	kapsel = _neuer_bau("landeplatz", c)
 	kapsel.fertig = true
 	kapsel.baustelle = false
@@ -120,12 +142,55 @@ func _init(saat := 7, leer := false) -> void:
 	_schalte_frei()
 
 
-func _hain(typ: String, mitte: Vector2i, zahl: int, streu: int) -> void:
+## Welches Gebiet? 0 ist die Lichtung um den Landeplatz samt Apfelhain und Waldrand, drumherum sechs Stücke wie bei einer Torte
+static func zone_von(f: Vector2i) -> int:
+	var d := Vector2(f) + Vector2(.5, .5) - Vector2(G, G) / 2.0
+	if d.length() < 4.9 or (d - Vector2(5.5, -1.5)).length() < 3.3 or (d - Vector2(-1.5, -5.5)).length() < 3.9: return 0
+	var stueck := int(fposmod(rad_to_deg(d.angle()) + 30, 360) / 60)
+	return int([5, 3, 4, 1, 6, 2][stueck])
+
+func sichtbar(f: Vector2i) -> bool:
+	return f.x >= 0 and f.y >= 0 and f.x < G and f.y < G and auf[zone[f.y * G + f.x]]
+
+## Land, das nicht unter einer Wolke liegt: Nur hier wird gebaut und gelaufen
+func frei_land(f: Vector2i) -> bool: return ist_land(f) and auf[zone[f.y * G + f.x]]
+
+func _netz_neu() -> void:
+	_gebiet_alt = true
+	for y in G:
+		for x in G:
+			var f := Vector2i(x, y)
+			netz.set_point_solid(f, not frei_land(f) or belegt.has(f))
+
+func _lege_geschenk(z: int) -> void:
+	var bestes := Vector2i(-1, -1)
+	var nah := INF
+	for y in G:
+		for x in G:
+			var f := Vector2i(x, y)
+			if not ist_land(f) or zone[y * G + x] != z or belegt.has(f): continue
+			var frei := 0
+			for n in NACHBARN:
+				if ist_land(f + n) and not belegt.has(f + n): frei += 1
+			var s := Vector2(f).distance_to(Vector2(zmitte[z])) + (0.0 if frei >= 3 else 3.0)
+			if s < nah:
+				nah = s
+				bestes = f
+	if bestes.x < 0: return
+	var o := Natur.new()
+	o.typ = "geschenk"
+	o.feld = bestes
+	o.stueck = 1
+	natur.append(o)
+	belegt[bestes] = o
+
+func _hain(typ: String, mitte: Vector2i, zahl: int, streu: int, z := -1) -> void:
 	var gesetzt := 0
-	for versuch in 200:
+	for versuch in 300:
 		if gesetzt >= zahl: return
 		var f := mitte + Vector2i(_zufall.randi_range(-streu, streu), _zufall.randi_range(-streu, streu))
 		if not ist_land(f) or belegt.has(f) or (f - Vector2i(G / 2, G / 2)).length() < 2.5: continue
+		if z >= 0 and zone[f.y * G + f.x] != z: continue
 		# Lücken lassen, damit Pidis an jedes Vorkommen herankommen
 		var nah := 0
 		for n in NACHBARN:
@@ -137,7 +202,6 @@ func _hain(typ: String, mitte: Vector2i, zahl: int, streu: int) -> void:
 		o.stueck = int(Daten.NATUR[typ].voll)
 		natur.append(o)
 		belegt[f] = o
-		netz.set_point_solid(f, true)
 		gesetzt += 1
 
 
@@ -149,7 +213,7 @@ func _gebiete() -> void:
 	for y in G:
 		for x in G:
 			var s := Vector2i(x, y)
-			if gebiet.has(s) or not ist_land(s) or belegt.has(s): continue
+			if gebiet.has(s) or not frei_land(s) or belegt.has(s): continue
 			nr += 1
 			var offene: Array[Vector2i] = [s]
 			gebiet[s] = nr
@@ -157,7 +221,7 @@ func _gebiete() -> void:
 				var c: Vector2i = offene.pop_back()
 				for n in NACHBARN:
 					var k := c + n
-					if gebiet.has(k) or not ist_land(k) or belegt.has(k): continue
+					if gebiet.has(k) or not frei_land(k) or belegt.has(k): continue
 					gebiet[k] = nr
 					offene.append(k)
 	_gebiet_alt = false
@@ -365,14 +429,14 @@ func natur_in_reichweite(f: Vector2i, typ: String) -> Array[Natur]:
 	if not D.has("sammelt"): return l
 	for o in natur:
 		var d := o.feld - f
-		if maxi(absi(d.x), absi(d.y)) <= int(D.weite) and (D.sammelt as Array).has(Daten.NATUR[o.typ].gibt): l.append(o)
+		if maxi(absi(d.x), absi(d.y)) <= int(D.weite) and (D.sammelt as Array).has(Daten.NATUR[o.typ].gibt) and sichtbar(o.feld): l.append(o)
 	return l
 
 
 # ---------- Befehle des Spielers ----------
 func kann_bauen(typ: String, f: Vector2i, ausser: Bau = null) -> bool:
 	for k in felder_ab(f, Daten.gross(typ)):
-		if not ist_land(k): return false
+		if not frei_land(k): return false
 		if belegt.has(k) and belegt[k] != ausser: return false
 	return true
 
@@ -432,7 +496,7 @@ func _freies_feld_bei(f: Vector2i) -> Vector2i:
 		for y in range(-r, r + 1):
 			for x in range(-r, r + 1):
 				var k := f + Vector2i(x, y)
-				if maxi(absi(x), absi(y)) == r and ist_land(k) and not belegt.has(k): return k
+				if maxi(absi(x), absi(y)) == r and frei_land(k) and not belegt.has(k): return k
 	return f
 
 func kann_ausbauen(b: Bau) -> String:
@@ -487,6 +551,101 @@ func reisse_ab(b: Bau) -> bool:
 	for d: String in zurueck: _notlager(d, int(zurueck[d]))
 	_plane_neu()
 	return true
+
+# ---------- Wolken und Geschenke ----------
+func kosten_wolke(z: int) -> Dictionary: return Daten.WOLKEN[z - 1].kosten
+
+## Was unter einer Wolke liegt, als Liste von Dingen (das Häufigste zuerst). Teiche zählen als Wasser.
+func unter_wolke(z: int) -> Array[String]:
+	var n := {}
+	for o in natur:
+		if zone[o.feld.y * G + o.feld.x] != z or o.typ == "geschenk": continue
+		var d: String = Daten.NATUR[o.typ].gibt
+		if d == "": d = "wasser"
+		n[d] = int(n.get(d, 0)) + (1 if d == "wasser" else 3)
+	var l: Array[String] = []
+	l.assign(n.keys())
+	l.sort_custom(func(a: String, b: String) -> bool: return int(n[a]) > int(n[b]))
+	return l
+
+## Was im Lager liegt und noch keinem Träger versprochen ist
+func verfuegbar(ding: String) -> int:
+	var n := 0
+	for b in bauten:
+		if ist_lager(b) and b.fertig: n += maxi(0, offen(b, ding))
+	return n
+
+func kann_entdecken(z: int) -> bool:
+	if z < 1 or z > ZONEN or auf[z] or not frei.has("wolke"): return false
+	var k := kosten_wolke(z)
+	for d: String in k:
+		if verfuegbar(d) < int(k[d]): return false
+	return true
+
+## Die Wolke wegschicken: kostet Waren aus dem Lager, deckt das Gebiet auf
+func entdecke(z: int, umsonst := false) -> bool:
+	if z < 1 or z > ZONEN or auf[z] or not (umsonst or kann_entdecken(z)): return false
+	if not umsonst:
+		var k := kosten_wolke(z)
+		for d: String in k:
+			var rest := int(k[d])
+			var vorher := vorrat(d)
+			for b in bauten:
+				if rest <= 0 or not ist_lager(b) or not b.fertig: continue
+				var m := mini(rest, maxi(0, offen(b, d)))
+				if m <= 0: continue
+				b.lager[d] = int(b.lager[d]) - m
+				rest -= m
+				ereignisse.append({art = "minus", bau = b, ding = d, zahl = m, vorher = vorher})
+				vorher -= m
+	auf[z] = true
+	_netz_neu()
+	_plane_neu()
+	ereignisse.append({art = "wolke", zone = z})
+	return true
+
+func wolken_weg() -> int:
+	var n := 0
+	for z in range(1, ZONEN + 1):
+		if auf[z]: n += 1
+	return n
+
+## Passt der Inhalt eines Geschenks ins Lager?
+func geschenk_passt(o: Natur) -> bool:
+	var inhalt: Dictionary = Daten.WOLKEN[zone[o.feld.y * G + o.feld.x] - 1].fund
+	for d: String in inhalt:
+		var frei := 0
+		for b in bauten:
+			if ist_lager(b) and b.fertig: frei += platz(b, d)
+		if mini(frei, GRENZE - vorrat(d) - _kommt_ins_lager(d)) < int(inhalt[d]): return false
+	return true
+
+## Ein Geschenk auspacken: Der Inhalt kommt ins Lager
+func oeffne(o: Natur) -> bool:
+	if o.typ != "geschenk" or not natur.has(o) or not sichtbar(o.feld) or not geschenk_passt(o): return false
+	var inhalt: Dictionary = Daten.WOLKEN[zone[o.feld.y * G + o.feld.x] - 1].fund
+	natur.erase(o)
+	belegt.erase(o.feld)
+	netz.set_point_solid(o.feld, false)
+	_gebiet_alt = true
+	for d: String in inhalt:
+		_notlager(d, int(inhalt[d]))
+		gesehen[d] = true
+	ereignisse.append({art = "fund", feld = o.feld, inhalt = inhalt})
+	return true
+
+## Gibt es dieses Ding irgendwo zu sammeln, wo keine Wolke liegt?
+func waechst_sichtbar(ding: String) -> bool:
+	for o in natur:
+		if Daten.NATUR[o.typ].gibt == ding and sichtbar(o.feld): return true
+	return false
+
+## Unter welcher Wolke liegt dieses Ding? 0 = unter keiner
+func wolke_mit(ding: String) -> int:
+	for o in natur:
+		if Daten.NATUR[o.typ].gibt == ding and not sichtbar(o.feld): return zone[o.feld.y * G + o.feld.x]
+	return 0
+
 
 func starte() -> bool:
 	for b in bauten:
@@ -770,7 +929,7 @@ func _pidi_tick(p: Pidi, dt: float) -> void:
 func _schlendere(p: Pidi) -> void:
 	var um := Vector2i(mitte(p.heim).floor())
 	var f := um + Vector2i(_zufall.randi_range(-3, 3), _zufall.randi_range(-3, 3))
-	if not ist_land(f) or belegt.has(f): return
+	if not frei_land(f) or belegt.has(f): return
 	var w := netz.get_id_path(Vector2i(p.pos.floor()), f)
 	if w.size() < 2 or w.size() > 8: return
 	p.pfad.assign(w.slice(1))
@@ -802,7 +961,7 @@ func _pfad_zu(p: Pidi, ziel: Array[Vector2i]) -> bool:
 	for f in ziel:
 		for n in NACHBARN:
 			var k := f + n
-			if ist_land(k) and not belegt.has(k) and not kand.has(k): kand.append(k)
+			if frei_land(k) and not belegt.has(k) and not kand.has(k): kand.append(k)
 	p.pfad.clear()
 	if kand.has(start): return true
 	kand.sort_custom(func(a: Vector2i, b: Vector2i) -> bool: return (a - start).length_squared() < (b - start).length_squared())
@@ -1043,6 +1202,8 @@ func stand(w: Dictionary) -> int:
 		"pidis": n = pidis.size()
 		"stufe": n = zahl_bauten(w.typ, int(w.stufe))
 		"satt": n = satte_tage
+		"sicht": n = 1 if waechst_sichtbar(w.ding) else 0
+		"wolke": n = wolken_weg()
 		"tank":
 			for b in bauten:
 				if b.typ == "rampe" and b.betankt: n = 1
@@ -1072,7 +1233,7 @@ func _schalte_frei() -> void:
 
 # ---------- Speichern ----------
 func sichern() -> Dictionary:
-	var d := {v = 1, zeit = zeit, tag = tag, tagzeit = tagzeit, wunsch = wunsch, sterne = sterne, gestartet = gestartet, tuefteln = tuefteln, satte_tage = satte_tage, gesehen = gesehen.keys(), natur = [], wege = [], bauten = []}
+	var d := {v = 2, auf = auf.slice(1), zeit = zeit, tag = tag, tagzeit = tagzeit, wunsch = wunsch, sterne = sterne, gestartet = gestartet, tuefteln = tuefteln, satte_tage = satte_tage, gesehen = gesehen.keys(), natur = [], wege = [], bauten = []}
 	for o in natur: d.natur.append([o.typ, o.feld.x, o.feld.y, o.stueck])
 	for f: Vector2i in wege: d.wege.append([f.x, f.y])
 	var hand := {}             # was Träger gerade tragen, kommt beim Laden in die Kapsel
@@ -1088,13 +1249,24 @@ func sichern() -> Dictionary:
 	return d
 
 static func laden(d: Dictionary) -> Dorf:
-	if int(d.get("v", 0)) != 1: return null
+	var v := int(d.get("v", 0))
+	if v != 1 and v != 2: return null
 	var o := Dorf.new(7, true)
 	o.zeit = float(d.zeit)
 	o.tag = int(d.tag)
 	o.tagzeit = float(d.tagzeit)
 	o.wunsch = int(d.wunsch)
 	o.sterne = int(d.sterne)
+	if v == 1:
+		# Stand von vor den Wolken: Drei Wünsche sind dazugekommen
+		var dazu := 0
+		for i: int in Daten.NEU_V2:
+			if int(d.wunsch) > i: dazu += 1
+		o.wunsch += dazu
+		o.sterne += dazu
+	else:
+		var a: Array = d.get("auf", [])
+		for z in range(1, ZONEN + 1): o.auf[z] = z - 1 < a.size() and bool(a[z - 1])
 	o.gestartet = bool(d.gestartet)
 	o.satte_tage = int(d.get("satte_tage", 0))
 	for k: Variant in d.get("gesehen", []): o.gesehen[str(k)] = true
@@ -1107,7 +1279,6 @@ static func laden(d: Dictionary) -> Dorf:
 		if not Daten.NATUR.has(n.typ) or not o.ist_land(n.feld): continue
 		o.natur.append(n)
 		o.belegt[n.feld] = n
-		o.netz.set_point_solid(n.feld, true)
 	for e: Dictionary in d.bauten:
 		if not Daten.BAUTEN.has(e.typ): continue
 		var b := o._neuer_bau(str(e.typ), Vector2i(int(e.x), int(e.y)))
@@ -1123,6 +1294,19 @@ static func laden(d: Dictionary) -> Dorf:
 		b.betankt = bool(e.betankt)
 		if b.typ == "landeplatz": o.kapsel = b
 	if not o.kapsel: return null
+	# Wo schon gebaut, gesammelt oder ein Weg gelegt ist, liegt keine Wolke (wichtig für Stände von vor den Wolken)
+	var offen_ := o.auf.duplicate()
+	for z in range(1, ZONEN + 1): o.auf[z] = true
+	for b in o.bauten:
+		for k in o.felder(b): offen_[o.zone[k.y * G + k.x]] = true
+		if v == 1:
+			for n in o.natur_in_reichweite(b.feld, b.typ): offen_[o.zone[n.feld.y * G + n.feld.x]] = true
+	for e: Array in d.wege: offen_[o.zone[clampi(int(e[1]), 0, G - 1) * G + clampi(int(e[0]), 0, G - 1)]] = true
+	o.auf = offen_
+	if v == 1:
+		for z in range(1, ZONEN + 1):
+			if not o.auf[z]: o._lege_geschenk(z)
+	o._netz_neu()
 	for e: Array in d.wege:
 		var f := Vector2i(int(e[0]), int(e[1]))
 		if o.ist_land(f) and not o.belegt.has(f):
