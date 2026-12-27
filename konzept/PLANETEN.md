@@ -408,9 +408,8 @@ Quellen:
 3. **Planeten 2 bis 4**, damit die Grundschule vollständig ist.
 4. **Ein früher Sprung** zu Planet 8 oder 11, um die Spannweite zu prüfen, bevor die Mitte gefüllt wird.
 
-## 9. Offene Entscheidungen
+## 9. Entscheidungen
 
-1. Stimmt der Rahmen: 13 Planeten, jeder mit eigener Spielart, ein gemeinsamer Kern?
-2. Welcher Planet wird als erster im Feindesign ausgearbeitet? Vorschlag: Planet 1.
-3. Gymnasium G9 als Maß für Klasse 5 bis 13, oder soll eine andere Schulform die Grundlage sein?
-4. Bleibt der Name „Pidi's World“?
+- **Rahmen freigegeben** (Ercan, 27.12.2026): 13 Planeten, jeder mit eigener Spielart, ein gemeinsamer Kern. „Hört sich super an, lass es uns bauen.“
+- **Planet 1 ist gebaut**, Feindesign und Stand in `PLANET1.md`.
+- Noch nicht ausdrücklich entschieden, bisher so angenommen: Gymnasium G9 als Maß für Klasse 5 bis 13, Name „Pidi's World“.

@@ -45,6 +45,12 @@ func losgelassen(p: Vector2) -> void:
 func bewegt(p: Vector2) -> void:
 	if _druck == "": zug(p)
 
+## Mausrad oder zwei Finger: f > 1 heißt näher ran
+func rad(_f: float, _um: Vector2) -> void: pass
+
+## Ein zweiter Finger kommt dazu: angefangenes Tippen oder Ziehen gilt nicht mehr
+func abbruch() -> void: _druck = ""
+
 func beginn(_p: Vector2) -> void: pass
 func zug(_p: Vector2) -> void: pass
 func ende(_p: Vector2) -> void: pass

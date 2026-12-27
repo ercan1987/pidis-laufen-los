@@ -1,6 +1,6 @@
 """Zeichnet alles, was es im Original nicht gab: Höhle, Planeten, Wolke, Fallschirm, Blume, Stern, Ente, Icons."""
 import cairocffi as c, math, random
-Z = "assets/bilder/"
+Z = "assets/roh/"
 RAND = (.13, .08, .1)
 
 def flaeche(w, h, s=1):

@@ -1,0 +1,32 @@
+"""Packt alle Bilder aus assets/roh/ zugeschnitten in ein einziges Bild: assets/bilder/atlas.png mit atlas.json.
+So zeichnet das Spiel die ganze Insel mit wenigen Aufrufen und ohne leere Ränder. Aufruf: python tools/atlas.py"""
+import glob, json, os
+from PIL import Image
+
+RAND, BREIT = 4, 2048
+teile = []
+for pfad in sorted(glob.glob("assets/roh/*.png")):
+    name = os.path.basename(pfad)[:-4]
+    if name in ("baum", "berg"): continue        # stecken schon in n_tanne und n_fels
+    bild = Image.open(pfad).convert("RGBA")
+    kasten = bild.getbbox()
+    teile.append((name, bild.crop(kasten), kasten, bild.size))
+teile.sort(key=lambda t: -t[1].height)
+x = y = zeile = 0
+orte = {}
+for name, bild, kasten, ganz in teile:
+    if x + bild.width + RAND > BREIT: x, y, zeile = 0, y + zeile + RAND, 0
+    orte[name] = (x, y)
+    x += bild.width + RAND
+    zeile = max(zeile, bild.height)
+hoch = 1
+while hoch < y + zeile: hoch *= 2
+atlas = Image.new("RGBA", (BREIT, hoch), (0, 0, 0, 0))
+daten = {}
+for name, bild, kasten, ganz in teile:
+    atlas.paste(bild, orte[name])
+    # [x, y, b, h im Atlas, Rand links, Rand oben, ganze Breite, ganze Höhe]
+    daten[name] = [orte[name][0], orte[name][1], bild.width, bild.height, kasten[0], kasten[1], ganz[0], ganz[1]]
+atlas.save("assets/bilder/atlas.png")
+json.dump(daten, open("assets/bilder/atlas.json", "w"), separators=(",", ":"))
+print(len(teile), "Bilder,", atlas.size, "genutzt bis Zeile", y + zeile)

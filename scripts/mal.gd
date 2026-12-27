@@ -10,63 +10,115 @@ static var titel: Font = preload("res://assets/schrift/titel.woff2")
 static var text_: Font = preload("res://assets/schrift/text.woff2")
 static var _bilder: Dictionary = {}
 
+## Grundlage für alle Hilfen hier: So lässt sich ein ganzer Bereich größer oder verschoben malen
+static var basis := Transform2D.IDENTITY
+
+static func _setze(c: CanvasItem, m: Vector2, dreh: float, streck: Vector2) -> void:
+	c.draw_set_transform_matrix(basis * Transform2D(dreh, streck, 0.0, m))
+
+static func _zurueck(c: CanvasItem) -> void: c.draw_set_transform_matrix(basis)
+
+static var _atlas: Texture2D
+static var _orte: Dictionary = {}
+
+## Fast alle Bilder liegen zugeschnitten in einem Atlas (tools/atlas.py), der Rest als einzelne Datei
 static func bild(n: String) -> Texture2D:
-	if not _bilder.has(n): _bilder[n] = load("res://assets/bilder/%s.png" % n)
+	if _bilder.has(n): return _bilder[n]
+	if not _atlas:
+		_atlas = load("res://assets/bilder/atlas.png")
+		_orte = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/atlas.json"))
+	if _orte.has(n):
+		var o: Array = _orte[n]
+		var a := AtlasTexture.new()
+		a.atlas = _atlas
+		a.region = Rect2(o[0], o[1], o[2], o[3])
+		a.margin = Rect2(o[4], o[5], o[6] - o[2], o[7] - o[3])
+		a.filter_clip = true
+		_bilder[n] = a
+	else: _bilder[n] = load("res://assets/bilder/%s.png" % n)
 	return _bilder[n]
 
 ## Bild mit der Unterkante auf "fuss", hoehe in Pixeln
 static func stell(c: CanvasItem, n: String, fuss: Vector2, hoehe: float, farbe := Color.WHITE, streck := Vector2.ONE, dreh := 0.0) -> void:
 	var b := bild(n)
 	var g := Vector2(hoehe * b.get_width() / b.get_height(), hoehe)
-	c.draw_set_transform(fuss, dreh, streck)
+	_setze(c, fuss, dreh, streck)
 	c.draw_texture_rect(b, Rect2(Vector2(-g.x / 2, -g.y), g), false, farbe)
-	c.draw_set_transform(Vector2.ZERO)
+	_zurueck(c)
 
 ## Bild um seine Mitte
 static func mitte(c: CanvasItem, n: String, m: Vector2, hoehe: float, farbe := Color.WHITE, streck := Vector2.ONE, dreh := 0.0) -> void:
 	var b := bild(n)
 	var g := Vector2(hoehe * b.get_width() / b.get_height(), hoehe)
-	c.draw_set_transform(m, dreh, streck)
+	_setze(c, m, dreh, streck)
 	c.draw_texture_rect(b, Rect2(-g / 2, g), false, farbe)
-	c.draw_set_transform(Vector2.ZERO)
+	_zurueck(c)
 
 ## Kreis als Bild: viele davon kosten nur einen Zeichenaufruf
 static func punkt(c: CanvasItem, m: Vector2, radius: float, farbe: Color) -> void:
 	c.draw_texture_rect(bild("punkt"), Rect2(m - Vector2.ONE * radius * 1.016, Vector2.ONE * radius * 2.032), false, farbe)
 
 static func schatten(c: CanvasItem, m: Vector2, breit: float, staerke := .22) -> void:
-	c.draw_set_transform(m, 0, Vector2(1, .38))
+	_setze(c, m, 0, Vector2(1, .38))
 	Mal.punkt(c, Vector2.ZERO, breit / 2, Color(.05, .12, .02, staerke))
-	c.draw_set_transform(Vector2.ZERO)
+	_zurueck(c)
 
 static func schreib(c: CanvasItem, t: String, m: Vector2, groesse: int, farbe := Color.WHITE, rand := 0, schrift: Font = null, skal := 1.0) -> void:
 	var f := schrift if schrift else titel
 	var b := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
 	var p := Vector2(-b / 2, (f.get_ascent(groesse) - f.get_descent(groesse)) * .5)
-	c.draw_set_transform(m, 0, Vector2.ONE * skal)
+	_setze(c, m, 0, Vector2.ONE * skal)
 	if rand > 0: c.draw_string_outline(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse, rand, TINTE)
 	c.draw_string(f, p, t, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse, farbe)
-	c.draw_set_transform(Vector2.ZERO)
+	_zurueck(c)
 
 static func breite(t: String, groesse: int, schrift: Font = null) -> float:
 	return (schrift if schrift else titel).get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, groesse).x
 
+static var _kaesten: Dictionary = {}
+
+static func _box(rund: int, farbe: Color, rand: int) -> StyleBoxFlat:
+	var k := "%d|%d|%s" % [rund, rand, farbe.to_html()]
+	if not _kaesten.has(k):
+		var s := StyleBoxFlat.new()
+		s.set_corner_radius_all(rund)
+		s.anti_aliasing_size = 1.2
+		s.bg_color = farbe
+		s.border_color = TINTE
+		s.set_border_width_all(rand)
+		_kaesten[k] = s
+	return _kaesten[k]
+
 static func kasten(c: CanvasItem, r: Rect2, farbe: Color, rund := 22, rand := 5, tiefe := 6) -> void:
-	var s := StyleBoxFlat.new()
-	s.set_corner_radius_all(rund)
-	s.anti_aliasing_size = 1.2
-	if tiefe > 0:
-		s.bg_color = TINTE
-		c.draw_style_box(s, Rect2(r.position + Vector2(0, tiefe), r.size))
-	s.bg_color = farbe
-	s.border_color = TINTE
-	s.set_border_width_all(rand)
-	c.draw_style_box(s, r)
+	if tiefe > 0: c.draw_style_box(_box(rund, TINTE, 0), Rect2(r.position + Vector2(0, tiefe), r.size))
+	c.draw_style_box(_box(rund, farbe, rand), r)
 	# Glanzkante
-	var g := StyleBoxFlat.new()
-	g.set_corner_radius_all(maxi(2, rund - rand - 3))
-	g.bg_color = Color(1, 1, 1, .2)
-	c.draw_style_box(g, Rect2(r.position + Vector2(rand + 4, rand + 3), Vector2(r.size.x - 2 * rand - 8, minf(12, r.size.y * .16))))
+	if r.size.y > 40: c.draw_style_box(_box(maxi(2, rund - rand - 3), Color(1, 1, 1, .2), 0), Rect2(r.position + Vector2(rand + 4, rand + 3), Vector2(r.size.x - 2 * rand - 8, minf(12, r.size.y * .16))))
+
+## Stücke als Reihe: "hat" davon voll, der Rest blass. Nach 5 eine Lücke, nach 10 eine neue Zeile. o = links oben
+static func stuecke(c: CanvasItem, o: Vector2, ding: String, soll: int, hat: int, gr: float) -> void:
+	var b := bild("d_" + ding)
+	for i in soll:
+		var s := i % 10
+		var p := o + Vector2(s * gr + (gr * .4 if s >= 5 else 0.0), floorf(i / 10.0) * gr * 1.08)
+		c.draw_texture_rect(b, Rect2(p, Vector2.ONE * gr), false, Color.WHITE if i < hat else Color(1, 1, 1, .28))
+
+static func stuecke_gr(soll: int, gr: float) -> Vector2:
+	return Vector2(mini(soll, 10) * gr + (gr * .4 if soll > 5 else 0.0), ceilf(soll / 10.0) * gr * 1.08)
+
+## Zehnerkiste: 2 Reihen mit 5 Fächern, gefüllt in der Reihenfolge der Dinge. m = Mitte, z = Fachgröße
+static func kiste(c: CanvasItem, m: Vector2, inhalt: Dictionary, z: float) -> void:
+	var gr := Vector2(5 * z + 6, 2 * z + 6)
+	var o := m - gr / 2
+	c.draw_rect(Rect2(o - Vector2(2, 2), gr + Vector2(4, 4)), TINTE)
+	c.draw_rect(Rect2(o, gr), Color(.74, .52, .3))
+	for i in 10: c.draw_rect(Rect2(o + Vector2(3.6 + (i % 5) * z, 3.6 + floorf(i / 5.0) * z), Vector2.ONE * (z - 1.2)), Color(.93, .78, .55))
+	var i := 0
+	for d in Daten.DINGE:
+		for k in int(inhalt.get(d, 0)):
+			if i >= 10: return
+			c.draw_texture_rect(bild("d_" + d), Rect2(o + Vector2(3 + (i % 5) * z, 3 + floorf(i / 5.0) * z), Vector2.ONE * z), false)
+			i += 1
 
 static func schild(c: CanvasItem, t: String, m: Vector2, groesse := 34, farbe := CREME) -> void:
 	var b := maxf(breite(t, groesse) + 26, groesse * 1.7)
@@ -84,6 +136,3 @@ static func rakete(c: CanvasItem, m: Vector2, hoehe: float, dreh: float, streck:
 				p.append((Vector2(lerpf(-b, b, x), sin(x * PI) ** .7 * l + hoehe * .3)).rotated(dreh) + m)
 			c.draw_colored_polygon(p, [Color(1, .42, .1), Color(1, .75, .15), Color(1, .97, .75)][i])
 	mitte(c, "rakete", m, hoehe, Color.WHITE, streck, dreh)
-
-static func farbe_teil(teil: String) -> Color:
-	return Color(1, .84, .5) if teil.begins_with("+") else Color(.62, .87, 1) if teil.begins_with("x") else Color(1, .72, .66)

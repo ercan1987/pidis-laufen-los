@@ -1,0 +1,93 @@
+class_name Daten
+## Alles, was Planet 1 „Apfelrund“ ausmacht: Dinge, Vorkommen, Gebäude, Wünsche.
+## Zahlenraum Klasse 1: Von keiner Sorte und von den Pidis gibt es mehr als 20, kein Bau kostet mehr als 20. Nur die Sterne zählen weiter.
+
+const DINGE: Array[String] = ["apfel", "beere", "blume", "stamm", "stein", "wasser", "brett", "saft", "kuchen"]
+const DING_NAME := {apfel = "Äpfel", beere = "Beeren", blume = "Blumen", stamm = "Stämme", stein = "Steine", wasser = "Wasser", brett = "Bretter", saft = "Saft", kuchen = "Kuchen"}
+const FRUCHT: Array[String] = ["apfel", "beere"]
+
+## Vorkommen: wachsen nach, zeigen ihre Stücke
+const NATUR := {
+	apfelbaum = {name = "Apfelbaum", gibt = "apfel", voll = 5, wachsen = 12.0},
+	busch = {name = "Beerenbusch", gibt = "beere", voll = 3, wachsen = 14.0},
+	wiese = {name = "Blumenwiese", gibt = "blume", voll = 2, wachsen = 18.0},
+	tanne = {name = "Tanne", gibt = "stamm", voll = 4, wachsen = 11.0},
+	fels = {name = "Felsen", gibt = "stein", voll = 6, wachsen = 11.0},
+	teich = {name = "Teich", gibt = "", voll = 0, wachsen = 0.0},
+}
+
+## kosten: Material für den Bau. stufen: Material für Stufe 2 und 3. plaetze: Pidis je Stufe.
+## sammelt + weite: Sammelhütte. rein/raus/dauer: Werkstatt. kisten: Lagerplätze (je 10). gross: 2 = 2 x 2 Felder.
+const BAUTEN := {
+	landeplatz = {name = "Landekapsel", kosten = {}, kisten = 0, plaetze = [3]},      # Lager mit einer Kiste je Sorte
+	weg = {name = "Weg", kosten = {}},
+	sammler = {name = "Sammelhütte", kosten = {stamm = 3}, sammelt = ["apfel", "beere", "blume"], weite = 3},
+	holz = {name = "Holzhütte", kosten = {}, sammelt = ["stamm"], weite = 3},      # kostet nichts: So geht das Holz nie ganz aus
+	stein = {name = "Steinhütte", kosten = {stamm = 4}, sammelt = ["stein"], weite = 3},
+	haus = {name = "Haus", kosten = {stamm = 4}, stufen = [{brett = 4, stein = 2}, {brett = 6, stein = 4}], plaetze = [2, 3, 4]},
+	lager = {name = "Lager", kosten = {stamm = 6, stein = 4}, kisten = 4},
+	saege = {name = "Säge", kosten = {stamm = 5, stein = 3}, rein = {stamm = 1}, raus = {brett = 2}, dauer = 4.0},
+	brunnen = {name = "Brunnen", kosten = {stein = 6}, quelle = "wasser", dauer = 6.0},
+	saft = {name = "Saftpresse", kosten = {brett = 6, stein = 4}, rein = {apfel = 2, wasser = 1}, raus = {saft = 1}, dauer = 6.0},
+	back = {name = "Backstube", kosten = {brett = 8, stein = 6}, rein = {beere = 3, apfel = 1}, raus = {kuchen = 1}, dauer = 8.0},
+	beet = {name = "Blumenbeet", kosten = {blume = 3, brett = 1}, schmuck = true},
+	bank = {name = "Bank", kosten = {brett = 2}, schmuck = true},
+	laterne = {name = "Laterne", kosten = {stein = 2, brett = 1}, schmuck = true},
+	baumhaus = {name = "Baumhaus", gross = 2, kosten = {stamm = 10, stein = 6}, stufen = [{brett = 12, stein = 8, saft = 4}, {brett = 20, blume = 10, kuchen = 5}]},
+	rampe = {name = "Startrampe", gross = 2, kosten = {stein = 20, brett = 20}, tank = {saft = 10, kuchen = 10}},
+}
+## Reihenfolge im Baumenü
+const MENUE: Array[String] = ["weg", "haus", "sammler", "holz", "stein", "lager", "saege", "brunnen", "saft", "back", "beet", "bank", "laterne", "baumhaus", "rampe"]
+
+## Die Geschichte: ein Wunsch nach dem anderen. frei = was mit diesem Wunsch neu ins Baumenü kommt.
+## art: bau (zahl fertige Gebäude von typ), vorrat (zahl von ding im Lager), weg (Felder), pidis, stufe (zahl Gebäude von typ ab stufe), start
+const WUENSCHE: Array[Dictionary] = [
+	{text = "Baue eine Sammelhütte bei den Apfelbäumen", art = "bau", typ = "sammler", zahl = 1, frei = ["sammler"]},
+	{text = "Sammle 5 Äpfel", art = "vorrat", ding = "apfel", zahl = 5},
+	{text = "Baue eine Holzhütte am Wald", art = "bau", typ = "holz", zahl = 1, frei = ["holz"]},
+	{text = "Baue ein Haus für neue Pidis", art = "bau", typ = "haus", zahl = 1, frei = ["haus"]},
+	{text = "5 Pidis sollen hier wohnen", art = "pidis", zahl = 5},
+	{text = "Lege 5 Felder Weg", art = "weg", zahl = 5, frei = ["weg"]},
+	{text = "Baue eine Steinhütte am Felsen", art = "bau", typ = "stein", zahl = 1, frei = ["stein"]},
+	{text = "Sammle 6 Steine", art = "vorrat", ding = "stein", zahl = 6},
+	{text = "Baue ein Lager", art = "bau", typ = "lager", zahl = 1, frei = ["lager"]},
+	{text = "Sammle 12 Äpfel: eine volle Kiste und 2", art = "vorrat", ding = "apfel", zahl = 12},
+	{text = "Baue ein zweites Haus", art = "bau", typ = "haus", zahl = 2},
+	{text = "Baue eine Säge", art = "bau", typ = "saege", zahl = 1, frei = ["saege"]},
+	{text = "Säge 6 Bretter", art = "vorrat", ding = "brett", zahl = 6},
+	{text = "Baue einen Brunnen", art = "bau", typ = "brunnen", zahl = 1, frei = ["brunnen"]},
+	{text = "Baue eine Saftpresse", art = "bau", typ = "saft", zahl = 1, frei = ["saft"]},
+	{text = "Presse 4 Saft", art = "vorrat", ding = "saft", zahl = 4},
+	{text = "Mach ein Haus größer", art = "stufe", typ = "haus", stufe = 2, zahl = 1, frei = ["haus2"]},
+	{text = "8 Pidis im Dorf", art = "pidis", zahl = 8},
+	{text = "Baue das große Baumhaus", art = "bau", typ = "baumhaus", zahl = 1, frei = ["baumhaus"]},
+	{text = "Sammle 9 Beeren", art = "vorrat", ding = "beere", zahl = 9},
+	{text = "Baue eine Backstube", art = "bau", typ = "back", zahl = 1, frei = ["back"]},
+	{text = "Backe 3 Kuchen", art = "vorrat", ding = "kuchen", zahl = 3},
+	{text = "Mach das Dorf schön: ein Blumenbeet", art = "bau", typ = "beet", zahl = 1, frei = ["beet", "bank", "laterne"]},
+	{text = "Ein Haus für 4 Pidis", art = "stufe", typ = "haus", stufe = 3, zahl = 1, frei = ["haus3"]},
+	{text = "Baue eine Hütte ins Baumhaus", art = "stufe", typ = "baumhaus", stufe = 2, zahl = 1, frei = ["baumhaus2"]},
+	{text = "12 Pidis im Dorf", art = "pidis", zahl = 12},
+	{text = "Schmücke das Baumhaus zum Fest", art = "stufe", typ = "baumhaus", stufe = 3, zahl = 1, frei = ["baumhaus3"]},
+	{text = "Baue die Startrampe", art = "bau", typ = "rampe", zahl = 1, frei = ["rampe"]},
+	{text = "Pack ein: 10 Saft und 10 Kuchen", art = "tank"},
+	{text = "Starte die Rakete!", art = "start"},
+]
+
+## Knobelziele für Starke, jederzeit offen
+const TUEFTELN: Array[Dictionary] = [
+	{text = "Zwei volle Kisten: 20 Äpfel", art = "vorrat", ding = "apfel", zahl = 20},
+	{text = "3 Tage lang alle satt", art = "satt", zahl = 3},
+	{text = "Eine lange Straße: 20 Felder Weg", art = "weg", zahl = 20},
+	{text = "3 Häuser für 4 Pidis", art = "stufe", typ = "haus", stufe = 3, zahl = 3},
+	{text = "20 Pidis im Dorf", art = "pidis", zahl = 20},
+]
+
+static func bild(typ: String, stufe := 1) -> String:
+	if typ == "haus" or typ == "baumhaus": return "b_%s%d" % [typ, stufe]
+	if typ == "weg": return "weg"
+	return "b_" + typ
+
+static func bild_natur(typ: String) -> String: return "n_" + typ
+
+static func gross(typ: String) -> int: return int(BAUTEN[typ].get("gross", 1))

@@ -1,123 +1,104 @@
 class_name Karte
 extends Schirm
-## Titelbild und Levelauswahl im Weltraum
-var titel := false
-var _auf := 0.0
-var _himmel := Standbild.new(_male_himmel)
-var _vorn := Node2D.new()
+## Planetenkarte: 13 Planeten, einer je Klasse. Planet 1 ist spielbar, die anderen zeigen, was kommt.
 
-static func neu(m: Main, t: bool) -> Karte:
-	var k := Karte.new()
-	k.main = m
-	k.titel = t
-	return k
+const PLANETEN: Array[Array] = [
+	["Apfelrund", "Dorf gründen", "planet_minze"],
+	["Krümel", "Backen und Laden", "planet_keks"],
+	["Möhria", "Bauernhof", "planet_rot"],
+	["Salzbucht", "Hafenstadt", "planet_blau"],
+	["Tausend Inseln", "Entdecken", "planet_minze"],
+	["Blubber", "Saftfabrik", "planet_blau"],
+	["Bibber", "Überwintern", "planet_mond"],
+	["Ratter", "Eisenbahn", "planet_rot"],
+	["Boing", "Bauen mit Schwerkraft", "planet_ring"],
+	["Wucher", "Dschungel", "planet_minze"],
+	["Kurvenkamm", "Bergbahnen", "planet_mond"],
+	["Orbit", "Raumstation", "planet_ring"],
+	["Pidi-Galaxis", "Alle Planeten", "planet_keks"],
+]
+var wahl := 0
+var _orte: Array[Vector2] = []
+var _gr := 100.0
+var _frage := 0.0            # Sekunden, in denen der zweite Tipp neu anfängt
 
-func _ready() -> void:
-	add_child(_himmel)
-	add_child(_vorn)
-	_vorn.draw.connect(_male_vorn)
-
-func _process(dt: float) -> void:
-	zeit += dt
-	_auf = minf(1, _auf + dt * 1.6)
-	_vorn.queue_redraw()
+static func neu(m: Main) -> Karte:
+	var s := Karte.new()
+	s.main = m
+	return s
 
 func ordne() -> void:
 	knoepfe.clear()
+	_orte.clear()
+	var spalten := 3 if hochkant else 7
+	var zeilen := ceili(13.0 / spalten)
+	var oben := r.y + (300.0 if hochkant else 150.0)
+	var unten := g.y - r.w - (230.0 if hochkant else 170.0)
+	var dx := (g.x - r.x - r.z) / spalten
+	var dy := (unten - oben) / zeilen
+	_gr = minf(dx, dy) * .62
+	for i in 13:
+		var z := i / spalten
+		var sp := i % spalten
+		if z % 2 == 1: sp = spalten - 1 - sp     # Schlangenlinie
+		_orte.append(Vector2(r.x + dx * (sp + .5), oben + dy * (z + .5)))
+		knopf("p%d" % i, Rect2(_orte[i] - Vector2.ONE * _gr * .6, Vector2.ONE * _gr * 1.2), func() -> void: wahl = i)
+	knopf("los", Rect2(g.x / 2 - 150, g.y - r.w - 104, 300, 84), _los)
+	if Stand.hat_dorf(): knopf("neu", Rect2(r.x + 14, g.y - r.w - 70, 190 if not hochkant else 150, 54), _neu)
+	knopf("alt", Rect2(g.x - r.z - (204 if not hochkant else 164), g.y - r.w - 70, 190 if not hochkant else 150, 54), _alt)
 	ton_knopf()
-	if titel:
-		var b := 330.0
-		knopf("spielen", Rect2(g.x / 2 - b / 2, g.y * (.64 if hochkant else .65), b, 104), func() -> void: main.zeige_wiese(Stand.weiter()))
-	else:
-		knopf("zurueck", Rect2(r.x + 18, r.y + 16, 66, 62), func() -> void:
-			titel = true
-			_auf = 0
-			ordne())
-		for i in Level.ALLE.size():
-			if not Stand.offen(i): continue
-			var m := ort(i)
-			knopf("level%d" % i, Rect2(m - Vector2(76, 76), Vector2(152, 152)), func() -> void: main.zeige_wiese(i))
-	if titel: knopf("karte", Rect2(r.x + 18, r.y + 16, 190, 62), func() -> void:
-		titel = false
-		_auf = 0
-		ordne())
-	_himmel.neu(g)
 
-func ort(i: int) -> Vector2:
-	var n := Level.ALLE.size()
-	if hochkant: return Vector2(g.x * (.32 if i % 2 == 0 else .68), lerpf(g.y * .8, g.y * .25, float(i) / (n - 1)))
-	return Vector2(lerpf(r.x + 150, g.x - r.z - 150, float(i) / (n - 1)), g.y * (.62 if i % 2 == 0 else .4))
+func _los() -> void:
+	if wahl == 0: main.zeige_insel()
+	else: Klang.spiele("pfft", -6)
 
-func _male_himmel() -> void:
-	var c := _himmel.leinwand
-	if titel:
-		_verlauf(c, Rect2(Vector2.ZERO, g), Color(.13, .5, .95), Color(.62, .88, 1))
-		var boden := g.y * .56
-		for i in 5: Mal.mitte(c, "wolke", Vector2(g.x * [.1, .34, .62, .86, .5][i], g.y * [.12, .3, .2, .1, .06][i]), [90, 60, 70, 100, 50][i], Color(1, 1, 1, .85))
-		var gr := maxf(g.x, 1100.0)
-		for q: Array in [[.02, 300], [.22, 400], [.42, 260], [.62, 330], [.84, 430], [1.0, 280]]: Mal.stell(c, "berg", Vector2(g.x / 2 + (q[0] - .5) * gr, boden + 40), q[1], Color(.92, .95, 1))
-		_verlauf(c, Rect2(0, boden, g.x, g.y - boden), Color(.45, .82, .24), Color(.24, .62, .14))
-		for q: Array in [[.05, .62, 230], [.17, .58, 170], [.3, .57, 140], [.74, .57, 150], [.87, .6, 200], [.97, .68, 290], [-.02, .8, 380], [1.03, .92, 420]]: _baum(c, Vector2(g.x / 2 + (q[0] - .5) * gr, g.y * q[1]), q[2])
-	else:
-		_verlauf(c, Rect2(Vector2.ZERO, g), Color(.07, .06, .24), Color(.24, .16, .5))
-		var z := RandomNumberGenerator.new()
-		z.seed = 5
-		for i in 130: Mal.punkt(c, Vector2(z.randf() * g.x, z.randf() * g.y), z.randf_range(1, 3.4), Color(1, 1, 1, z.randf_range(.3, .95)))
+func _neu() -> void:
+	if _frage > 0:
+		Stand.dorf_loeschen()
+		_frage = 0
+		ordne()
+	else: _frage = 3.0
 
-static func _baum(c: CanvasItem, p: Vector2, h: float) -> void:
-	Mal.schatten(c, p + Vector2(h * .06, -h * .04), h * .55)
-	Mal.stell(c, "baum", p, h)
+func _alt() -> void:
+	if OS.has_feature("web"): JavaScriptBridge.eval("location.href='laufen-los/'")
 
-static func _verlauf(c: CanvasItem, f: Rect2, a: Color, b: Color) -> void:
-	c.draw_polygon(PackedVector2Array([f.position, f.position + Vector2(f.size.x, 0), f.end, f.position + Vector2(0, f.size.y)]), PackedColorArray([a, a, b, b]))
+func _process(dt: float) -> void:
+	zeit += dt
+	_frage = maxf(0, _frage - dt)
+	queue_redraw()
 
-func _male_vorn() -> void:
-	var c := _vorn
-	if titel: _male_titel(c)
-	else: _male_karte(c)
-	male_ton(c)
-
-func _male_titel(c: CanvasItem) -> void:
-	var e := 1 + 2.2 * pow(_auf - 1, 3) + 1.2 * pow(_auf - 1, 2)
-	var lh := minf(g.y * .44, g.x * .56)
-	Mal.mitte(c, "logo", Vector2(g.x / 2, g.y * (.3 if hochkant else .31) + sin(zeit * 1.4) * 5), lh, Color.WHITE, Vector2.ONE * maxf(.01, e), sin(zeit * .9) * .015)
-	Mal.schreib(c, "Pidis laufen los!", Vector2(g.x / 2, g.y * (.3 if hochkant else .31) + lh * .56 + 14), 34, Color.WHITE, 12)
-	# Parade
-	var n := 9
-	var y := g.y * (.93 if hochkant else .975)
-	for i in n:
-		var breit := g.x + 260
-		var x := fmod(zeit * 95 + i * breit / n, breit) - 130
-		var hopp := absf(sin(zeit * 7 + i * 1.7))
-		Mal.schatten(c, Vector2(x, y), 74 - hopp * 14)
-		Mal.stell(c, ["pidi", "pidi", "pidi_helm", "pidi", "pidi_all"][i % 5], Vector2(x, y - hopp * 24), [96, 82, 90, 106, 104][i % 5], Color.WHITE, Vector2(1 + (1 - hopp) * .08, 1 - (1 - hopp) * .08), sin(zeit * 7 + i * 1.7) * .06)
-	var m := male_knopf(c, "spielen", Mal.GRUEN, 40)
-	male_pfeil(c, m + Vector2(-112, 0), 21, Color.WHITE)
-	Mal.schreib(c, "Spielen", m + Vector2(26, 0), 44, Color.WHITE, 10)
-	m = male_knopf(c, "karte", Mal.CREME)
-	Mal.schreib(c, "Alle Level", m, 26, Mal.TINTE)
-
-func _male_karte(c: CanvasItem) -> void:
-	Mal.schreib(c, "Wohin zuerst?", Vector2(g.x / 2, r.y + 52), 40, Color.WHITE, 12)
-	var m := male_knopf(c, "zurueck", Mal.CREME, 18)
-	male_pfeil(c, m, 16, Mal.TINTE, true)
-	for i in Level.ALLE.size() - 1:
-		var a := ort(i)
-		var b := ort(i + 1)
-		for k in 9:
-			var q := a.lerp(b, (k + .5) / 9)
-			Mal.punkt(c, q, 5, Color(1, 1, 1, .8 if Stand.offen(i + 1) else .25))
-	var naechst := Stand.weiter()
-	for i in Level.ALLE.size():
-		var p := ort(i) + Vector2(0, sin(zeit * 1.6 + i) * 6)
-		var auf := Stand.offen(i)
-		var s := 1.0 + (.05 * sin(zeit * 5) if i == naechst else 0.0)
-		# kleine Wiesenkugel
-		Mal.punkt(c, p, 74 * s, Mal.TINTE)
-		Mal.punkt(c, p, 68 * s, Color(.35, .75, .22) if auf else Color(.36, .38, .5))
-		Mal.punkt(c, p + Vector2(-8, -9) * s, 57 * s, Color(.46, .85, .3) if auf else Color(.43, .45, .58))
-		if auf: for q: Array in [[-48, -40, 54], [44, -46, 48]]: Mal.stell(c, "baum", p + Vector2(q[0], q[1]) * s, q[2])
-		Mal.schreib(c, str(i + 1), p + Vector2(0, -2), 62, Color.WHITE if auf else Color(1, 1, 1, .4), 14 if auf else 0, null, s)
-		for k in 3:
-			var z: int = Level.ALLE[i].ziele[k][0]
-			Mal.mitte(c, "stern" if Stand.hat(i, z) else "stern_leer", p + Vector2((k - 1) * 42, 74 + (0 if k == 1 else -9)), 46)
+func _draw() -> void:
+	draw_rect(Rect2(Vector2.ZERO, g), Color(.1, .13, .38))
+	for i in 90:
+		var p := Vector2(fposmod(i * 397.3, g.x), fposmod(i * 211.7, g.y))
+		Mal.punkt(self, p, 2 + i % 3, Color(1, 1, 1, .35 + .3 * sin(zeit * 1.5 + i)))
+	var lh := 250.0 if hochkant else 130.0
+	Mal.mitte(self, "logo", Vector2(g.x / 2 if hochkant else r.x + 130, r.y + lh / 2 + 16), lh)
+	if not hochkant: Mal.schreib(self, "13 Planeten, 13 Klassen", Vector2(g.x / 2 + 60, r.y + 80), 34, Color.WHITE, 8)
+	# Flugbahn
+	for i in 12:
+		for k in 6: Mal.punkt(self, _orte[i].lerp(_orte[i + 1], (k + .5) / 6.0), 4, Color(1, 1, 1, .3))
+	var info := Stand.dorf_info()
+	for i in 13:
+		var offen := i == 0
+		var m := _orte[i] + Vector2(0, sin(zeit * 1.6 + i) * 5)
+		var gr := _gr * (1.12 + .05 * sin(zeit * 5) if i == wahl else 1.0)
+		if i == wahl: Mal.punkt(self, m, gr * .66, Color(1, 1, .6, .25))
+		Mal.mitte(self, PLANETEN[i][2], m, gr, Color.WHITE if offen else Color(.55, .58, .75))
+		Mal.schild(self, str(i + 1), m + Vector2(-gr * .42, -gr * .4), int(_gr * .22) + 4, Mal.GELB if offen else Mal.CREME)
+		if not offen: Mal.mitte(self, "z_schloss", m + Vector2(gr * .34, gr * .3), _gr * .34)
+		elif bool(info[2]): Mal.mitte(self, "stern", m + Vector2(gr * .38, gr * .3), _gr * .42)
+	# Auskunft zum gewählten Planeten
+	var y := g.y - r.w - (196.0 if hochkant else 140.0)
+	Mal.schreib(self, "Klasse %d: %s" % [wahl + 1, PLANETEN[wahl][0]], Vector2(g.x / 2, y - 22), 34, Color.WHITE, 8)
+	Mal.schreib(self, PLANETEN[wahl][1], Vector2(g.x / 2, y + 14), 24, Color(.8, .9, 1), 0, Mal.text_)
+	var m := male_knopf(self, "los", Mal.GRUEN if wahl == 0 else Color(.6, .62, .7), 26)
+	var text := "Kommt später"
+	if wahl == 0: text = "Weiterspielen" if Stand.hat_dorf() else "Spielen"
+	Mal.schreib(self, text, m, 32, Color.WHITE, 8)
+	if Stand.hat_dorf():
+		m = male_knopf(self, "neu", Color(1, .5, .45) if _frage > 0 else Mal.CREME, 16)
+		Mal.schreib(self, "Wirklich?" if _frage > 0 else "Neu anfangen", m, 19, Mal.TINTE, 0, Mal.text_)
+	m = male_knopf(self, "alt", Mal.CREME, 16)
+	Mal.schreib(self, "Altes Spiel", m, 19, Mal.TINTE, 0, Mal.text_)
+	male_ton(self)

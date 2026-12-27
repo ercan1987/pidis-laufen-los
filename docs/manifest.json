@@ -1,6 +1,6 @@
 {
- "name": "Pidis laufen los",
- "short_name": "Pidis laufen los",
+ "name": "Pidi's World",
+ "short_name": "Pidi's World",
  "lang": "de",
  "start_url": "./index.html",
  "scope": "./",

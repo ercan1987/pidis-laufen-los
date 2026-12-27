@@ -13,11 +13,10 @@ func _ready() -> void:
 	_decke.draw.connect(_male_blende)
 	add_child(_decke)
 	_passe()
-	var start := _adresse("level")
-	if start > 0: zeige_wiese(clampi(start, 1, Level.ALLE.size()) - 1)
-	else: zeige_karte(true)
+	if _adresse("insel") > 0: zeige_insel()
+	else: zeige_karte()
 
-## ?level=3 in der Adresse springt direkt in ein Level
+## ?insel=1 in der Adresse springt direkt auf den Planeten
 func _adresse(name_: String) -> int:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--%s=" % name_): return a.get_slice("=", 1).to_int()
@@ -42,8 +41,8 @@ func rand() -> Vector4:
 	var f := feld().x / z[4]
 	return Vector4(z[0], z[1], z[2], z[3]) * f
 
-func zeige_karte(titel := false) -> void: _wechsel(func() -> Schirm: return Karte.neu(self, titel))
-func zeige_wiese(level: int) -> void: _wechsel(func() -> Schirm: return Wiese.neu(self, level))
+func zeige_karte() -> void: _wechsel(func() -> Schirm: return Karte.neu(self))
+func zeige_insel() -> void: _wechsel(func() -> Schirm: return Insel.neu(self))
 
 func _wechsel(bau: Callable) -> void:
 	if _zu: return
@@ -75,10 +74,30 @@ func _male_blende() -> void:
 	var r := g.length() * .5 * (1 - ease(_blende, .6))
 	_decke.draw_arc(g / 2, r + g.length() * .5, 0, TAU, 64, Color(.1, .2, .5), g.length())
 
+var _finger := {}            # Nummer -> Ort
+var _kneifen := false
+
 func _unhandled_input(e: InputEvent) -> void:
 	if _zu or not schirm: return
-	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+	if e is InputEventScreenTouch:
+		if e.pressed: _finger[e.index] = e.position
+		else: _finger.erase(e.index)
+		if _finger.size() == 2:
+			_kneifen = true
+			schirm.abbruch()
+		elif _finger.size() == 1 and e.pressed: _kneifen = false
+	elif e is InputEventScreenDrag and _finger.has(e.index):
+		if _finger.size() == 2:
+			var andere: Vector2 = _finger[1 - e.index] if _finger.has(1 - e.index) else e.position
+			var vorher := andere.distance_to(_finger[e.index])
+			var jetzt := andere.distance_to(e.position)
+			if vorher > 20 and jetzt > 20: schirm.rad(jetzt / vorher, (andere + e.position) / 2)
+		_finger[e.index] = e.position
+	elif e is InputEventMouseButton and e.pressed and (e.button_index == MOUSE_BUTTON_WHEEL_UP or e.button_index == MOUSE_BUTTON_WHEEL_DOWN):
+		schirm.rad(1.12 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1 / 1.12, e.position)
+	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		Klang.musik_an()
+		if _kneifen: return
 		if e.pressed: schirm.gedrueckt(e.position)
 		else: schirm.losgelassen(e.position)
-	elif e is InputEventMouseMotion: schirm.bewegt(e.position)
+	elif e is InputEventMouseMotion and not _kneifen: schirm.bewegt(e.position)

@@ -1,56 +1,66 @@
 # Stand
 
-27.12.2026: Prototyp mit fünf Leveln, online. **Neuer Chat? Zuerst diese Datei lesen.**
+27.12.2026: **Planet 1 „Apfelrund“ ist gebaut und online.** Neuer Chat? Zuerst diese Datei lesen.
 
-- Spielbar: https://ercan1987.github.io/pidis-laufen-los/ · Repo `ercan1987/pidis-laufen-los` (öffentlich), GitHub Pages aus `docs/` auf `main`
-- Original (Unity), Vorentwicklung und Konzept: privates Repo `ercan1987/pidis-world`, dort `docs/GAMEDESIGN.md`
+- Spielbar: https://ercan1987.github.io/pidis-laufen-los/ · direkt auf die Insel: `?insel=1`
+- Repo `ercan1987/pidis-laufen-los` (öffentlich), GitHub Pages aus `docs/` auf `main`
+- Original (Unity), Vorentwicklung: privates Repo `ercan1987/pidis-world`
 
 ## Worum es geht
 
-Ercans Studienprojekt „Pidi's World“ neu gedacht. Sein Urteil zum Original: hat „absolut keinen Spaß gemacht“. Ziel ist ein richtig gutes Spiel mit Mathe-Elementen, das Kindern Freude an Mathe macht. Leitsatz: Die Zahl ist das Spielzeug, das Spiel stellt nie eine Aufgabe.
+Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schrägsicht**, das Kindern Freude an Mathe macht. 13 Planeten, einer je Klasse 1 bis 13, jeder ein eigenes Aufbauspiel auf einem gemeinsamen Kern. Leitsatz: Das Spiel stellt nie eine Aufgabe. Wer rechnet, baut besser.
+
+- Gesamtkonzept: `konzept/PLANETEN.md` (Rahmen von Ercan am 27.12.2026 freigegeben: „Hört sich super an, lass es uns bauen“)
+- Planet 1 im Detail, mit allen Zahlen: `konzept/PLANET1.md`
 
 ## Was drin ist
 
-- Titelbild, Levelkarte, fünf Level, Spielstand im Browser, Ton an/aus, Hoch- und Querformat
-- Ablauf: Maschinen ziehen oder antippen → Start → Horde läuft → Rakete → Planet oder Bruchlandung → umbauen. Die Aufstellung bleibt dabei stehen
-- **Drei Planeten je Level** statt einer Zielzahl. Jeder gibt einen Stern, einer genügt fürs nächste Level
-- Pannen: Bauchlandung mit Fallschirmen, zu hoch (Ente, nur Level 2 mit 14), zu wenige für die Brücke
-- Zahlen sichtbar an der Horde, als Kette unten, als Zehnerreihen an der Rakete und als Zahlenstrahl beim Flug
+- **Planetenkarte** mit 13 Planeten. Planet 1 ist spielbar, die anderen zeigen Klasse, Name und Spielart
+- **Planet 1 „Apfelrund“ (Klasse 1):** Insel, 6 Vorkommen, 8 Sorten im Lager plus Wasser, 15 Gebäude, Pidis als Bewohner und Arbeitskräfte, Träger, Zehnerkisten, Baustellen, Häuser mit Korb in 3 Stufen, Wege, Tag und Nacht, 30 Wünsche bis zum Raketenstart, 5 Knobelziele, Mathe-Linse, Versetzen und Abreißen, Spielstand im Browser
+- Hoch- und Querformat, Tippen, Ziehen, Mausrad, zwei Finger zum Zoomen
+- **Altes Spiel** „Pidis laufen los“ (Prototyp mit 5 Leveln): bleibt unter `/laufen-los/` erreichbar, Knopf auf der Karte. Quelltext im Git-Tag `prototyp-laufen-los`
 
-| Level | Pidis | Maschinen | Planeten |
-| --- | --- | --- | --- |
-| 1 | 3 | +2, +5 | 5, 8, 10 |
-| 2 | 4 | +1, +3, +6 | 7, 10, 13 |
-| 3 | 4 | +6, ×2 | 8, 14, 20 |
-| 4 | 5 | ×2, +4, Brücke −3 | 7, 11, 12 |
-| 5 | 4 | +5, ×2, ×3, Brücke −6 | 18, 23, 42 |
+## Entscheidungen
 
-## Nächster Schritt
+- 27.12.2026: Der Lauf-Prototyp war Ercan „immer noch viel zu langweilig“, der erste Insel-Entwurf „viel zu eindimensional“. Er will Rohstoffe wie in einem echten Aufbauspiel und je Klasse ein eigenständiges Spiel. Daraus entstand `konzept/PLANETEN.md`
+- Angenommen, von Ercan nicht ausdrücklich bestätigt: Planet 1 zuerst, Gymnasium G9 als Maß ab Klasse 5, Name „Pidi's World“
+- Klasse 1 heißt Zahlenraum bis 20: höchstens 20 von jeder Sorte und 20 Pidis. Nur die Sterne zählen weiter
+- Keine Sackgassen: Holzhütte kostet nichts und bekommt immer einen Pidi, die Kapsel hat je Sorte eine Kiste
 
-**Richtungswechsel (27.12.2026):** Ercan findet den Prototyp „immer noch viel zu langweilig“. Es soll ein **Aufbauspiel in Iso-Perspektive** werden, ultraleicht für Erstklässler, hochkomplex für die Oberstufe. Den Prototyp nicht weiter ausbauen.
+## Nächste Schritte
 
-Den ersten Insel-Entwurf (`konzept/AUFBAUSPIEL.md`) fand er „viel zu eindimensional“: zu wenig Möglichkeiten. Er will Rohstoffe wie in einem echten Aufbauspiel und für jede Klasse 1 bis 13 so viel Abwechslung, dass jede Klasse ein eigenständiges Spiel sein könnte. **Erst definieren und intensiv ausarbeiten, noch nicht bauen.**
+1. Ercans Urteil zu Planet 1 abwarten: Macht Bauen, Tragen und Versorgen Spaß? Stimmt das Tempo?
+2. Mit einem Kind testen (noch nicht geschehen)
+3. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen
+4. Feindesign Planet 2 „Krümel“ (Backen und Laden, Geld, Uhr, Einmaleins), dann bauen
 
-**Aktuelles Konzept: `konzept/PLANETEN.md`** (13 Planeten, gemeinsamer Kern mit zwölf Systemen, Steckbrief je Klasse, Lehrplan NRW). Wartet auf Ercans Rückmeldung zu den vier offenen Entscheidungen am Ende. Danach: Feindesign für einen Planeten (alle Gebäude, Rezepte, Wünsche mit Zahlen), erst dann Bau.
+## Geprüft am 27.12.2026
+
+- Probespieler ohne Fenster: Geschichte dreimal bis zum Raketenstart (9, 19 und 76 Minuten Spielzeit), Regeln in jeder Sekunde, zwei wilde Spiele, Speichern und Laden mittendrin: 0 Fehler
+- Echter Browser (Chrome, 1280 × 720 und 390 × 844): Karte, die ersten 6 Wünsche von Hand geklickt, Weg malen, Tafeln aller Gebäudearten, Raketenstart, Sternenliste, Mathe-Linse, zurück zur Karte, altes Spiel
+- **Nicht geprüft:** echtes Handy, Zoomen mit zwei Fingern, Ton nach Gehör, ein Kind am Spiel
 
 ## Aufbau
 
-- `scripts/level.gd`: Level als Daten und die Rechenregel. Neues Level: Zeile in `ALLE`
-- `scripts/horde.gd`: Lauf der Horde, reine Rechnung ohne Bild
-- `scripts/wiese.gd` (Bauen und Laufen), `flug.gd` (Rakete), `karte.gd` (Titel, Karte). Alle erben Knöpfe und Größen von `schirm.gd`, `main.gd` wechselt
-- `scripts/mal.gd`: Zeichenhilfen. `standbild.gd`: Hintergrund nur einmal zeichnen
-- `tools/`: `ausschneiden.py` (Figuren aus den Originalbildern), `bilder.py`, `klaenge.py`
+- `scripts/daten.gd`: alles, was Planet 1 ausmacht (Dinge, Vorkommen, Gebäude, Wünsche, Knobelziele). Neue Gebäude und Wünsche hier eintragen
+- `scripts/dorf.gd`: die Wirtschaft ohne Bild (Karte, Träger, Lager, Werkstätten, Häuser, Wünsche, Speichern). Läuft im Test ohne Fenster
+- `scripts/insel.gd`: Insel malen, Kamera, Zeiger. `scripts/anzeige.gd`: Leisten und Tafeln
+- `scripts/karte.gd`: Planetenkarte. `schirm.gd` (Knöpfe), `main.gd` (Wechsel, Eingabe), `mal.gd` (Zeichenhilfen), `stand.gd` (Spielstand), `klang.gd`
+- Bilder: `tools/iso.py` zeichnet Gebäude, Natur, Dinge nach `assets/roh/`. Dort liegen auch Ercans Figuren (Pidi, Rakete, Tanne, Felsen). `tools/atlas.py` packt alles in `assets/bilder/atlas.png`
+- Ein Planet = eigene Daten und eigene Regeln auf demselben Kern. Für Planet 2 wird `dorf.gd` in Kern und Planet geteilt
 
 ## Testen und veröffentlichen
 
-- `godot --headless --path . --script tests/regeln.gd`: spielt alle Aufbauten jedes Levels durch (268 Läufe) und prüft, ob jeder Planet erreichbar ist
-- `python tests/web.py /tmp 1280x720 "bild 1;klick 1130 650;warte 5;bild 2" "?level=3"`: echter Browser mit Bildern
-- `?level=4` in der Adresse springt direkt in ein Level
-- `sh web/bauen.sh` baut mit Godot 4.8 nach `docs/`, danach committen und pushen
+- `godot --headless --path . -s tests/dorf.gd`: spielt die Geschichte dreimal durch (sofort, eine Tat pro Minute, eine Tat alle 4 Minuten), prüft dabei jede Sekunde die Regeln, dazu Einzelregeln und zwei wilde Spiele mit 3000 zufälligen Taten. Muss mit `FEHLER: 0` enden
+- `PIDIS_STAND=/tmp/b` davor schreibt Spielstände, `python tests/web.py /tmp/b 1280x720 "warte 2;bild a" "?insel=1" /tmp/b/stand23.json` lädt einen davon im echten Browser und macht Bilder
+- `godot --headless --path . -s tools/feindesign.gd` schreibt die Tabellen für `konzept/PLANET1.md` neu
+- Nach neuen Bildern: `python tools/iso.py && python tools/atlas.py`
+- `sh web/bauen.sh` baut mit Godot 4.8 nach `docs/`, danach committen und pushen. `docs/laufen-los/` nicht anfassen
 
 ## Regeln
 
-- Nie falsche Mathe zeigen: keine Kette wie „3 + 2 = 5 + 5 = 10“, kein „4 − 6 = 0“. Kein Pluszeichen als Bediensymbol
-- Kein „Falsch“, kein rotes Kreuz, kein Zeitdruck, wenig Text
+- Nie falsche Mathe zeigen. Rechnungen nur als vollständige, richtige Gleichung (8 + 5 = 13), nie als Kette
+- Kein „Falsch“, kein rotes Kreuz, kein Zeitdruck, wenig Text, jede Zahl gehört zu sichtbaren Dingen
+- Pannen statt Strafen: nichts geht kaputt, niemand verschwindet
 - Nur eigene oder frei nutzbare Inhalte. Myriad Pro, Bensound-Musik, die alten Klänge und das Hochschullogo bleiben draußen
-- Kreise über `Mal.punkt` zeichnen, nicht mit `draw_circle`: sonst ruckelt es am Handy
+- Kreise über `Mal.punkt` zeichnen, Bilder über den Atlas: sonst ruckelt es am Handy

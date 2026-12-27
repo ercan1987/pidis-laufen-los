@@ -4,7 +4,7 @@ import sys, cv2, numpy as np
 from scipy import ndimage as nd
 
 Q = sys.argv[1]
-G, K, Z = Q + "/unity/Assets/Grafik/", Q + "/docs/konzept/final/", "assets/bilder/"
+G, K, Z = Q + "/unity/Assets/Grafik/", Q + "/docs/konzept/final/", "assets/roh/"
 
 def beschneiden(i, rand=4):
     ys, xs = np.where(i[..., 3] > 8)
