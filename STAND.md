@@ -55,6 +55,7 @@ Motivations-Bausteine, in dieser Reihenfolge:
    - Tipp auf den Wunsch oben links: Die Kamera fährt zur gemeinten Wolke. Bei einem neuen Wolken-Wunsch fährt sie von selbst
    - Alte Spielstände (Version 1): Wo gebaut, gesammelt oder ein Weg gelegt ist, liegt keine Wolke. Der Wunsch-Zähler rückt um die neuen Wünsche weiter. Ercans Dorf bleibt also spielbar und bekommt über den unbebauten Ecken Wolken
    - Spätere Bausteine sollen unter den Wolken wohnen: der Steg (Baustein 2) an der Küste unter Wolke 5, der Igel (Baustein 4) im Wald unter Wolke 2
+   - Dazu gebaut, nachdem Ercans echter Spielstand im neuen Spiel geprüft war (20 Pidis, fast keine Äpfel, Blumenbeet wartet auf Blumen, die niemand sammelt): Hinweise unter dem Wunsch nennen jetzt die Stelle. „Niemand sammelt Blumen. Baue hier eine Hütte!“ und „Hunger! Hier fehlt noch eine Sammelhütte.“ Tipp auf den Hinweis: Die Kamera fährt hin, ein Pfeil zeigt auf das Vorkommen. Was den Wunsch aufhält, steht vor dem Hunger
 2. Aufträge von Besuchern am Steg mit Belohnung: offen
 3. Dorfstufen mit Geschenken: offen
 4. Mehr Leben (Namen, Feste, Wetter, Igel): offen. Zu klären: Wie passen Wetter und Igel zu „Pannen statt Strafen“?
@@ -73,6 +74,7 @@ Stil: noch nicht entschieden. Erst das Concept Art, dann die Entscheidung. Bis d
 ## Geprüft am 27.12.2026
 
 - Probespieler ohne Fenster: Geschichte dreimal bis zum Raketenstart (8, 20 und 80 Minuten Spielzeit, alle sechs Wolken weg), Regeln in jeder Sekunde (auch: kein Pidi, Gebäude oder Weg unter einer Wolke), Einzelregeln zu Wolken, Geschenken und alten Spielständen, zwei wilde Spiele, Speichern und Laden mittendrin: 0 Fehler
+- Ercans echter Spielstand vom 27.12.2026, 19:22 Uhr (aus seinem Chrome gelesen, dort nichts verändert): lädt im neuen Spiel, 10 Minuten ohne Fenster gespielt, im Browser quer und hochkant angesehen. Er steht bei „Blumenbeet“, drei Wolken bleiben
 - Wolken im Browser (1280 × 720 und 390 × 844): neues Spiel, Wolken-Wunsch mit Kamerafahrt, Tafel, Wegpusten, Geschenk auspacken, alter Spielstand vom Vortag mit Wolken über den unbebauten Ecken
 - Echter Browser (Chrome, 1280 × 720 und 390 × 844): Karte, die ersten 6 Wünsche von Hand geklickt, Weg malen, Tafeln aller Gebäudearten, Raketenstart, Sternenliste, Mathe-Linse, zurück zur Karte, altes Spiel
 - Minispiel im Browser: Levelwahl quer und hochkant, Klasse 8 Level 1 (2 → 5 → 24) und Klasse 10 Level 20 (2 → 4 → 16 → 80 → 6400) von Hand gebaut und bis zur Landung gespielt

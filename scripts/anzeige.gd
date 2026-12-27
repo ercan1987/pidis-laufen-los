@@ -13,6 +13,7 @@ var tafel := Rect2()            # offene Tafel, leer wenn keine offen ist
 var _karten: Array = []         # Baumenü: [typ, Rect2]
 var _taten: Array[String] = []  # Knöpfe der Auskunft
 var _abriss := 0.0              # Sekunden, in denen der zweite Tipp abreißt
+var _tipp_jetzt: Array = []     # [Bild, Text, Ziel auf der Insel oder null], einmal je Bild ausgerechnet
 var _l := 0.0
 var _o := 0.0
 var _re := 0.0
@@ -38,6 +39,14 @@ func _abwahl() -> void: insel.gewaehlt = null
 func _jubel_zu() -> void: insel.jubel = false
 func _naeher() -> void: insel.rad(1.25, insel.g / 2)
 func _weiter() -> void: insel.rad(.8, insel.g / 2)
+
+func _tipp_feld() -> Rect2:
+	var breit := minf(_re - _l, 620)
+	return Rect2(_l, _o + (126.0 if insel.hochkant else 64.0) + 88, minf(breit, Mal.breite(_tipp_jetzt[1], 21, Mal.text_) + 76 + (34.0 if _tipp_jetzt[2] != null else 0.0)), 50)
+
+func _zeig_tipp() -> void:
+	if _tipp_jetzt.is_empty() or _tipp_jetzt[2] == null: return
+	insel.zeige_feld(_tipp_jetzt[2])
 
 func _wolke_weg() -> void:
 	if dorf.entdecke(int(insel.gewaehlt)): insel.gewaehlt = null
@@ -75,7 +84,12 @@ func ordne() -> void:
 	s.knopf("lupe", Rect2(_re - 124, _o, 58, 58), _linse_um)
 	s.knopf("sterne", Rect2(_re - 232, _o, 100, 58), _liste_um)
 	# Tipp auf den Wunsch: Die Kamera zeigt, wo er spielt
-	if not s.jubel and not s.liste: s.knopf("wunsch", Rect2(_l, _o + (126.0 if s.hochkant else 64.0), minf(_re - _l, 620), 76), s.zeige_ziel)
+	_tipp_jetzt = _tipp()
+	if not s.jubel and not s.liste:
+		var wy := _o + (126.0 if s.hochkant else 64.0)
+		s.knopf("wunsch", Rect2(_l, wy, minf(_re - _l, 620), 76), s.zeige_ziel)
+		# Tipp auf den Hinweis darunter: Die Kamera fährt zu der Stelle, um die es geht
+		if not _tipp_jetzt.is_empty() and _tipp_jetzt[2] != null and not s.menue: s.knopf("tipp", _tipp_feld(), _zeig_tipp)
 	if s.jubel:
 		var b := minf(g.x - 20, 620)
 		tafel = Rect2(g.x / 2 - b / 2, g.y / 2 - 200, b, 400)
@@ -212,8 +226,13 @@ func _male_leiste(nacht: bool) -> void:
 	Mal.mitte(self, "z_lupe", m, 40)
 	s.male_ton(self)
 
-## Was gerade klemmt, als Tipp unter dem Wunsch: [Bild, Text]
+## Was gerade klemmt, als Tipp unter dem Wunsch: [Bild, Text, Feld auf der Insel oder null]
 func _tipp() -> Array:
+	var t := _tipp_roh()
+	if not t.is_empty() and t.size() < 3: t.append(null)
+	return t
+
+func _tipp_roh() -> Array:
 	var voll := false
 	var pidi := false
 	var hunger := false
@@ -232,8 +251,21 @@ func _tipp() -> Array:
 				if d == "wasser" and dorf.zahl_bauten("brunnen") == 0: knapp = ["d_wasser", "Wasser fehlt. Baue einen Brunnen!"]
 				elif d != "wasser" and dorf.vorrat(d) == 0: knapp = ["d_" + d, "%s fehlen. Sammle mehr davon!" % Daten.DING_NAME[d]]
 		if b.hungrig: hunger = true
-	if hunger: return ["d_apfel", "Die Pidis haben Hunger. Sammle mehr Früchte!"]
+	# Zuerst, was den Wunsch aufhält: eine Wolke, oder eine Baustelle wartet auf etwas, das niemand sammelt
 	if not wolke.is_empty(): return wolke
+	for b in dorf.bauten:
+		if not b.baustelle: continue
+		var k := dorf.kosten(b)
+		for d: String in k:
+			if int(b.geliefert.get(d, 0)) >= int(k[d]) or dorf.vorrat(d) > 0 or not dorf.ist_roh(d) or dorf.wird_gesammelt(d): continue
+			var o := dorf.ohne_huette(d)
+			if o: return ["d_" + d, "Niemand sammelt %s. Baue hier eine Hütte!" % Daten.DING_NAME[d], o.feld]
+	if hunger:
+		# Wo wächst noch Obst, an das keine Sammelhütte heranreicht?
+		for d in Daten.FRUCHT:
+			var o := dorf.ohne_huette(d)
+			if o and dorf.frei.has("sammler"): return ["d_" + d, "Hunger! Hier fehlt noch eine Sammelhütte.", o.feld]
+		return ["d_apfel", "Die Pidis haben Hunger. Sammle mehr Früchte!"]
 	if voll and dorf.stau() and dorf.frei.has("lager"): return ["z_kiste", "Das Lager ist voll. Baue noch ein Lager!"]
 	if pidi and dorf.frei.has("haus"): return ["pidi", "Es fehlen Pidis. Baue ein Haus!"]
 	if pidi: return ["pidi", "Es fehlen Pidis. Tippe auf eine Hütte: Pause"]
@@ -286,12 +318,14 @@ func _male_wunsch() -> void:
 			var q := o + Vector2(sp * 15 + (6.0 if sp >= 5 else 0.0) + 7, floorf(i / 10.0) * 16 + 7)
 			Mal.punkt(self, q, 7, Mal.TINTE)
 			Mal.punkt(self, q, 5, Color(1, .8, .15) if i < hat else Color(.9, .9, .88))
-	var tipp := _tipp()
+	var tipp := _tipp_jetzt
 	if tipp.is_empty() or s.menue or s.liste or s.jubel: return
-	var tf := Rect2(_l, f.end.y + 12, minf(breit, Mal.breite(tipp[1], 21, Mal.text_) + 76), 50)
+	var tf := _tipp_feld()
 	Mal.kasten(self, tf, Color(1, .84, .7), 16, 3, 4)
 	Mal.mitte(self, tipp[0], tf.position + Vector2(30, 25), 36)
 	_links(tipp[1], tf.position + Vector2(56, 25), 21)
+	# Pfeil: Tipp antippen, dann zeigt die Kamera die Stelle
+	if tipp[2] != null: s.male_pfeil(self, Vector2(tf.end.x - 24, tf.position.y + 25), 10, Mal.TINTE)
 
 func _male_tafel(titel := "", links := 0.0) -> void:
 	Mal.kasten(self, tafel, Mal.CREME, 28, 5, 0)

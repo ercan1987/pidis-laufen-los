@@ -28,6 +28,8 @@ var vorschau := Vector2i(-1, -1)    # Feld, auf dem das neue Gebäude probeweise
 var gewaehlt: Variant = null        # Dorf.Bau, Dorf.Natur oder die Nummer einer Wolke
 var lueften := {}                   # Wolke -> Sekunden, seit sie weggepustet wurde
 var _wolkenfelder: Array = []       # je Gebiet die Felder, von hinten nach vorn
+var zeiger := Vector2i(-1, -1)      # Feld, auf das gerade ein Pfeil zeigt (nach Tipp auf einen Hinweis)
+var _zeiger_uhr := 0.0
 var _fahrt := 1.0                   # Kamerafahrt zu einem Ziel: 0 bis 1
 var _fahrt_von := Vector2.ZERO
 var _fahrt_nach := Vector2.ZERO
@@ -144,6 +146,7 @@ func _process(dt: float) -> void:
 		lueften[z] += dt
 		if lueften[z] > 1.5: lueften.erase(z)
 	if gewaehlt is int and dorf.auf[int(gewaehlt)]: gewaehlt = null
+	_zeiger_uhr = maxf(0, _zeiger_uhr - dt)
 	if _fahrt < 1:
 		_fahrt = minf(1, _fahrt + dt / .8)
 		var k := smoothstep(0, 1, _fahrt)
@@ -248,6 +251,12 @@ func zeige_ziel(nur_wolke := false) -> void:
 	if str(w.art) == "sicht": z = dorf.wolke_mit(str(w.ding))
 	if z > 0 and not dorf.waechst_sichtbar(str(w.ding)): _fahre_zu(_schild_ort(z) + Vector2(0, 60), clampf(zoom, .5, .8))
 	elif not nur_wolke: Klang.spiele("klick", -8)
+
+## Kamera zu einem Feld, ein Pfeil zeigt ein paar Sekunden darauf
+func zeige_feld(f: Vector2i) -> void:
+	zeiger = f
+	_zeiger_uhr = 6.0
+	_fahre_zu(welt(Vector2(f) + Vector2(.5, .5)) + Vector2(0, -40), clampf(zoom, .6, .9))
 
 func _fahre_zu(ziel: Vector2, zoom_: float) -> void:
 	_fahrt = 0
@@ -553,6 +562,11 @@ func _male_dinge() -> void:
 				c.draw_line(o + v * 8, o + v * (22 * weit + d * .4), q[1], 8 + d * 1.6)
 				c.draw_colored_polygon(PackedVector2Array([o + v * (36 * weit + d * 1.5), o + v * 20 * weit + v.orthogonal() * (11 + d), o + v * 20 * weit - v.orthogonal() * (11 + d)]), q[1])
 	_male_wolken(c, sicht)
+	if _zeiger_uhr > 0:
+		var q := welt(Vector2(zeiger) + Vector2(.5, .5)) + Vector2(0, -190 - absf(sin(zeit * 4)) * 22)
+		c.draw_colored_polygon(PackedVector2Array([q + Vector2(-34, -34), q + Vector2(34, -34), q + Vector2(0, 16)]), Mal.TINTE)
+		c.draw_colored_polygon(PackedVector2Array([q + Vector2(-22, -28), q + Vector2(22, -28), q + Vector2(0, 6)]), Mal.GELB)
+		_licht(zeiger, Color(1, .9, .2, .5 + .3 * sin(zeit * 6)))
 	for b in dorf.bauten:
 		if sicht.has_point(welt(dorf.mitte(b))): _male_zeichen(c, b)
 	for s in schweben:

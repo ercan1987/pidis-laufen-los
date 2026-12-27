@@ -634,6 +634,32 @@ func oeffne(o: Natur) -> bool:
 	ereignisse.append({art = "fund", feld = o.feld, inhalt = inhalt})
 	return true
 
+## Ein sichtbares Vorkommen dieser Sorte, an das keine Sammelhütte heranreicht (oder null)
+func ohne_huette(ding: String) -> Natur:
+	for o in natur:
+		if Daten.NATUR[o.typ].gibt != ding or not sichtbar(o.feld): continue
+		var erreicht := false
+		for b in bauten:
+			if not ist_sammler(b) or not (Daten.BAUTEN[b.typ].sammelt as Array).has(ding): continue
+			var d := o.feld - b.feld
+			if maxi(absi(d.x), absi(d.y)) <= int(Daten.BAUTEN[b.typ].weite): erreicht = true
+		if not erreicht: return o
+	return null
+
+## Holt irgendeine Hütte diese Sorte?
+func wird_gesammelt(ding: String) -> bool:
+	for b in bauten:
+		if not ist_sammler(b): continue
+		for o in natur_in_reichweite(b.feld, b.typ):
+			if Daten.NATUR[o.typ].gibt == ding: return true
+	return false
+
+## Wächst diese Sorte in der Natur (und kommt nicht aus einer Werkstatt)?
+func ist_roh(ding: String) -> bool:
+	for n: String in Daten.NATUR:
+		if Daten.NATUR[n].gibt == ding: return true
+	return false
+
 ## Gibt es dieses Ding irgendwo zu sammeln, wo keine Wolke liegt?
 func waechst_sichtbar(ding: String) -> bool:
 	for o in natur:

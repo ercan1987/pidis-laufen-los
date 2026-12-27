@@ -266,6 +266,10 @@ func _regeln_wolken() -> void:
 		d.tick(.1)
 		if i % 10 == 0: _pruefe(d, i / 10)
 	pruef(h != null and h.fertig and h.arbeiter != null and d.ware(h) + d.vorrat("stein") > 0, "Steinhütte unter der alten Wolke sammelt Steine")
+	# Auskunft für die Hinweise: Welche Vorkommen erreicht keine Hütte, was sammelt niemand?
+	pruef(d.ist_roh("stein") and d.ist_roh("blume") and not d.ist_roh("brett") and not d.ist_roh("saft"), "Steine und Blumen wachsen, Bretter und Saft nicht")
+	pruef(d.wird_gesammelt("stein") and not d.wird_gesammelt("apfel") and not d.wird_gesammelt("blume"), "Nur Steine werden gesammelt")
+	pruef(d.ohne_huette("apfel") != null and d.sichtbar(d.ohne_huette("apfel").feld) and d.ohne_huette("blume") == null, "Apfelbäume ohne Hütte gibt es, Blumen sind noch unter der Wolke")
 	# Speichern und Laden behält die Wolken
 	var e := Dorf.laden(JSON.parse_string(JSON.stringify(d.sichern())))
 	pruef(e != null and e.auf == d.auf and e.natur.size() == d.natur.size() and e.wolken_weg() == 2, "Laden behält offene und geschlossene Wolken")
