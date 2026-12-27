@@ -1,10 +1,27 @@
-# Stil: Concept Art in drei Richtungen
+# Stil: Concept Art in drei Richtungen, Probe der Knetwelt
 
-Stand 27.12.2026. **Die Entscheidung von Ercan steht aus.** Bis dahin wird am Aussehen von Pidi, Rakete und Gebäuden nichts neu gezeichnet.
+Stand 27.12.2026. **Ercan hat sich für A, die Knetwelt, ausgesprochen** („Ich finde die Knetwelt richtig cool!“). Seitdem gibt es eine Probe im echten Spiel, zum Umschalten neben dem bisherigen Aussehen. Das ganze Spiel wird erst umgestellt, wenn ihm die Probe gefällt.
+
+## Probe der Knetwelt im Spiel
+
+- Ansehen: https://ercan1987.github.io/pidis-laufen-los/?insel=1&knete=1 (ohne `&knete=1` sieht alles aus wie bisher, der Spielstand ist derselbe)
+- Vergleich als Bild: `stil/knete/probe_vorher_nachher.jpg`
+- In Knete sind 38 Bilder: Pidi und Pidi im Raumanzug, Landekapsel, Haus in drei Stufen, Baustelle, Sammelhütte, Holzhütte, Steinhütte, Lager, Säge, Brunnen, Saftpresse, Backstube, Bank, Laterne, Blumenbeet, Apfelbaum, Tanne, Felsen, Beerenbusch, Blumenwiese, Teich, Geschenk, alle neun Waren, Stern und Hammer. Dazu Wiese ohne Schachbrett, Wege aus einem Stück, Wolken ohne Umriss
+- Noch im alten Aussehen: Baumhaus, Startrampe, Rakete, große Baustelle, Pidi mit Helm (zeigt den normalen Knet-Pidi), Leisten, Tafeln und Knöpfe, Planetenkarte, Minispiel
+- Die Stücke zum Zählen (Äpfel am Baum, Stämme an der Tanne) zeichnet weiter das Programm, jede Zahl stimmt
+- Offen, für Ercan: Pidi hat auf dem Knet-Blatt kleine Füße bekommen. Bleiben sie, oder soll Pidi wie im Original ohne Füße sein?
+- Auf dem Blatt gibt es Pidi auch winkend, tragend, hämmernd und schlafend. Das Spiel nutzt bisher nur den laufenden Pidi
+
+So entstehen die Knet-Bilder:
+
+1. In Canva ein Blatt mit einzelnen Gegenständen auf hellem Grund erzeugen, als Vorlage das Knet-Blatt `MAHe8g1Fqlg` und das Inselbild `MAHe8qu76wI` mitgeben. Wichtig im Text: jeder Gegenstand einzeln mit Abstand, gleiche Schrägsicht, Bäume und Büsche ohne Früchte
+2. Blatt in voller Größe als PNG nach `konzept/stil/knete/` legen (`blatt_a.png`, `bausatz_2.png`). Canva-Bild von Bausatz 2: `MAHe8y0WFwM`, Dokument `DAHe892nnF8`
+3. `python tools/knete.py` schneidet aus (Liste `TEILE`: Name im Spiel, Blatt, Nummer des Gegenstands, Zielbreite, Fußpunkt) und macht aus dem grauen Blattschatten einen weichen dunklen Schatten. `python tools/knete_teile.py BLATT PRÜFBILD` zeigt die Nummern
+4. `python tools/atlas.py assets/roh_knete assets/bilder/atlas_knete` packt den Atlas. Im Spiel schaltet `Mal.stil == "knete"` um (`scripts/mal.gd`, `scripts/insel.gd`)
+
+## Die drei Richtungen vom 27.12.2026
 
 Ercans Vorgabe vom 27.12.2026: „Bevor wir eine Stilrichtung vorgeben, brauchen wir ein Concept Art mit allem Drum und Dran.“ Sein Urteil davor: „Alles sieht nach einem anderen Stil aus.“
-
-## Die drei Richtungen
 
 Jede Richtung zeigt dieselbe Insel (Planet 1 mit allen Gebäuden, Vorkommen, Pidis bei der Arbeit, einer Wolke mit Schild) und ein Blatt mit Pidi in sechs Haltungen, sechs Gebäuden, Natur, Zehnerkiste und allen Waren.
 
@@ -37,12 +54,13 @@ Alle sechs Bilder liegen in Canva im Dokument „Pidi's World – Concept Art“
 - **C** ist stimmungsvoll, aber auf dem Handy am schlechtesten lesbar.
 - Eine Mischung geht: B als Grundlage, dazu die runden, dicken Formen und das weiche Licht aus A.
 
-## Nach der Entscheidung
+## Nächste Schritte zur Knetwelt
 
-1. Bild vom ganzen Spielbildschirm in der gewählten Richtung (Insel mit Leisten, Wunsch, Baumenü, Tafel)
-2. Stilregeln festhalten: Farben, Linien, Schatten, Größen, was Pidi darf
-3. Alle Bilder von Planet 1 in diesem Stil neu, zuerst eine Ecke der Insel zum Vergleich vorher und nachher
-4. Leisten und Tafeln angleichen
+1. Ercans Urteil zur Probe und zur Frage nach Pidis Füßen
+2. Fehlende Bilder: Baumhaus in drei Stufen, Startrampe, Rakete, große Baustelle, Pidi mit Helm
+3. Leisten, Tafeln und Knöpfe in Knete, danach Planetenkarte und Minispiel
+4. Pidi je nach Tätigkeit: hämmern, tragen, schlafen
+5. Knetwelt zum Standard machen, das alte Aussehen entfernen
 
 ## Wie die Bilder entstanden sind
 

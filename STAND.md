@@ -13,7 +13,7 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 - Gesamtkonzept: `konzept/PLANETEN.md` (Rahmen von Ercan am 27.12.2026 freigegeben: „Hört sich super an, lass es uns bauen“)
 - Planet 1 im Detail, mit allen Zahlen: `konzept/PLANET1.md`
 - Minispiel im Detail: `konzept/MINISPIEL.md`
-- Stil: `konzept/STIL.md` mit dem Concept Art in drei Richtungen (A Knetwelt, B Comic, C Bilderbuch). **Ercans Entscheidung steht aus**
+- Stil: `konzept/STIL.md`. Von drei Richtungen (A Knetwelt, B Comic, C Bilderbuch) hat Ercan am 27.12.2026 A gewählt: „Ich finde die Knetwelt richtig cool!“ **Probe im Spiel: `?insel=1&knete=1`**, das bisherige Aussehen bleibt Standard, bis ihm die Probe gefällt
 
 ## Was drin ist
 
@@ -62,11 +62,11 @@ Motivations-Bausteine, in dieser Reihenfolge:
 4. Mehr Leben (Namen, Feste, Wetter, Igel): offen. Zu klären: Wie passen Wetter und Igel zu „Pannen statt Strafen“?
 5. Weniger Wartezeit am Anfang: offen
 
-Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: drei Richtungen, je ein Inselbild und ein Blatt mit Pidi, Gebäuden, Natur, Zehnerkiste und Waren. Bilder in `konzept/stil/`, Vergleich und Einschätzung in `konzept/STIL.md`, alles auch in Canva (Design `DAHe8q__TQo`). Bis Ercan entscheidet, werden Pidi, Rakete und die Gebäude nicht neu gezeichnet
+Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: drei Richtungen, je ein Inselbild und ein Blatt mit Pidi, Gebäuden, Natur, Zehnerkiste und Waren. Bilder in `konzept/stil/`, Vergleich und Einschätzung in `konzept/STIL.md`, alles auch in Canva (Design `DAHe8q__TQo`). Ercan hat A gewählt. Die Knetwelt läuft als Probe neben dem alten Aussehen (38 Bilder, Werkzeuge `tools/knete.py` und `tools/knete_teile.py`, zweiter Atlas `assets/bilder/atlas_knete.png`)
 
 ## Nächste Schritte
 
-1. Ercans Stilentscheidung (A, B, C oder eine Mischung), danach die Schritte aus `konzept/STIL.md`
+1. Ercans Urteil zur Probe der Knetwelt (`?insel=1&knete=1`) und zur Frage, ob Pidi Füße behält. Danach die Schritte aus `konzept/STIL.md`
 2. Motivations-Baustein 2: Aufträge von Besuchern am Steg (von Ercan freigegeben, noch nicht gebaut), danach 3 bis 5
 3. Ercans Urteil zu den Wolken abwarten. Mit einem Kind testen (noch nicht geschehen)
 4. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen

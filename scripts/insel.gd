@@ -465,6 +465,7 @@ func _draw() -> void:
 func _male_boden() -> void:
 	var c := _bleinwand
 	var n := Dorf.G
+	var knete := Mal.stil == "knete"
 	for y in n:
 		for x in n:
 			if dorf.ist_land(Vector2i(x, y)): c.draw_colored_polygon(_raute(welt(Vector2(x + .5, y + .5)) + Vector2(0, 20), 1.5), Color(.36, .76, .96))
@@ -473,8 +474,8 @@ func _male_boden() -> void:
 			var f := Vector2i(x, y)
 			if not dorf.ist_land(f): continue
 			var m := welt(Vector2(x + .5, y + .5))
-			if not dorf.ist_land(f + Vector2i(0, 1)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(-FB, 0), m + Vector2(0, FH), m + Vector2(0, FH + 22), m + Vector2(-FB, 22)]), Color(.86, .7, .42))
-			if not dorf.ist_land(f + Vector2i(1, 0)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, FH), m + Vector2(FB, 0), m + Vector2(FB, 22), m + Vector2(0, FH + 22)]), Color(.74, .58, .34))
+			if not dorf.ist_land(f + Vector2i(0, 1)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(-FB, 0), m + Vector2(0, FH), m + Vector2(0, FH + 22), m + Vector2(-FB, 22)]), Color(.9, .77, .5) if knete else Color(.86, .7, .42))
+			if not dorf.ist_land(f + Vector2i(1, 0)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, FH), m + Vector2(FB, 0), m + Vector2(FB, 22), m + Vector2(0, FH + 22)]), Color(.8, .66, .4) if knete else Color(.74, .58, .34))
 	for y in n:
 		for x in n:
 			var f := Vector2i(x, y)
@@ -484,18 +485,42 @@ func _male_boden() -> void:
 				for xx in range(-1, 2):
 					if not dorf.ist_land(f + Vector2i(xx, yy)): ufer = true
 			var farbe := Color(.99, .9, .62) if ufer else (Color(.52, .85, .31) if (x + y) % 2 == 0 else Color(.47, .81, .28))
+			# Knetwelt: eine Wiese wie aus Filz, ohne Schachbrett, mit sanften Flecken
+			if knete: farbe = Color(.96, .86, .58) if ufer else Color(.6, .79, .29).lightened(((x * 7 + y * 13) % 5) * .012)
 			c.draw_colored_polygon(_raute(welt(Vector2(x + .5, y + .5)), 1.01), farbe)
 	# Grasbüschel und Blümchen, immer an denselben Stellen
 	var z := RandomNumberGenerator.new()
 	z.seed = 5
+	if knete:
+		# Filzflecken: helle und dunkle Tupfer, flach gedrückt
+		for i in 700:
+			var f := Vector2(z.randf_range(1, n - 1), z.randf_range(1, n - 1))
+			var gr := z.randf_range(10, 34)
+			var hell := z.randf() < .5
+			if not dorf.ist_land(Vector2i(f.floor())) or not dorf.ist_land(Vector2i((f + Vector2(.4, .4)).floor())) or not dorf.ist_land(Vector2i((f - Vector2(.4, .4)).floor())): continue
+			c.draw_set_transform(welt(f), 0, Vector2(1, .5))
+			c.draw_circle(Vector2.ZERO, gr, Color(1, 1, .55, .07) if hell else Color(.1, .35, .05, .06))
+		c.draw_set_transform(Vector2.ZERO)
 	for i in 150:
 		var f := Vector2(z.randf_range(2, n - 2), z.randf_range(2, n - 2))
 		var art := z.randi_range(0, 5)
 		if not dorf.ist_land(Vector2i(f.floor())): continue
 		var m := welt(f)
+		if knete:
+			# kleine Knetbüschel statt Strichen und Blümchen
+			if art < 2:
+				for k in 3: c.draw_circle(m + Vector2(k * 9 - 9, -3 if k == 1 else 0), 6, Color(.42, .66, .2))
+			continue
 		if art < 3:
 			for k in 3: c.draw_line(m + Vector2(k * 5 - 5, 0), m + Vector2(k * 7 - 7, -9), Color(.33, .68, .2), 3, true)
 		else: Mal.mitte(c, "blume%d" % (art - 2), m, 16)
+	if knete:
+		# Knetwelt: Wege aus einem Stück, ohne Naht zwischen den Feldern
+		for f: Vector2i in dorf.wege: c.draw_colored_polygon(_raute(welt(Vector2(f) + Vector2(.5, .5)) + Vector2(0, 4), 1.0), Color(.78, .66, .36))
+		for f: Vector2i in dorf.wege: c.draw_colored_polygon(_raute(welt(Vector2(f) + Vector2(.5, .5)), 1.0), Color(.94, .84, .52))
+		for f: Vector2i in dorf.wege:
+			for k in 4: c.draw_circle(welt(Vector2(f) + Vector2(.5, .5)) + Vector2(((f.x * 31 + k * 47) % 90) - 45, ((f.y * 17 + k * 29) % 30) - 15), 3.5, Color(.84, .73, .42))
+		return
 	for f: Vector2i in dorf.wege: c.draw_texture_rect(Mal.bild("weg"), Rect2(welt(Vector2(f) + Vector2(.5, .5)) - Vector2(76, 44) * S, Vector2(152, 88) * S), false)
 
 func _licht(f: Vector2i, farbe: Color) -> void:
@@ -604,7 +629,8 @@ func _male_wolken(c: CanvasItem, sicht: Rect2) -> void:
 				var r := (66.0 + h * 1.6) * (1 - fort * .7)
 				var p := m + Vector2((h - 4.5) * 2.2, -30 + sin(zeit * .9 + h * 1.7) * 3.5)
 				if fort > 0: p += ((m - mitte).normalized() * 210 + Vector2(0, -90)) * ease(fort, .5)
-				if lauf == 0: c.draw_texture_rect(rand, Rect2(p - Vector2(r + 6, r + 6), Vector2(r + 6, r + 6) * 2), false, Color(Mal.TINTE, clampf(1 - fort * 4, 0, 1)))
+				if lauf == 0 and Mal.stil == "knete": c.draw_texture_rect(rand, Rect2(p + Vector2(-r, -r + 22), Vector2(r, r) * 2), false, Color(.1, .25, .45, .16 * clampf(1 - fort * 4, 0, 1)))    # Knetwelt: weicher Schatten statt Umriss
+				elif lauf == 0: c.draw_texture_rect(rand, Rect2(p - Vector2(r + 6, r + 6), Vector2(r + 6, r + 6) * 2), false, Color(Mal.TINTE, clampf(1 - fort * 4, 0, 1)))
 				else: c.draw_texture_rect(bausch, Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, 1 - fort))
 	# Schilder: Was liegt darunter, was kostet es? Volle Stücke = schon im Lager
 	var ziel := 0

@@ -1,11 +1,15 @@
 """Packt alle Bilder aus assets/roh/ zugeschnitten in ein einziges Bild: assets/bilder/atlas.png mit atlas.json.
+Für die Knetwelt: python tools/atlas.py assets/roh_knete assets/bilder/atlas_knete
 So zeichnet das Spiel die ganze Insel mit wenigen Aufrufen und ohne leere Ränder. Aufruf: python tools/atlas.py"""
-import glob, json, os
+import glob, json, os, sys
 from PIL import Image
+
+QUELLE = sys.argv[1] if len(sys.argv) > 1 else "assets/roh"
+ZIEL = sys.argv[2] if len(sys.argv) > 2 else "assets/bilder/atlas"
 
 RAND, BREIT = 4, 2048
 teile = []
-for pfad in sorted(glob.glob("assets/roh/*.png")):
+for pfad in sorted(glob.glob(QUELLE + "/*.png")):
     name = os.path.basename(pfad)[:-4]
     bild = Image.open(pfad).convert("RGBA")
     kasten = bild.getbbox()
@@ -26,6 +30,6 @@ for name, bild, kasten, ganz in teile:
     atlas.paste(bild, orte[name])
     # [x, y, b, h im Atlas, Rand links, Rand oben, ganze Breite, ganze Höhe]
     daten[name] = [orte[name][0], orte[name][1], bild.width, bild.height, kasten[0], kasten[1], ganz[0], ganz[1]]
-atlas.save("assets/bilder/atlas.png")
-json.dump(daten, open("assets/bilder/atlas.json", "w"), separators=(",", ":"))
+atlas.save(ZIEL + ".png")
+json.dump(daten, open(ZIEL + ".json", "w"), separators=(",", ":"))
 print(len(teile), "Bilder,", atlas.size, "genutzt bis Zeile", y + zeile)

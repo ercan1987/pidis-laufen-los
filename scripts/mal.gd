@@ -21,10 +21,29 @@ static func _zurueck(c: CanvasItem) -> void: c.draw_set_transform_matrix(basis)
 
 static var _atlas: Texture2D
 static var _orte: Dictionary = {}
+## Probe der Knetwelt (Adresse mit ?knete=1): Was es dort schon gibt, kommt aus einem zweiten Atlas, der Rest wie bisher
+static var stil := ""
+static var _atlas_knete: Texture2D
+static var _orte_knete: Dictionary = {}
+
+static func _aus_atlas(atlas: Texture2D, o: Array) -> AtlasTexture:
+	var a := AtlasTexture.new()
+	a.atlas = atlas
+	a.region = Rect2(o[0], o[1], o[2], o[3])
+	a.margin = Rect2(o[4], o[5], o[6] - o[2], o[7] - o[3])
+	a.filter_clip = true
+	return a
 
 ## Fast alle Bilder liegen zugeschnitten in einem Atlas (tools/atlas.py), der Rest als einzelne Datei
 static func bild(n: String) -> Texture2D:
 	if _bilder.has(n): return _bilder[n]
+	if stil == "knete":
+		if not _atlas_knete:
+			_atlas_knete = load("res://assets/bilder/atlas_knete.png")
+			_orte_knete = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/atlas_knete.json"))
+		if _orte_knete.has(n):
+			_bilder[n] = _aus_atlas(_atlas_knete, _orte_knete[n])
+			return _bilder[n]
 	if not _atlas:
 		_atlas = load("res://assets/bilder/atlas.png")
 		_orte = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/atlas.json"))

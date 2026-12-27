@@ -14,6 +14,7 @@ func _ready() -> void:
 	add_child(_decke)
 	_passe()
 	Level.lade()
+	if _adresse("knete") > 0: Mal.stil = "knete"
 	if _adresse("insel") > 0: zeige_insel()
 	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)
 	elif _adresse("lauf") > 0: zeige_lauf(_adresse("lauf"))
