@@ -54,6 +54,14 @@ Die Zeichnung wird vermessen und in Knete nachgebaut, nichts mehr nach Augenmaß
 - Bilder: Körper in 7 Fassungen (offen, Blinzeln halb und zu, Blick links, rechts, hoch, von hinten), 2 Fäuste, Schatten
 - Prüfbild: Zeichnung halb durchsichtig über das Modell gelegt (auf der Tafel `stil/messlatte/messlatte.jpg`, „Übereinandergelegt“). Umriss, Augen, Pupillen, Brauen und Mund decken sich. Unten ist das Modell etwas runder, weil die Kamera 14° von oben schaut
 
+### Ercans Entscheidung am 28.12.2026: Die vierte Fassung bleibt
+
+Zur vierten Fassung hatte er vier Punkte genannt (hinteres Auge nicht ganz rund, Wölbung nach innen rechts unten, Rückseite mit anderer Form, Hände merkwürdig: nur Daumen und Faust). Die Umsetzung davon (Commit `3a0056d`: Auge ganz vor der Haut, rechter Rand ohne Delle, Rückseite als Körper ohne Gesicht, runder Fäustling mit herausgewachsenem Daumen) hat er gesehen und abgelehnt: **„Nein, lass uns wieder zurück auf diese Version“**, mit einem Bild der vierten Fassung.
+
+- Stand ist deshalb wieder die vierte Fassung, wie oben beschrieben (Commit `758b08c`): Fäuste mit Fingerrillen und Daumen, Rückseite als gedrehter Körper, Umriss wie gemessen
+- Der abgelehnte Versuch ist mit `git revert` zurückgenommen und bleibt im Verlauf nachlesbar. **Nicht noch einmal so bauen**, ohne dass Ercan es ausdrücklich will
+- Ob einzelne der vier Punkte doch noch gewünscht sind, ist offen
+
 Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht) und die Form der Faust (nach dem Knet-Blatt).
 
 ## Was in der zweiten Fassung anders ist
