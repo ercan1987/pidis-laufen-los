@@ -46,6 +46,9 @@ var _start := Vector2.ZERO
 var _kam0 := Vector2.ZERO
 var _sicher := 0.0
 var _erstes := true
+var sperrt := false                 # Vorschau würde ein Gebäude zubauen
+var _passt_schluessel: Array = []
+var _passt_wert := false
 var _stau := false                  # Lager voll? Nur dann zeigen Hütten ihr Kisten-Schild
 var _stau_uhr := 0.0
 
@@ -318,7 +321,14 @@ func ende(p: Vector2) -> void:
 ## Passt das Gebäude auf das Vorschaufeld?
 func passt() -> bool:
 	if vorschau.x < 0: return false
-	return dorf.kann_bauen(bautyp, vorschau, gewaehlt as Dorf.Bau if modus == "versetzen" else null)
+	var schluessel := [modus, bautyp, vorschau, dorf.bauten.size()]
+	if schluessel != _passt_schluessel:
+		_passt_schluessel = schluessel
+		var ausser: Dorf.Bau = gewaehlt as Dorf.Bau if modus == "versetzen" else null
+		var frei := dorf.kann_bauen(bautyp, vorschau, ausser)
+		sperrt = frei and dorf.sperrt(bautyp, vorschau, ausser)
+		_passt_wert = frei and not sperrt
+	return _passt_wert
 
 func bestaetige() -> void:
 	if not passt(): return
@@ -569,6 +579,10 @@ func _male_zeichen(c: CanvasItem, b: Dorf.Bau) -> void:
 				Mal.schreib(c, "?", p + Vector2(0, -25), 30, Mal.ROT, 6)
 			"voll": Mal.mitte(c, "z_kiste", p + Vector2(0, -25), 34)
 			"aus": Mal.schreib(c, "Zz", p + Vector2(0, -25), 26, Mal.BLAU)
+			"zu":
+				# zugebaut: Weg mit Fragezeichen
+				c.draw_texture_rect(Mal.bild("weg"), Rect2(p + Vector2(-22, -36), Vector2(44, 25)), false)
+				Mal.schreib(c, "?", p + Vector2(0, -26), 30, Mal.ROT, 6)
 			"fern":
 				Mal.mitte(c, "d_" + str(Daten.BAUTEN[b.typ].sammelt[0]), p + Vector2(0, -25), 34, Color(1, 1, 1, .4))
 				Mal.schreib(c, "?", p + Vector2(0, -25), 30, Mal.ROT, 6)

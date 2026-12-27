@@ -8,7 +8,7 @@ const FRUCHT: Array[String] = ["apfel", "beere"]
 
 ## Vorkommen: wachsen nach, zeigen ihre Stücke
 const NATUR := {
-	apfelbaum = {name = "Apfelbaum", gibt = "apfel", voll = 5, wachsen = 12.0},
+	apfelbaum = {name = "Apfelbaum", gibt = "apfel", voll = 5, wachsen = 9.0},
 	busch = {name = "Beerenbusch", gibt = "beere", voll = 3, wachsen = 14.0},
 	wiese = {name = "Blumenwiese", gibt = "blume", voll = 2, wachsen = 18.0},
 	tanne = {name = "Tanne", gibt = "stamm", voll = 4, wachsen = 11.0},

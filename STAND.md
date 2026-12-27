@@ -40,7 +40,16 @@ Schon umgesetzt:
 - Weniger Schilder: Zehnerkisten an Hütten nur aus der Nähe, Kisten-Schild nur bei echtem Stau
 - Überblick-Knopf (Häuschen) holt das ganze Dorf ins Bild
 
-Vorgeschlagen, noch nicht entschieden:
+Fehler vom 27.12.2026 („Obwohl es genug Äpfel gibt, werden sie nicht geliefert“, Backstube ohne Apfel), behoben:
+- Ursache nachgestellt: Bei knappen Äpfeln nahmen Häuser und die zuerst gebaute Werkstatt alles, die Backstube bekam nie einen Apfel (10 Minuten Test: 14 Saft, 0 Kuchen). Dazu zeigten die Hüttenbilder gemalte Äpfel, die es nicht gab
+- Jetzt: Häuser bekommen zuerst nur, was für die nächste Mahlzeit fehlt, und nehmen die Frucht, von der mehr da ist. Werkstätten werden nach Füllstand bedient, die leerste zuerst. Apfelbäume wachsen schneller nach (9 statt 12 Sekunden). Gleicher Test: 18 Saft, 20 Kuchen
+- Zugebaute Gebäude halten niemanden mehr auf, zeigen ein Schild und lassen sich nicht mehr versehentlich zubauen (`Dorf.sperrt`)
+- Tipp unter dem Wunsch, wenn einer Werkstatt eine Zutat fehlt und im Dorf keine mehr liegt
+- Gemalte Vorräte an den Hütten entfernt: Was an einer Hütte liegt, zeigt nur noch die Zehnerkiste
+
+Entschieden von Ercan (27.12.2026): Alle Motivations-Bausteine bauen, nacheinander. Vor einer Stilrichtung braucht es ein Concept Art „mit allem Drum und Dran“.
+
+Vorgeschlagen:
 - Stil: ein fester Stil für alles. Offen ist, ob Pidi und Rakete (Ercans Zeichnungen, feinere Linien) an die dicken Umrisse angepasst werden oder umgekehrt
 - Motivation, in dieser Reihenfolge: (1) Insel liegt unter Wolken und wird Stück für Stück aufgedeckt, (2) Aufträge von Besuchern am Steg mit Belohnung, (3) Dorfstufen mit Geschenken, (4) mehr Leben: Namen, Feste, Wetter, Igel, (5) weniger Wartezeit am Anfang
 

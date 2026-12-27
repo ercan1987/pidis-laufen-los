@@ -121,6 +121,64 @@ func _regeln() -> void:
 	var hh := d.baue("holz", c + Vector2i(-2, -4))
 	for i in 900: d.tick(.1)
 	pruef(hh.fertig and hh.arbeiter != null and d.vorrat("stamm") > 0 and d._besetzt("sammler") == 1, "Holzhütte rettet das Dorf: fertig %s, Pidi %s, %d Stämme" % [hh.fertig, hh.arbeiter != null, d.vorrat("stamm")])
+	# Fehler vom 27.12.2026: Äpfel sind knapp, die Saftpresse steht vor der Backstube. Früher bekam die Backstube nie einen Apfel
+	d = Dorf.new()
+	d.wunsch = 29
+	d._schalte_frei()
+	d.kapsel.lager = {stamm = 10, stein = 10, brett = 10}
+	var gebaut := {}
+	for e: Array in [["sammler", Vector2i(3, 0)], ["brunnen", Vector2i(0, 3)], ["saft", Vector2i(-3, 0)], ["back", Vector2i(0, -3)], ["haus", Vector2i(3, 3)], ["haus", Vector2i(-3, 3)], ["haus", Vector2i(-3, -3)], ["haus", Vector2i(-5, 1)], ["haus", Vector2i(1, 5)]]:
+		var f: Vector2i = c + e[1]
+		while not d.kann_bauen(e[0], f) or d.sperrt(e[0], f): f += Vector2i(1, 0)
+		var b := d.baue(e[0], f)
+		b.fertig = true
+		b.baustelle = false
+		gebaut[e[0]] = b
+	var baeume := 0
+	for o in d.natur.duplicate():
+		if o.typ != "apfelbaum": continue
+		baeume += 1
+		if baeume > 2:
+			d.natur.erase(o)
+			d.belegt.erase(o.feld)
+	var kuchen := 0
+	var saft := 0
+	var hunger := 0
+	for i in 6000:
+		d.tick(.1)
+		if i % 50 == 0: gebaut.back.rein["beere"] = 6      # Beeren sind hier nie das Problem
+		for e in d.ereignisse:
+			if str(e.art) == "werk" and e.bau.typ == "back": kuchen += 1
+			if str(e.art) == "werk" and e.bau.typ == "saft": saft += 1
+			if str(e.art) == "hunger": hunger += 1
+		d.ereignisse.clear()
+	pruef(kuchen >= 5 and saft >= 5, "Knappe Äpfel: %d Kuchen und %d Saft in 10 Minuten" % [kuchen, saft])
+	print("Knappe Äpfel (2 Bäume, 13 Pidis): %d Saft, %d Kuchen, %d mal Hunger in 10 Minuten" % [saft, kuchen, hunger])
+	# Zubauen: Das vierte Gebäude um eine Hütte herum wird nicht erlaubt
+	d = Dorf.new()
+	d.wunsch = 29
+	d._schalte_frei()
+	var m := Vector2i(-1, -1)
+	for y in range(3, Dorf.G - 3):
+		for x in range(3, Dorf.G - 3):
+			var frei := true
+			for yy in range(-2, 3):
+				for xx in range(-2, 3):
+					if not d.ist_land(Vector2i(x + xx, y + yy)) or d.belegt.has(Vector2i(x + xx, y + yy)): frei = false
+			if frei and m.x < 0: m = Vector2i(x, y)
+	h = d.baue("sammler", m)
+	pruef(d.baue("bank", m + Vector2i(1, 0)) != null and d.baue("bank", m + Vector2i(-1, 0)) != null and d.baue("bank", m + Vector2i(0, 1)) != null, "Drei Bänke um die Hütte gehen")
+	pruef(d.sperrt("bank", m + Vector2i(0, -1)) and d.baue("bank", m + Vector2i(0, -1)) == null, "Die vierte Bank würde die Hütte zubauen und wird abgelehnt")
+	pruef(d.sorge(h) == "", "Hütte ist noch erreichbar")
+	# Ein zugebautes Gebäude aus einem alten Spielstand meldet sich und hält die Träger nicht auf
+	d._neuer_bau("bank", m + Vector2i(0, -1))
+	h.fertig = true
+	h.baustelle = false
+	h.lager = {apfel = 10}
+	pruef(d.sorge(h) == "zu", "Zugebaute Hütte meldet: %s" % d.sorge(h))
+	var zweite := d.baue("holz", m + Vector2i(3, 3))
+	for i in 900: d.tick(.1)
+	pruef(zweite != null and zweite.fertig and int(h.lager.get("apfel", 0)) == 10, "Träger lassen die zugebaute Hütte links liegen und bauen woanders weiter")
 	# Ohne Essen zieht niemand ein, und Hunger macht langsam, aber niemand verschwindet
 	d = Dorf.new()
 	d.wunsch = 3

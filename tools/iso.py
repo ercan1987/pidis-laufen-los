@@ -250,13 +250,10 @@ def bilder_bauten():
     f.write_to_png(Z + "b_haus3.png")
     # Sammelhütten
     f, x = neu(); haus(x, gruen, a=.24, e=.8, z=40, gh=72, emblem=apfel)
-    oval(x, -34, 22, 16, 9, HOLZ, 3)
-    for a in (-40, -32, -26): kreis(x, a, 17, 5.5, (.93, .16, .18), 2)
     f.write_to_png(Z + "b_sammler.png")
     f, x = neu(); haus(x, braun, a=.24, e=.8, z=40, gh=72, emblem=stamm)
-    for a, b in ((-42, 22), (-28, 22), (-35, 12)): oval(x, a, b, 8, 8, HOLZ_H, 3); oval(x, a, b, 3, 3, HOLZ, 0)
     f.write_to_png(Z + "b_holz.png")
-    f, x = neu(); haus(x, grau, wand=(.9, .9, .92), a=.24, e=.8, z=40, gh=72, emblem=stein); stein(x, -36, 18, .7); stein(x, -22, 24, .5)
+    f, x = neu(); haus(x, grau, wand=(.9, .9, .92), a=.24, e=.8, z=40, gh=72, emblem=stein)
     f.write_to_png(Z + "b_stein.png")
     # Brunnen
     f, x = neu(); schatten(x, 6, 6, 44)

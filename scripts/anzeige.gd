@@ -3,7 +3,7 @@ extends Node2D
 ## Leisten und Tafeln über der Insel: Vorrat, Wunsch, Baumenü, Auskunft zum gewählten Gebäude
 
 const WARE: Array[String] = ["apfel", "beere", "blume", "stamm", "stein", "brett", "saft", "kuchen"]
-const SORGEN := {pidi = "Hier fehlt ein Pidi", voll = "Die Kiste ist voll", leer = "Zutaten fehlen", aus = "Pause", fern = "Hier gibt es nichts zu sammeln"}
+const SORGEN := {pidi = "Hier fehlt ein Pidi", voll = "Die Kiste ist voll", leer = "Zutaten fehlen", aus = "Pause", fern = "Hier gibt es nichts zu sammeln", zu = "Zugebaut: Kein Pidi kommt hierher"}
 var insel: Insel
 var dorf: Dorf:
 	get: return insel.dorf
@@ -210,17 +210,25 @@ func _tipp() -> Array:
 	var voll := false
 	var pidi := false
 	var hunger := false
+	var knapp: Array = []
 	for b in dorf.bauten:
 		var so := dorf.sorge(b)
 		if so == "voll": voll = true
 		if so == "pidi": pidi = true
+		if so == "zu": return ["weg", "Ein Gebäude ist zugebaut. Versetze es!"]
 		if so == "fern": return ["z_schaufel", "Eine Hütte findet nichts. Versetze sie!"]
+		if so == "leer" and knapp.is_empty():
+			# Einer Werkstatt fehlt eine Zutat, und im ganzen Dorf ist keine mehr da
+			for d: String in Daten.BAUTEN[b.typ].rein:
+				if int(b.rein.get(d, 0)) >= int(Daten.BAUTEN[b.typ].rein[d]): continue
+				if d == "wasser" and dorf.zahl_bauten("brunnen") == 0: knapp = ["d_wasser", "Wasser fehlt. Baue einen Brunnen!"]
+				elif d != "wasser" and dorf.vorrat(d) == 0: knapp = ["d_" + d, "%s fehlen. Sammle mehr davon!" % Daten.DING_NAME[d]]
 		if b.hungrig: hunger = true
 	if hunger: return ["d_apfel", "Die Pidis haben Hunger. Sammle mehr Früchte!"]
 	if voll and dorf.stau() and dorf.frei.has("lager"): return ["z_kiste", "Das Lager ist voll. Baue noch ein Lager!"]
 	if pidi and dorf.frei.has("haus"): return ["pidi", "Es fehlen Pidis. Baue ein Haus!"]
 	if pidi: return ["pidi", "Es fehlen Pidis. Tippe auf eine Hütte: Pause"]
-	return []
+	return knapp
 
 func _male_wunsch() -> void:
 	var s := insel
@@ -313,6 +321,7 @@ func _male_bauleiste() -> void:
 	var tipp := "Male den Weg mit dem Finger"
 	if s.modus != "weg":
 		tipp = "Tippe auf einen Platz" if s.vorschau.x < 0 else ("Schieb es hin. Der Haken baut." if s.passt() else "Kein Platz. Nimm ein helles Feld.")
+		if s.vorschau.x >= 0 and not s.passt() and s.sperrt: tipp = "Hier würde etwas zugebaut."
 		if s.passt() and Daten.BAUTEN[s.bautyp].has("sammelt") and dorf.natur_in_reichweite(s.vorschau, s.bautyp).is_empty(): tipp = "Hier wächst nichts zum Sammeln"
 		var m := s.male_knopf(self, "ok", Mal.GRUEN if s.passt() else Color(.78, .78, .76), 22)
 		_male_haken(m, 20)

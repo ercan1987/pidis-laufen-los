@@ -75,6 +75,8 @@ var gesehen := {}              # Dinge, die schon einmal im Lager lagen
 var ereignisse: Array[Dictionary] = []
 var _naechste := 1
 var _takt := 0.0
+var gebiet := {}                # Vector2i -> Nummer des zusammenhängenden begehbaren Gebiets
+var _gebiet_alt := true
 var _zufall := RandomNumberGenerator.new()
 
 
@@ -137,6 +139,76 @@ func _hain(typ: String, mitte: Vector2i, zahl: int, streu: int) -> void:
 		belegt[f] = o
 		netz.set_point_solid(f, true)
 		gesetzt += 1
+
+
+# ---------- Gebiete: Was ist zu Fuß erreichbar? ----------
+## Nummeriert alle zusammenhängenden begehbaren Flächen. Ein zugebautes Gebäude hat kein Nachbarfeld im Gebiet der Kapsel
+func _gebiete() -> void:
+	gebiet.clear()
+	var nr := 0
+	for y in G:
+		for x in G:
+			var s := Vector2i(x, y)
+			if gebiet.has(s) or not ist_land(s) or belegt.has(s): continue
+			nr += 1
+			var offene: Array[Vector2i] = [s]
+			gebiet[s] = nr
+			while not offene.is_empty():
+				var c: Vector2i = offene.pop_back()
+				for n in NACHBARN:
+					var k := c + n
+					if gebiet.has(k) or not ist_land(k) or belegt.has(k): continue
+					gebiet[k] = nr
+					offene.append(k)
+	_gebiet_alt = false
+
+func gebiet_bei(pos: Vector2) -> int:
+	if _gebiet_alt: _gebiete()
+	return int(gebiet.get(Vector2i(pos.floor()), 0))
+
+func hat_zugang(ziel: Array[Vector2i], nr: int) -> bool:
+	if _gebiet_alt: _gebiete()
+	if nr <= 0: return false
+	for f in ziel:
+		for n in NACHBARN:
+			if int(gebiet.get(f + n, 0)) == nr: return true
+	return false
+
+## Das Gebiet, in dem die Kapsel steht: Von dort kommen alle Pidis
+func hauptgebiet() -> int:
+	if _gebiet_alt: _gebiete()
+	for f in felder(kapsel):
+		for n in NACHBARN:
+			if gebiet.has(f + n): return int(gebiet[f + n])
+	return 0
+
+## Wie viele Gebäude sind zugebaut, also von der Kapsel aus nicht mehr zu erreichen?
+func zugebaut() -> int:
+	var nr := hauptgebiet()
+	var n := 0
+	for b in bauten:
+		if not hat_zugang(felder(b), nr): n += 1
+	return n
+
+## Würde ein Gebäude auf diesem Feld sich selbst oder ein anderes zubauen?
+func sperrt(typ: String, f: Vector2i, ausser: Bau = null) -> bool:
+	if typ == "weg": return false
+	var vorher := zugebaut()
+	var alt := {}
+	if ausser:
+		for k in felder(ausser):
+			alt[k] = belegt[k]
+			belegt.erase(k)
+	var probe := Bau.new()
+	probe.typ = typ
+	probe.feld = f
+	for k in felder(probe): belegt[k] = ausser if ausser else probe
+	_gebiet_alt = true
+	var nachher := zugebaut() + (0 if ausser or hat_zugang(felder(probe), hauptgebiet()) else 1)
+	for k in felder(probe): belegt.erase(k)
+	for k: Vector2i in alt: belegt[k] = alt[k]
+	_gebiet_alt = true
+	return nachher > vorher
 
 
 # ---------- Auskunft ----------
@@ -273,8 +345,9 @@ func schmuck_nah(b: Bau) -> bool:
 		if s.fertig and Daten.BAUTEN[s.typ].has("schmuck") and (s.feld - b.feld).length() <= 2.9: return true
 	return false
 
-## Warum ein Gebäude gerade nichts tut: "" oder pidi, voll, leer, aus, fern (nichts zu sammeln in Reichweite)
+## Warum ein Gebäude gerade nichts tut: "" oder zu (zugebaut), pidi, voll, leer, aus, fern (nichts zu sammeln in Reichweite)
 func sorge(b: Bau) -> String:
+	if not hat_zugang(felder(b), hauptgebiet()): return "zu"
 	if not b.fertig: return ""
 	if not b.an: return "aus"
 	if braucht_pidi(b) and not b.arbeiter: return "pidi"
@@ -304,7 +377,7 @@ func kann_bauen(typ: String, f: Vector2i, ausser: Bau = null) -> bool:
 	return true
 
 func baue(typ: String, f: Vector2i) -> Bau:
-	if not frei.has(typ) or not kann_bauen(typ, f): return null
+	if not frei.has(typ) or not kann_bauen(typ, f) or sperrt(typ, f): return null
 	if typ == "weg":
 		if wege.has(f): return null
 		wege[f] = true
@@ -339,6 +412,7 @@ func _neuer_bau(typ: String, f: Vector2i) -> Bau:
 	return b
 
 func _belege(b: Bau, an: bool) -> void:
+	_gebiet_alt = true
 	for k in felder(b):
 		if an:
 			belegt[k] = b
@@ -381,7 +455,7 @@ func schalte(b: Bau) -> void:
 	if not b.an and b.arbeiter: _entlasse(b)
 
 func versetze(b: Bau, f: Vector2i) -> bool:
-	if not kann_bauen(b.typ, f, b): return false
+	if not kann_bauen(b.typ, f, b) or sperrt(b.typ, f, b): return false
 	_belege(b, false)
 	b.feld = f
 	_belege(b, true)
@@ -565,7 +639,7 @@ func _neuer_pidi(heim: Bau) -> Pidi:
 func _teile_arbeit() -> void:
 	var offene: Array[Bau] = []
 	for b in bauten:
-		if braucht_pidi(b) and b.fertig and b.an and not b.arbeiter: offene.append(b)
+		if braucht_pidi(b) and b.fertig and b.an and not b.arbeiter and hat_zugang(felder(b), hauptgebiet()): offene.append(b)
 	var rang := {holz = 0, sammler = 1, stein = 2}
 	offene.sort_custom(func(a: Bau, b: Bau) -> bool: return int(rang.get(a.typ, 3)) * 10000 + a.id < int(rang.get(b.typ, 3)) * 10000 + b.id)
 	for b in offene:
@@ -581,7 +655,7 @@ func _teile_arbeit() -> void:
 		var bester: Pidi
 		var bd := INF
 		for p in pidis:
-			if p.arbeit or p.zahl > 0 or p.tat == "baue" or p.tat == "zum_bau": continue
+			if p.arbeit or p.zahl > 0 or p.tat == "baue" or p.tat == "zum_bau" or not hat_zugang(felder(b), gebiet_bei(p.pos)): continue
 			var d := p.pos.distance_to(mitte(b)) + (0.0 if p.tat == "frei" or p.tat == "schlendern" else 50.0)
 			if d < bd:
 				bd = d
@@ -656,7 +730,7 @@ func _pidi_tick(p: Pidi, dt: float) -> void:
 			var beste: Natur
 			var bw := -INF
 			for o in natur_in_reichweite(p.arbeit.feld, p.arbeit.typ):
-				if o.stueck <= 0 or int(p.arbeit.lager.get(Daten.NATUR[o.typ].gibt, 0)) >= KISTE: continue
+				if o.stueck <= 0 or int(p.arbeit.lager.get(Daten.NATUR[o.typ].gibt, 0)) >= KISTE or not hat_zugang(felder_ab(o.feld, 1), gebiet_bei(p.pos)): continue
 				var w := mini(o.stueck, TRAGEN) * 3.0 - Vector2(o.feld - p.arbeit.feld).length()
 				if w > bw:
 					bw = w
@@ -820,10 +894,15 @@ func _gib_ab(p: Pidi) -> void:
 
 # ---------- Aufträge für freie Pidis ----------
 func _suche_auftrag(p: Pidi) -> bool:
-	return _auftrag_essen(p) or _auftrag_hammer(p) or _auftrag_bau(p) or _auftrag_werk(p) or _auftrag_raeumen(p)
+	# Erst wer heute sonst hungert, dann bauen und Werkstätten, zuletzt Körbe für morgen auffüllen und aufräumen.
+	# So essen die Häuser den Werkstätten nicht alles weg
+	return _auftrag_essen(p, true) or _auftrag_hammer(p) or _auftrag_bau(p) or _auftrag_werk(p) or _auftrag_essen(p, false) or _auftrag_raeumen(p)
 
 ## Schickt den Pidi zur nächsten Quelle für eines der Dinge und dann zum Ziel
 func _liefere(p: Pidi, ziel: Bau, dinge: Array, menge: int) -> bool:
+	# Nur Quellen und Ziele, zu denen dieser Pidi auch hinkommt. Ein zugebautes Gebäude hält sonst alle auf
+	var nr := gebiet_bei(p.pos)
+	if not hat_zugang(felder(ziel), nr): return false
 	var beste: Bau
 	var bding := ""
 	var bd := INF
@@ -832,7 +911,7 @@ func _liefere(p: Pidi, ziel: Bau, dinge: Array, menge: int) -> bool:
 		for d: String in dinge:
 			if offen(q, d) <= 0: continue
 			var s := p.pos.distance_to(mitte(q)) + mitte(q).distance_to(mitte(ziel))
-			if s < bd:
+			if s < bd and hat_zugang(felder(q), nr):
 				bd = s
 				beste = q
 				bding = d
@@ -849,20 +928,26 @@ func _liefere(p: Pidi, ziel: Bau, dinge: Array, menge: int) -> bool:
 	_abbruch(p)
 	return false
 
-func _auftrag_essen(p: Pidi) -> bool:
-	var liste: Array = []      # [dringend, Haus, Dinge, Menge]
+## dringend = true: nur Häuser, deren Korb nicht für die nächste Mahlzeit reicht. false: Körbe für den Tag danach auffüllen
+func _auftrag_essen(p: Pidi, dringend: bool) -> bool:
+	var liste: Array = []      # [Dringlichkeit, Haus, Dinge, Menge]
 	for b in bauten:
 		if not ist_haus(b) or not b.fertig or b == kapsel: continue
 		var soll := korb_soll(b)
+		var heute := mahlzeit(b, mini(b.bewohner + 1, plaetze(b)))
 		for art: String in soll:
-			var dinge: Array = Daten.FRUCHT if art == "frucht" else [art]
+			var dinge: Array = Daten.FRUCHT.duplicate() if art == "frucht" else [art]
+			# Von der Frucht nehmen, von der mehr da ist: Die knappe bleibt für die Werkstätten
+			if art == "frucht" and vorrat("beere") > vorrat("apfel"): dinge.reverse()
 			var hat := im_korb(b, art)
 			for d: String in dinge: hat += int(b.unterwegs.get(d, 0))
-			var fehlt := int(soll[art]) - hat
+			var grenze := int(heute.get(art, 0)) if dringend else int(soll[art])
+			var fehlt := grenze - hat
 			if fehlt > 0: liste.append([fehlt + (100 if b.hungrig else 0) + (50 if hat == 0 else 0), b, dinge, fehlt])
 	liste.sort_custom(func(a: Array, b: Array) -> bool: return a[0] > b[0])
 	for e: Array in liste:
-		if _liefere(p, e[1], e[2], e[3]): return true
+		for d: String in e[2]:
+			if _liefere(p, e[1], [d], e[3]): return true
 	return false
 
 func _auftrag_bau(p: Pidi) -> bool:
@@ -879,7 +964,7 @@ func _auftrag_bau(p: Pidi) -> bool:
 
 func _auftrag_hammer(p: Pidi) -> bool:
 	for b in bauten:
-		if not b.baustelle or b.bauer or not material_da(b): continue
+		if not b.baustelle or b.bauer or not material_da(b) or not hat_zugang(felder(b), gebiet_bei(p.pos)): continue
 		p.zu = b
 		p.tat = "zum_bau"
 		b.bauer = p
@@ -887,13 +972,19 @@ func _auftrag_hammer(p: Pidi) -> bool:
 		_abbruch(p)
 	return false
 
+## Zutaten für die Werkstätten. Die leerste zuerst: So bekommt jede etwas ab, auch wenn eine Zutat knapp ist
 func _auftrag_werk(p: Pidi) -> bool:
+	var liste: Array = []      # [Füllstand, Werkstatt, Ding, Menge]
 	for b in bauten:
 		if not ist_werk(b) or not b.fertig or not b.an: continue
 		var r: Dictionary = Daten.BAUTEN[b.typ].rein
 		for d: String in r:
-			var fehlt := int(r[d]) * 2 - int(b.rein.get(d, 0)) - int(b.unterwegs.get(d, 0))
-			if fehlt > 0 and _liefere(p, b, [d], fehlt): return true
+			var hat := int(b.rein.get(d, 0)) + int(b.unterwegs.get(d, 0))
+			var fehlt := int(r[d]) * 2 - hat
+			if fehlt > 0: liste.append([hat / float(int(r[d]) * 2) + _zufall.randf() * .01, b, d, fehlt])
+	liste.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	for e: Array in liste:
+		if _liefere(p, e[1], [e[2]], e[3]): return true
 	return false
 
 ## Fertige Ware aus Hütten und Werkstätten ins nächste Lager tragen
@@ -901,8 +992,9 @@ func _auftrag_raeumen(p: Pidi) -> bool:
 	var beste: Bau
 	var bding := ""
 	var bn := 0
+	var nr := gebiet_bei(p.pos)
 	for q in bauten:
-		if not q.fertig or ist_lager(q) or Daten.BAUTEN[q.typ].has("quelle"): continue
+		if not q.fertig or ist_lager(q) or Daten.BAUTEN[q.typ].has("quelle") or not hat_zugang(felder(q), nr): continue
 		for d: String in q.lager:
 			var n := offen(q, d)
 			if n > bn and GRENZE - vorrat(d) - _kommt_ins_lager(d) > 0 and _lager_fuer(q, d):
@@ -926,8 +1018,9 @@ func _auftrag_raeumen(p: Pidi) -> bool:
 func _lager_fuer(von: Bau, ding: String) -> Bau:
 	var ziel: Bau
 	var zd := INF
+	var nr := hauptgebiet()
 	for l in bauten:
-		if not ist_lager(l) or not l.fertig or platz(l, ding) <= 0: continue
+		if not ist_lager(l) or not l.fertig or platz(l, ding) <= 0 or not hat_zugang(felder(l), nr): continue
 		var s := mitte(von).distance_to(mitte(l))
 		if s < zd:
 			zd = s
@@ -989,7 +1082,8 @@ func sichern() -> Dictionary:
 		var l := b.lager.duplicate()
 		if b.arbeiter and b.arbeiter.zahl > 0: l[b.arbeiter.ding] = int(l.get(b.arbeiter.ding, 0)) + b.arbeiter.zahl
 		if b == kapsel:
-			for k: String in hand: l[k] = int(l.get(k, 0)) + int(hand[k])
+			# nur so viel, wie in die Kiste der Kapsel und ins Dorf passt
+			for k: String in hand: l[k] = int(l.get(k, 0)) + clampi(int(hand[k]), 0, mini(KISTE - int(l.get(k, 0)), GRENZE - vorrat(k)))
 		d.bauten.append({typ = b.typ, x = b.feld.x, y = b.feld.y, stufe = b.stufe, fertig = b.fertig, baustelle = b.baustelle, geliefert = b.geliefert, lager = l, rein = b.rein, bewohner = b.bewohner, hungrig = b.hungrig, an = b.an, betankt = b.betankt})
 	return d
 
