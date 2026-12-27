@@ -1,6 +1,8 @@
 # Stil: Concept Art in drei Richtungen, Probe der Knetwelt
 
-Stand 27.12.2026. **Ercan hat sich für A, die Knetwelt, ausgesprochen** („Ich finde die Knetwelt richtig cool!“). Seitdem gibt es eine Probe im echten Spiel, zum Umschalten neben dem bisherigen Aussehen. Das ganze Spiel wird erst umgestellt, wenn ihm die Probe gefällt.
+Stand 27.12.2026. **Ercan hat sich für A, die Knetwelt, ausgesprochen** („Ich finde die Knetwelt richtig cool!“). Seitdem gibt es eine Probe im echten Spiel, zum Umschalten neben dem bisherigen Aussehen.
+
+**Die Probe hat Ercan nicht überzeugt:** zu niedrig aufgelöst, weißer Rand, Messlatte ist Clash of Clans, Pidi ohne Beine und schön animiert, Bedienung überladen. Er will erst eine vollständige Analyse, bevor weitergebaut wird. Die steht in `KNETWELT_ANALYSE.md` (Ursachen gemessen, drei Wege, Empfehlung: 3D-Modelle zu Bildern rendern). Der Herstellweg unten (Ausschneiden aus erzeugten Blättern) ist damit überholt und nur noch für die Probe von Belang.
 
 ## Probe der Knetwelt im Spiel
 
@@ -9,7 +11,7 @@ Stand 27.12.2026. **Ercan hat sich für A, die Knetwelt, ausgesprochen** („Ich
 - In Knete sind 38 Bilder: Pidi und Pidi im Raumanzug, Landekapsel, Haus in drei Stufen, Baustelle, Sammelhütte, Holzhütte, Steinhütte, Lager, Säge, Brunnen, Saftpresse, Backstube, Bank, Laterne, Blumenbeet, Apfelbaum, Tanne, Felsen, Beerenbusch, Blumenwiese, Teich, Geschenk, alle neun Waren, Stern und Hammer. Dazu Wiese ohne Schachbrett, Wege aus einem Stück, Wolken ohne Umriss
 - Noch im alten Aussehen: Baumhaus, Startrampe, Rakete, große Baustelle, Pidi mit Helm (zeigt den normalen Knet-Pidi), Leisten, Tafeln und Knöpfe, Planetenkarte, Minispiel
 - Die Stücke zum Zählen (Äpfel am Baum, Stämme an der Tanne) zeichnet weiter das Programm, jede Zahl stimmt
-- Offen, für Ercan: Pidi hat auf dem Knet-Blatt kleine Füße bekommen. Bleiben sie, oder soll Pidi wie im Original ohne Füße sein?
+- Entschieden von Ercan (27.12.2026): Pidi hat keine Beine. Die Probe zeigt ihn noch mit Füßen
 - Auf dem Blatt gibt es Pidi auch winkend, tragend, hämmernd und schlafend. Das Spiel nutzt bisher nur den laufenden Pidi
 
 So entstehen die Knet-Bilder:
@@ -56,7 +58,9 @@ Alle sechs Bilder liegen in Canva im Dokument „Pidi's World – Concept Art“
 
 ## Nächste Schritte zur Knetwelt
 
-1. Ercans Urteil zur Probe und zur Frage nach Pidis Füßen
+Überholt durch `KNETWELT_ANALYSE.md`, Abschnitt 7. Die alte Liste zur Erinnerung:
+
+1. Ercans Urteil zur Probe und zur Frage nach Pidis Füßen (liegt vor, siehe oben)
 2. Fehlende Bilder: Baumhaus in drei Stufen, Startrampe, Rakete, große Baustelle, Pidi mit Helm
 3. Leisten, Tafeln und Knöpfe in Knete, danach Planetenkarte und Minispiel
 4. Pidi je nach Tätigkeit: hämmern, tragen, schlafen
