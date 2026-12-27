@@ -49,12 +49,20 @@ Die Zeichnung wird vermessen und in Knete nachgebaut, nichts mehr nach Augenmaß
 - `knete3d.py` baut daraus den Körper: Quer zur Blickrichtung des Spielbilds folgt jede Schicht genau der Zeichnung (Breite und Mitte), in der Tiefe ist sie ruhig und rund. Augen, Pupillen, Lichter, Brauen und Mund werden aus Sicht der Kamera auf den Körper gesetzt (`auf_haut`). Im Bild liegt damit alles dort, wo es in der Zeichnung liegt
 - Die Brauen sind Keile wie gezeichnet: innen dick, außen spitz, die vordere länger. Das vordere Auge ist größer
 - Mund oben gerade, unten rund, mit Zunge. Farben aus der Zeichnung, Hände dunkler als der Körper
-- **Hände:** eigene Bilder (`pidi_hand_v`, `pidi_hand_h`), Fäuste mit Fingerrillen und Daumen. Im Spiel schweben sie frei neben dem Körper, Ruheplatz wie in der Zeichnung und ein Stück abgerückt. Sie ziehen dem Körper beim Hüpfen nach, pendeln, stützen beim Tragen den Turm, greifen beim Pflücken nach oben und halten beim Bauen den Hammer
+- **Hände:** eigene Bilder (`pidi_hand_v`, `pidi_hand_h`), Fäustlinge mit Daumen (zuerst mit Fingerrillen, siehe unten). Im Spiel schweben sie frei neben dem Körper, Ruheplatz wie in der Zeichnung und ein Stück abgerückt. Sie ziehen dem Körper beim Hüpfen nach, pendeln, stützen beim Tragen den Turm, greifen beim Pflücken nach oben und halten beim Bauen den Hammer
 - **Verformen wie Knete:** Stauchen bis 73 %, Strecken bis 115 %, stufenlos (`Insel.pidi_form`)
 - Bilder: Körper in 7 Fassungen (offen, Blinzeln halb und zu, Blick links, rechts, hoch, von hinten), 2 Fäuste, Schatten
 - Prüfbild: Zeichnung halb durchsichtig über das Modell gelegt (auf der Tafel `stil/messlatte/messlatte.jpg`, „Übereinandergelegt“). Umriss, Augen, Pupillen, Brauen und Mund decken sich. Unten ist das Modell etwas runder, weil die Kamera 14° von oben schaut
 
-Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht) und die Form der Faust (nach dem Knet-Blatt).
+### Ercans Urteil zur vierten Fassung (28.12.2026) und was daraufhin geändert ist
+
+„Ok, schon sehr gut.“ Vier Punkte, alle behoben und online:
+- **Das rechte Auge war nicht ganz rund:** Der Körper schnitt ein Stück davon ab. Jetzt liegt jedes Auge ganz vor der Haut (`frei_vor_haut`)
+- **Rechts unten eine Wölbung nach innen:** Sie kam aus der Zeichnung, wo dort die hintere Hand ansetzt. Der rechte Rand wölbt sich ab Augenhöhe jetzt nur noch nach außen, die Spitze der rechten Braue zählt nicht mehr zum Körperumriss (beides in `vorlage_messen.py`)
+- **Von hinten ganz andere Form:** Die Rückseite ist jetzt derselbe Körper in derselben Stellung ohne Gesicht. Von hinten gesehen lehnt der Kopf zur selben Bildseite, der Umriss ist also derselbe
+- **Hände merkwürdig:** neu als Fäustling, nur Faust und Daumen, keine einzelnen Finger. Faust und Daumen sind ein Stück: Beide Formen werden verschmolzen und geglättet (`faust()`), der Daumen wächst mit einer weichen Falte oben vorn aus der Faust
+
+Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht, sie ist der Körper ohne Gesicht) und die Form der Faust (runder Fäustling statt des gezeichneten kantigen).
 
 ## Was in der zweiten Fassung anders ist
 
