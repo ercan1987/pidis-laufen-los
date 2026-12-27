@@ -23,12 +23,14 @@ def pidi_ganz(name, mass=1.0, haende=True, hinten=False):
     """Körper mit Schatten und schwebenden Fäusten, Standpunkt bei (160 | 344) mal mass"""
     f = Image.new('RGBA', (320, 384), (0, 0, 0, 0)); f.alpha_composite(lade('pidi_schatten', 1.0))
     hand = lade('pidi_hand_h' if hinten else 'pidi_hand_v', 1.0)
-    def h(ort, gr):
-        q = hand.resize((int(hand.width * gr), int(hand.height * gr)), Image.LANCZOS); f.alpha_composite(q, (int(160 + ort[0] * 4 - q.width / 2), int(344 + ort[1] * 4 - q.height / 2)))
-    nah, fern = (PM['nah'][0] - 7, PM['nah'][1] + 1), (PM['fern'][0] + 5, PM['fern'][1])
-    if hinten: nah, fern = (-27, PM['nah'][1]), (27, PM['nah'][1])
-    if haende and hinten: h(nah, 1.0)
-    if haende: h(fern, 1.0 if hinten else .82)
+    def h(ort, gr, spiegel=False):
+        q = hand.resize((int(hand.width * gr), int(hand.height * gr)), Image.LANCZOS)
+        if spiegel: q = q.transpose(Image.FLIP_LEFT_RIGHT)
+        f.alpha_composite(q, (int(160 + ort[0] * 4 - q.width / 2), int(344 + ort[1] * 4 - q.height / 2)))
+    nah, fern = (PM['nah'][0], PM['nah'][1]), (PM['fern'][0], PM['fern'][1])
+    if hinten: nah = (-PM['fern'][0] - 1, PM['fern'][1])
+    if haende and hinten: h(nah, .92, True)
+    if haende: h(fern, .92)
     f.alpha_composite(lade(name, 1.0))
     if haende and not hinten: h(nah, 1.0)
     return f.resize((int(320 * mass), int(384 * mass)), Image.LANCZOS)
@@ -43,11 +45,11 @@ zg = zeichnung.resize((int(zeichnung.width * ks * m), int(zeichnung.height * ks 
 def stand(i): return 40 + i * (dritt + 20) + dritt // 2 - 6, y + 500
 sx, sy = stand(0); bild.alpha_composite(zg, (int(sx - vx0 * ks * m), int(sy - PV['unten'] * ks * m)))
 sx, sy = stand(1); bild.alpha_composite(pidi_ganz('pidi_v', m), (int(sx - 160 * m), int(sy - 344 * m)))
-sx, sy = stand(2); bild.alpha_composite(pidi_ganz('pidi_v', m, haende=False), (int(sx - 160 * m), int(sy - 344 * m)))
+sx, sy = stand(2); bild.alpha_composite(pidi_ganz('pidi_v', m), (int(sx - 160 * m), int(sy - 344 * m)))
 halb = zg.copy(); halb.putalpha(halb.getchannel('A').point(lambda v_: int(v_ * .5))); bild.alpha_composite(halb, (int(sx - vx0 * ks * m), int(sy - PV['unten'] * ks * m)))
 y += 580
 # 2. Haltungen
-kachel(40, y, B - 80, 330, 'Blinzeln, Blick, von hinten. Die Fäuste schweben frei')
+kachel(40, y, B - 80, 330, 'Blinzeln, Blick und von hinten: dieselbe Form')
 for i, (n, hi) in enumerate((('pidi_v_zu1', 0), ('pidi_v_zu2', 0), ('pidi_v_l', 0), ('pidi_v_r', 0), ('pidi_v_hoch', 0), ('pidi_h', 1))):
     bild.alpha_composite(pidi_ganz(n, .62, hinten=bool(hi)), (60 + i * 215, y + 76))
 y += 350

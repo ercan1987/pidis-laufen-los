@@ -764,15 +764,15 @@ func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) ->
 	# Schatten: wandert mit der Sprunghöhe vom Körper weg und wird kleiner und blasser
 	c.draw_set_transform(fuss + Vector2(sprung * .55, -sprung * .2), 0, Vector2.ONE * k * (1.0 - .2 * hoch * schwung))
 	c.draw_texture_rect(Mal.bild("pidi_schatten"), feld, false, Color(1, 1, 1, 1.0 - .35 * hoch * schwung))
-	# Hände: Ruheplatz wie in der Zeichnung, ein Stück vom Körper abgerückt. x zeigt in Blickrichtung
+	# Hände: eigene Bilder ohne Arm, in Ruhe eng am Körper und so groß wie in Ercans Zeichnung. x zeigt in Blickrichtung
 	var nach := float(f2[0]) * hub * schwung * 1.25
 	var schweb := sin(t * 2.3) * 1.3 * (1.0 - schwung)
 	var pendel := sin(t * TAU / (.5 if trag else .46)) * 2.5 * schwung
-	var nah := (Vector2(m.nah[0], m.nah[1]) + Vector2(-7 + pendel, 1 + schweb)) * k - Vector2(0, nach)
-	var fern := (Vector2(m.fern[0], m.fern[1]) + Vector2(5 - pendel, -schweb)) * k - Vector2(0, nach)
-	if hinten:
-		nah = Vector2(-27, m.nah[1] + schweb) * k - Vector2(0, nach)
-		fern = Vector2(27, m.nah[1] - schweb) * k - Vector2(0, nach)
+	var nah := (Vector2(m.nah[0], m.nah[1]) + Vector2(pendel, schweb)) * k - Vector2(0, nach)
+	var fern := (Vector2(m.fern[0], m.fern[1]) + Vector2(-pendel, -schweb)) * k - Vector2(0, nach)
+	if hinten:      # von hinten liegen beide Hände hinter dem Körper und schauen links und rechts heraus
+		nah = Vector2(-m.fern[0] - 1.0, m.fern[1] + schweb) * k - Vector2(0, nach)
+		fern = Vector2(m.fern[0], m.fern[1] - schweb) * k - Vector2(0, nach)
 	var kopf := float(m.kopf) * s * k + sprung
 	if trag:                       # stützen den Turm auf dem Kopf
 		nah = Vector2(-13 * k, -kopf - 5)
@@ -783,8 +783,8 @@ func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) ->
 		fern = Vector2(23, -46 - sin(t * 9.0) * 5) * k
 	var hand := Mal.bild("pidi_hand_h" if hinten else "pidi_hand_v")
 	var hg := float(m.hand)
-	if hinten: _male_hand(c, hand, fuss, nah, dreh, ri, k, hg)
-	_male_hand(c, hand, fuss, fern, dreh, ri, k * (1.0 if hinten else .82), hg)
+	if hinten: _male_hand(c, hand, fuss, nah, dreh, -ri, k * .92, hg)      # gespiegelt: das runde Ende schaut nach außen
+	_male_hand(c, hand, fuss, fern, dreh, ri, k * .92, hg)
 	var breit := ri * (.6 + .4 * absf(dreh)) / sqrt(s)      # beim Umdrehen kurz schmal, nie ein Strich
 	c.draw_set_transform(fuss - Vector2(0, sprung), neig, Vector2(breit, s) * k)
 	c.draw_texture_rect(Mal.bild(n), feld, false)

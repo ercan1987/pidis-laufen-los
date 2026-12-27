@@ -545,7 +545,7 @@ def auf_haut(px, py, vor=0.0):
 def zur_kamera(o, dreh=0.0):
     o.rotation_euler = (P_ZUR_KAMERA @ Matrix.Rotation(dreh, 3, 'X')).to_euler(); return o
 
-def pidi(lid=1.0, blick=(0.0, 0.0)):
+def pidi(lid=1.0, blick=(0.0, 0.0), hinten=False):
     """Pidi schaut nach +x. lid 1 = Augen offen, 0 = zu. blick verschiebt die Pupillen (rechts, oben) in Pixeln der Zeichnung. Ohne Hände"""
     global _koerper_netz
     from mathutils.bvhtree import BVHTree
@@ -569,6 +569,17 @@ def pidi(lid=1.0, blick=(0.0, 0.0)):
     _koerper_netz = BVHTree.FromBMesh(bm)
     koerper = _objekt("koerper", bm, HAUT, rau=.55, huckel=.2, sss=.3)
     weich(koerper, 0, 1, .003, .22); teile.append(koerper)
+    if hinten:
+        # Von hinten: derselbe Körper in derselben Stellung, so bleibt die typische Form. Das Gesicht ist auf der abgewandten Seite,
+        # nur das Auge und die Braue dort lugen ein Stück über den Rand
+        a = V["augen"][1]; rx, ry = a[2] * VS, a[3] * VS
+        rand = _roh(a[1]); kante = rand[1] + rand[0]                       # rechter Rand des Körpers in Augenhöhe, in Pixeln
+        ort = P_RECHTS * ((kante + 20 - a[2] - VX0) * VS) + P_AUF * ((V["unten"] - a[1]) * VS) + P_SICHT * .03
+        teile.append(zur_kamera(kugel((rx * .4, rx, ry), ort, (1, 1, 1), teile=4, rau=.3, huckel=0, glanz=.5)))
+        bq = V["brauen"][1]; by = sum(q[1] for q in bq) / len(bq); rand = _roh(by); kante = rand[1] + rand[0]
+        ort = P_RECHTS * ((kante - 4 - VX0) * VS) + P_AUF * ((V["unten"] - by) * VS) + P_SICHT * .02
+        teile.append(zur_kamera(kugel((.008, 20 * VS, 9 * VS), ort, BRAUE, teile=3, rau=.4, huckel=0), .5))
+        return gruppe("pidi", teile), PH
     # Augen: das vordere ist größer, wie in der Zeichnung. Pupillen und Lichter liegen auf dem Auge
     for i, (a, pu, li) in enumerate(zip(V["augen"], V["pupillen"], V["lichter"])):
         rx, ry = a[2] * VS * 1.04, a[3] * VS * 1.04; tief = rx * .42                 # flach wie ein Knopf, der ganze Rand bleibt sichtbar
@@ -610,35 +621,37 @@ def pidi(lid=1.0, blick=(0.0, 0.0)):
     return gruppe("pidi", teile), PH
 
 def faust(hinten=False):
-    """Pidis Hand: ein runder Fäustling, nur Faust und Daumen, keine Finger. Faust und Daumen sind ein einziges Stück Knete:
-    Beide Formen werden verschmolzen und geglättet, der Daumen wächst mit einer weichen Falte aus der Faust. Dunkler wie in der Zeichnung.
-    Gebaut in Bildachsen: x zur Kamera, y im Bild nach rechts, z nach oben. hinten: Daumen auf der abgewandten Seite"""
-    b, h_ = V["hand"][0] * VS / 2, V["hand"][1] * VS / 2          # halbe Breite und Höhe wie gezeichnet
+    """Pidis Hand genau wie in Ercans Zeichnung: Der gemessene Umriss der Faust wird zum runden Kissen aus Knete, am rechten Ende die Falte.
+    Im Bild hat sie damit Form und Größe der Zeichnung. Gebaut in Bildachsen: x zur Kamera, y im Bild nach rechts, z nach oben.
+    hinten: ohne Falte, für die Rückansicht"""
+    cx, cy = V["hand"][2], V["hand"][3]; dick = V["hand"][1] * VS * .74
     bm = bmesh.new()
-    def klumpen(radien, ort, kantig=1.0, dreh=0.0):
-        erg = bmesh.ops.create_icosphere(bm, subdivisions=4, radius=1)
-        m = Matrix.Rotation(dreh, 3, 'X')
-        for v in erg["verts"]:
-            c = Vector([math.copysign(abs(w) ** kantig, w) for w in v.co])
-            v.co = m @ Vector((c.x * radien[0], c.y * radien[1], c.z * radien[2])) + Vector(ort)
-    klumpen((h_ * .84, b * .9, h_ * .92), (0, 0, -h_ * .06), .8)                              # Faust: rundes Kissen
-    seite = -1 if hinten else 1
-    klumpen((h_ * .4, b * .52, h_ * .4), (seite * h_ * .46, b * .22, h_ * .62), 1.0, .28 * seite)       # Daumen: liegt oben vorn auf der Faust und steht ein Stück über
+    rand = [((q[0] - cx) * VS, (cy - q[1]) * VS) for q in V["hand_umriss"]]
+    vorn = [bm.verts.new((dick / 2, y, z)) for y, z in rand]; hint = [bm.verts.new((-dick / 2, y, z)) for y, z in rand]
+    bm.faces.new(vorn); bm.faces.new(list(reversed(hint)))
+    for i in range(len(rand)): bm.faces.new([vorn[i], hint[i], hint[(i + 1) % len(rand)], vorn[(i + 1) % len(rand)]])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
     o = _objekt("faust", bm, HANDFARBE, rau=.55, huckel=.22, sss=.25)
+    kante = o.modifiers.new("kante", 'BEVEL'); kante.width = dick * .46; kante.segments = 8; kante.limit_method = 'ANGLE'; kante.angle_limit = math.radians(50)
     neu_ = o.modifiers.new("verschmelzen", 'REMESH'); neu_.mode = 'VOXEL'; neu_.voxel_size = .003; neu_.use_smooth_shade = True
-    glatt = o.modifiers.new("glatt", 'SMOOTH'); glatt.factor = .5; glatt.iterations = 4
-    fein = o.modifiers.new("fein", 'SUBSURF'); fein.levels = 1; fein.render_levels = 1
-    return o
+    glatt = o.modifiers.new("glatt", 'SMOOTH'); glatt.factor = .5; glatt.iterations = 5
+    teile = [o]
+    if not hinten and V["hand_falte"]:
+        f = V["hand_falte"]; oben_, unten_ = f[0], f[-1]
+        pfad = [(oben_[0] - .5, oben_[1] - 7)] + [tuple(q) for q in f] + [(unten_[0] + 1.5, unten_[1] + 7), (unten_[0] + 3.5, unten_[1] + 13)]
+        # Die Falte liegt knapp vor der Faust: Aus Sicht der Kamera sitzt sie damit genau dort, wo sie gezeichnet ist
+        teile += bogen([(dick / 2 + .003, (q[0] - cx) * VS, (cy - q[1]) * VS) for q in pfad], .0042, tuple(c * .4 for c in HANDFARBE))
+    return gruppe("faust", teile)
 
 # Bilder für das Spiel. Hüpfen, Stauchen, Strecken, Atmen und die schwebenden Hände bewegt das Spiel stufenlos selbst (Insel._male_pidi_k4),
 # gerendert wird nur, was sich in 3D ändert: Lider, Blick, Vorder- und Rückseite, dazu die Faust und der Schatten.
-PIDI_BILDER = [("v", {}), ("v_zu1", dict(lid=.5)), ("v_zu2", dict(lid=0.0)), ("v_l", dict(blick=(-14, 2))), ("v_r", dict(blick=(10, 4))), ("v_hoch", dict(blick=(2, 16))), ("h", {})]
+PIDI_BILDER = [("v", {}), ("v_zu1", dict(lid=.5)), ("v_zu2", dict(lid=0.0)), ("v_l", dict(blick=(-14, 2))), ("v_r", dict(blick=(10, 4))), ("v_hoch", dict(blick=(2, 16))), ("h", dict(hinten=True))]
 HAND_B, HAND_X = 128, 64          # Bild der Faust, Mitte
 
 def pidi_bild(name, werte, pfad=None):
-    vorn = name.startswith("v")
+    # Die Rückseite hat dieselbe Stellung wie die Vorderseite: Von hinten gesehen lehnt der Kopf zur selben Bildseite, der Umriss ist derselbe
     raeume(); g, kopf = pidi(**werte)
-    g.rotation_euler = (0, 0, math.radians(PIDI_DREH if vorn else 100))
+    g.rotation_euler = (0, 0, math.radians(PIDI_DREH))
     kamera(PIDI_B, PIDI_H, PIDI_X, PIDI_Y, neig=PIDI_NEIG); male(pfad or ZIEL + "pidi_" + name + ".png")
 
 # ---------- Aufträge ----------
@@ -690,8 +703,8 @@ if __name__ == "__main__":
             if nur is None or name in nur: pidi_bild(name, dict(werte))
         for name in ("hand_v", "hand_h"):
             if nur is None or name in nur:
-                raeume(); o = faust(hinten=name == "hand_h")
-                o.rotation_euler = (Matrix.Rotation(math.radians(PIDI_DREH), 3, 'Z') @ P_ZUR_KAMERA).to_euler()
+                raeume(); g = faust(hinten=name == "hand_h")
+                g.rotation_euler = (Matrix.Rotation(math.radians(PIDI_DREH), 3, 'Z') @ P_ZUR_KAMERA).to_euler()
                 kamera(HAND_B, HAND_B, HAND_X, HAND_X, neig=PIDI_NEIG); male(ZIEL + "pidi_" + name + ".png")
         himmel.default_value = .42
         bpy.data.objects["boden"].hide_render = False
@@ -709,5 +722,6 @@ if __name__ == "__main__":
         k = VS * PPU / 4
         json.dump({"kopf": round(PH * PPU * math.sin(_n) / 4, 1), "bild": [PIDI_B / 4, PIDI_H / 4], "stand": [PIDI_X / 4, PIDI_Y / 4], "hand": HAND_B / 4,
                    "nah": [round((V["hand"][2] - VX0) * k, 1), round(-(V["unten"] - V["hand"][3]) * k, 1)],
-                   "fern": [round((V["hand_fern"][0] - VX0) * k, 1), round(-(V["unten"] - V["hand_fern"][1]) * k, 1)]}, open("assets/bilder/pidi_k4.json", "w"))
+                   # hintere Hand: liegt hinter dem Körper an und schaut so weit heraus wie in der Zeichnung (dort rund 36 Pixel)
+                   "fern": [round((sum(_roh(V["hand_fern_rand"][1])) + 36 - V["hand"][0] / 2 * .92 - VX0) * k, 1), round(-(V["unten"] - V["hand_fern_rand"][1]) * k, 1)]}, open("assets/bilder/pidi_k4.json", "w"))
     print("fertig:", was)

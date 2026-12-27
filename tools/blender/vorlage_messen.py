@@ -71,6 +71,37 @@ def ersetze(seite, y0, y1):
             aussen = (-1 if seite == 1 else 1) * 14 * np.sin(k * np.pi)            # der Bauch wölbt sich dort noch etwas nach außen
             z[seite] = int(davor[seite] + (ziel - davor[seite]) * k ** 2.2 + aussen)
 ersetze(1, hl_['y'] - 4, hl_['y'] + hl_['h'] + 4); ersetze(2, hr_['y'] - 4, hr_['y'] + hr_['h'] + 4)
+# Die Spitze der rechten Braue ragt in der Zeichnung über den Kopf hinaus: Sie gehört nicht zum Umriss des Körpers
+by = [q[1] for q in M['brauen'][1]]; bd = max(q[2] for q in M['brauen'][1])
+y0, y1 = min(by) - bd / 2 - 6, max(by) + bd / 2 + 6
+davor = [z for z in zeilen if z[0] < y0][-1]; danach = [z for z in zeilen if z[0] > y1][0]
+for z in zeilen:
+    if y0 <= z[0] <= y1: z[2] = int(round(davor[2] + (danach[2] - davor[2]) * (z[0] - davor[0]) / (danach[0] - davor[0])))
+# Rechter Rand ab Augenhöhe: keine Delle nach innen (Ercan, 28.12.2026: „Hier bitte abrunden“). In der Zeichnung setzt dort die hintere Hand an
+punkte = [(z[0], z[2]) for z in zeilen if z[0] >= 230] + [(unten, (zeilen[-1][1] + zeilen[-1][2]) / 2)]
+huelle = []
+for q in punkte:
+    while len(huelle) >= 2 and (huelle[-1][0] - huelle[-2][0]) * (q[1] - huelle[-2][1]) - (huelle[-1][1] - huelle[-2][1]) * (q[0] - huelle[-2][0]) >= 0: huelle.pop()
+    huelle.append(q)
+for z in zeilen:
+    if z[0] >= 230: z[2] = int(round(np.interp(z[0], [q[0] for q in huelle], [q[1] for q in huelle])))
+# Faust genau wie gezeichnet: Umriss der vorderen Hand (mit ihrem Strich) und die Falte am rechten Ende
+hm = (hl == hd[0]['i']).astype(np.uint8)
+hm = cv2.morphologyEx(cv2.dilate(hm, np.ones((9, 9), np.uint8)), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
+hm = cv2.erode(hm, np.ones((3, 3), np.uint8))
+kontur = max(cv2.findContours(hm, cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_NONE)[0], key=cv2.contourArea)[:, 0, :]
+schritt = max(1, len(kontur) // 56)
+M['hand_umriss'] = [[int(q[0]), int(q[1])] for q in kontur[::schritt]]
+kx, ky, kb, kh = cv2.boundingRect(kontur); M['hand'] = [kb, kh, kx + kb / 2, ky + kh / 2]
+innen = cv2.erode(hm, np.ones((15, 15), np.uint8)) & schwarz            # Strich im Inneren der Hand: die Falte
+ft, fl = teile(innen, 12); ft.sort(key=lambda t: -t['n'])
+M['hand_falte'] = []
+if ft:
+    fy, fx = np.where(fl == ft[0]['i'])
+    for y in np.linspace(fy.min(), fy.max(), 6).round().astype(int):
+        xs = fx[fy == y]
+        if len(xs): M['hand_falte'].append([float(xs.mean()), int(y)])
+M['hand_fern_rand'] = [hd[1]['x'] + hd[1]['b'], hd[1]['y'] + hd[1]['h'] / 2]      # hintere Hand: rechter Rand und Höhe ihrer Mitte
 M['umriss'] = zeilen; M['oben'], M['unten'] = oben, unten
 json.dump(M, open('tools/blender/pidi_vorlage.json', 'w'), indent=1)
 for k in ('augen', 'pupillen', 'lichter', 'mund', 'hand', 'hand_fern', 'farben'): print(k, M[k])
@@ -81,6 +112,8 @@ if len(sys.argv) > 1:     # Prüfbild: Gemessenes über die Zeichnung gelegt
     for z in zeilen: cv2.circle(pr, (z[1], z[0]), 2, (255, 0, 0), -1); cv2.circle(pr, (z[2], z[0]), 2, (255, 0, 0), -1)
     for a in M['augen']: cv2.ellipse(pr, (int(a[0]), int(a[1])), (int(a[2]), int(a[3])), 0, 0, 360, (0, 200, 0), 2)
     for a in M['pupillen']: cv2.ellipse(pr, (int(a[0]), int(a[1])), (int(a[2]), int(a[3])), 0, 0, 360, (0, 255, 255), 2)
+    cv2.polylines(pr, [np.array(M['hand_umriss'], np.int32)], True, (255, 0, 255), 2)
+    for q in M['hand_falte']: cv2.circle(pr, (int(q[0]), int(q[1])), 3, (0, 255, 0), -1)
     for bqs in M['brauen']:
         for q in bqs: cv2.line(pr, (q[0], int(q[1] - q[2] / 2)), (q[0], int(q[1] + q[2] / 2)), (0, 0, 255), 2)
     cv2.imwrite(sys.argv[1], pr)

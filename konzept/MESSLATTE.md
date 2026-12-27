@@ -54,16 +54,20 @@ Die Zeichnung wird vermessen und in Knete nachgebaut, nichts mehr nach Augenmaß
 - Bilder: Körper in 7 Fassungen (offen, Blinzeln halb und zu, Blick links, rechts, hoch, von hinten), 2 Fäuste, Schatten
 - Prüfbild: Zeichnung halb durchsichtig über das Modell gelegt (auf der Tafel `stil/messlatte/messlatte.jpg`, „Übereinandergelegt“). Umriss, Augen, Pupillen, Brauen und Mund decken sich. Unten ist das Modell etwas runder, weil die Kamera 14° von oben schaut
 
-### Ercans Entscheidung am 28.12.2026: vierte Fassung, aber mit den neueren Händen
+### Verlauf am 28.12.2026 und gültiger Stand
 
-Zur vierten Fassung hatte er vier Punkte genannt (hinteres Auge nicht ganz rund, Wölbung nach innen rechts unten, Rückseite mit anderer Form, Hände merkwürdig: nur Daumen und Faust). Die Umsetzung davon (Commit `3a0056d`) hat er gesehen und bis auf die Hände abgelehnt: **„Nein, lass uns wieder zurück auf diese Version“** (mit einem Bild der vierten Fassung), **„nur mit den neueren Händen“**.
+1. Zur vierten Fassung nannte Ercan vier Punkte (hinteres Auge nicht ganz rund, Wölbung nach innen rechts unten, Rückseite mit anderer Form, Hände merkwürdig). Die Umsetzung (Commit `3a0056d`) lehnte er ab: „Nein, lass uns wieder zurück auf diese Version“ (Bild der vierten Fassung), „nur mit den neueren Händen“
+2. Danach, jeweils mit Bildausschnitt: **„Hier bitte abrunden“** (Delle am rechten Rand unten), **„von hinten gefällt er mir immer noch nicht, er verliert seine typische Form“**, und **„Die Faust wollen wir bitte auch genauso haben wie in der 2D-Ansicht. Zudem auch genauso eng anliegend und so groß“**
 
-Gültiger Stand von Pidi:
-- Körper, Augen, Brauen, Mund und Rückseite wie in der vierten Fassung oben (Commit `758b08c`)
-- **Hände aus dem neueren Stand:** runder Fäustling, nur Faust und Daumen, keine einzelnen Finger. Faust und Daumen sind ein Stück: Beide Formen werden verschmolzen und geglättet (`faust()`), der Daumen wächst mit einer weichen Falte oben vorn aus der Faust
-- Abgelehnt und zurückgenommen: Auge ganz vor der Haut (`frei_vor_haut`), rechter Rand ohne Delle, Rückseite als Körper ohne Gesicht. Im Verlauf nachlesbar (Commit `3a0056d`). **Nicht noch einmal so bauen**, ohne dass Ercan es ausdrücklich will
+**Gültiger Stand von Pidi (online):**
+- Körper, Augen, Brauen und Mund wie in der vierten Fassung, also nach der vermessenen Zeichnung
+- **Rechter Rand abgerundet:** ab Augenhöhe wölbt er sich nur noch nach außen, die Spitze der rechten Braue zählt nicht zum Körperumriss (`vorlage_messen.py`)
+- **Rückseite mit der typischen Form:** derselbe Körper in derselben Stellung. Von hinten gesehen lehnt der Kopf zur selben Bildseite, der Umriss ist also derselbe. Das Gesicht ist abgewandt, nur Auge und Braue der anderen Seite lugen über den rechten Rand. Beide Hände liegen hinter dem Körper und schauen links und rechts heraus
+- **Faust genau wie in der Zeichnung:** Ihr Umriss wird vermessen (`hand_umriss`, 166 × 133 Pixel der Zeichnung) und zu einem runden Kissen aus Knete, die Falte am rechten Ende sitzt wie gezeichnet (`hand_falte`). Die vordere Hand liegt am gezeichneten Platz eng am Körper, die hintere hinter dem Körper und schaut wie in der Zeichnung ein Stück heraus. Weil der rechte Rand jetzt rund ist, sitzt die hintere Hand etwas weiter außen als gezeichnet
+- Die Hände bleiben eigene Bilder ohne Arm: Sie pendeln beim Hüpfen nach, stützen den Turm, greifen beim Pflücken und halten den Hammer
+- Nicht übernommen aus dem abgelehnten Versuch: das Auge ganz vor der Haut (`frei_vor_haut`). Der runde Fäustling mit herausgewachsenem Daumen ist durch die gezeichnete Faust ersetzt
 
-Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht) und die Form der Faust (nach dem Knet-Blatt).
+Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht) und der abgerundete rechte Rand (auf Ercans Wunsch).
 
 ## Was in der zweiten Fassung anders ist
 

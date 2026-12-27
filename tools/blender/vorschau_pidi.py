@@ -58,15 +58,17 @@ for i in range(n_bilder):
         fx, fy = sp * ZB + ZB / 2 - 10, KOPF + ZH - 50
         setze(bild, b('pidi_schatten'), fx + sprung * .55, fy - sprung * .2, 1 - .2 * hoch * schwung, 1 - .2 * hoch * schwung, 0, 1 - .35 * hoch * schwung)
         schweb = math.sin(t * 2.3) * 1.3 * (1 - schwung); pendel = math.sin(t * math.tau / (.5 if trag else .46)) * 2.5 * schwung
-        nah = ((M['nah'][0] - 7 + pendel) * K, (M['nah'][1] + 1 + schweb) * K - nach); fern = ((M['fern'][0] + 5 - pendel) * K, (M['fern'][1] - schweb) * K - nach)
-        if seite == 'h': nah = (-27 * K, (M['nah'][1] + schweb) * K - nach); fern = (27 * K, (M['nah'][1] - schweb) * K - nach)
+        nah = ((M['nah'][0] + pendel) * K, (M['nah'][1] + schweb) * K - nach); fern = ((M['fern'][0] - pendel) * K, (M['fern'][1] - schweb) * K - nach)
+        if seite == 'h': nah = ((-M['fern'][0] - 1) * K, (M['fern'][1] + schweb) * K - nach); fern = (M['fern'][0] * K, (M['fern'][1] - schweb) * K - nach)
         kopf = M['kopf'] * s * K + sprung
         if trag: nah = (-13 * K, -kopf - 5 * K); fern = (13 * K, -kopf - 7 * K)
         hand = b('pidi_hand_h' if seite == 'h' else 'pidi_hand_v')
-        def male_hand(ort, gr):
-            g = int(M['hand'] * K * gr); q = hand.resize((g, g), Image.LANCZOS); bild.alpha_composite(q, (int(fx + ort[0] - g / 2), int(fy + ort[1] - g / 2)))
-        if seite == 'h': male_hand(nah, 1.0)
-        male_hand(fern, 1.0 if seite == 'h' else .82)
+        def male_hand(ort, gr, spiegel=False):
+            g = int(M['hand'] * K * gr); q = hand.resize((g, g), Image.LANCZOS)
+            if spiegel: q = q.transpose(Image.FLIP_LEFT_RIGHT)
+            bild.alpha_composite(q, (int(fx + ort[0] - g / 2), int(fy + ort[1] - g / 2)))
+        if seite == 'h': male_hand(nah, .92, True)
+        male_hand(fern, .92)
         setze(bild, b(n), fx, fy - sprung, 1 / math.sqrt(s), s, neig)
         if trag:
             for k in range(3):
