@@ -3,6 +3,9 @@ extends Schirm
 ## Planet 1 als Bild: Insel in Schrägsicht, Kamera und Zeiger. Die Regeln stecken in Dorf, Leisten und Tafeln in Anzeige.
 
 const K := .75                      # Auflösung des einmal gemalten Bodens
+const FB := 80.0                    # halbe Feldbreite in Weltpunkten. Die Bilder sind für 64 gezeichnet: So bleibt Luft zwischen den Gebäuden
+const FH := 40.0                    # halbe Feldhöhe
+const S := FB / 64.0                # Maß für alles, was genau ein Feld bedecken soll
 const ANKER := Vector2(96, 200)     # Feldmitte in einem Bild für 1 Feld
 const ANKER2 := Vector2(192, 380)   # Mitte der vier Felder in einem Bild für 2 x 2
 const WASSER := Color(.2, .6, .9)
@@ -43,6 +46,8 @@ var _start := Vector2.ZERO
 var _kam0 := Vector2.ZERO
 var _sicher := 0.0
 var _erstes := true
+var _stau := false                  # Lager voll? Nur dann zeigen Hütten ihr Kisten-Schild
+var _stau_uhr := 0.0
 
 
 static func neu(m: Main) -> Insel:
@@ -60,19 +65,19 @@ static func neu(m: Main) -> Insel:
 func _ready() -> void:
 	kam = welt(dorf.mitte(dorf.kapsel))
 	if dorf.gestartet: rakete = 100
-	var gr := Vector2(Dorf.G * 128, Dorf.G * 64 + 90)
+	var gr := Vector2(Dorf.G * FB * 2, Dorf.G * FH * 2 + 90)
 	_bfeld.disable_3d = true
 	_bfeld.transparent_bg = true
 	_bfeld.size = Vector2i(gr * K)
 	_bfeld.render_target_update_mode = SubViewport.UPDATE_ONCE
 	_bleinwand.scale = Vector2.ONE * K
-	_bleinwand.position = Vector2(Dorf.G * 64, 20) * K
+	_bleinwand.position = Vector2(Dorf.G * FB, 20) * K
 	_bleinwand.draw.connect(_male_boden)
 	_bfeld.add_child(_bleinwand)
 	add_child(_bfeld)
 	_bbild.texture = _bfeld.get_texture()
 	_bbild.centered = false
-	_bbild.position = Vector2(-Dorf.G * 64, -20)
+	_bbild.position = Vector2(-Dorf.G * FB, -20)
 	_bbild.scale = Vector2.ONE / K
 	_bbild.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	_welt.add_child(_bbild)
@@ -91,7 +96,7 @@ func ordne() -> void:
 	zoom = clampf(zoom, _zoom_min(), 1.7)
 	if anzeige: anzeige.ordne()
 
-func _zoom_min() -> float: return .4 if hochkant else .5
+func _zoom_min() -> float: return .3 if hochkant else .38
 
 func boden_neu() -> void:
 	_bleinwand.queue_redraw()
@@ -99,16 +104,16 @@ func boden_neu() -> void:
 
 
 # ---------- Rechnen zwischen Feld, Welt und Bild ----------
-static func welt(f: Vector2) -> Vector2: return Vector2((f.x - f.y) * 64, (f.x + f.y) * 32)
+static func welt(f: Vector2) -> Vector2: return Vector2((f.x - f.y) * FB, (f.x + f.y) * FH)
 
 func feld_bei(p: Vector2) -> Vector2i:
 	var w := (p - g / 2) / zoom + kam
-	return Vector2i(floori((w.x / 64 + w.y / 32) / 2), floori((w.y / 32 - w.x / 64) / 2))
+	return Vector2i(floori((w.x / FB + w.y / FH) / 2), floori((w.y / FH - w.x / FB) / 2))
 
 func bild_von(w: Vector2) -> Vector2: return (w - kam) * zoom + g / 2
 
 func _raute(m: Vector2, s := 1.0) -> PackedVector2Array:
-	return PackedVector2Array([m + Vector2(0, -32) * s, m + Vector2(64, 0) * s, m + Vector2(0, 32) * s, m + Vector2(-64, 0) * s])
+	return PackedVector2Array([m + Vector2(0, -FH) * s, m + Vector2(FB, 0) * s, m + Vector2(0, FH) * s, m + Vector2(-FB, 0) * s])
 
 
 # ---------- Ablauf ----------
@@ -127,6 +132,10 @@ func _process(dt: float) -> void:
 			jubel = true
 			rakete = 100
 	if gewaehlt is Dorf.Bau and (gewaehlt as Dorf.Bau).weg: gewaehlt = null
+	_stau_uhr -= dt
+	if _stau_uhr <= 0:
+		_stau_uhr = 1.0
+		_stau = dorf.stau()
 	_sicher += dt
 	if _sicher > 10:
 		_sicher = 0
@@ -194,9 +203,19 @@ func rad(f: float, um: Vector2) -> void:
 	kam = w - (um - g / 2) / zoom
 	_begrenze()
 
+## Überblick: das ganze Dorf ins Bild holen
+func ueberblick() -> void:
+	var f := Rect2(welt(dorf.mitte(dorf.kapsel)), Vector2.ZERO)
+	for b in dorf.bauten: f = f.expand(welt(dorf.mitte(b)))
+	f = f.grow_individual(260, 330, 260, 200)
+	var frei := Vector2(g.x, g.y - (300.0 if hochkant else 190.0))
+	zoom = clampf(minf(frei.x / f.size.x, frei.y / f.size.y), _zoom_min(), 1.0)
+	kam = f.get_center() + Vector2(0, 30) / zoom
+	_begrenze()
+
 func _begrenze() -> void:
-	kam.x = clampf(kam.x, -Dorf.G * 56, Dorf.G * 56)
-	kam.y = clampf(kam.y, Dorf.G * 4, Dorf.G * 60)
+	kam.x = clampf(kam.x, -Dorf.G * FB * .875, Dorf.G * FB * .875)
+	kam.y = clampf(kam.y, Dorf.G * FH * .125, Dorf.G * FH * 1.875)
 
 func abbruch() -> void:
 	super()
@@ -223,7 +242,7 @@ func _vorschau_mitte() -> Vector2: return welt(Vector2(vorschau) + Vector2.ONE *
 ## Feld, auf dem ein Gebäude steht, dessen Mitte im Bild bei p liegt
 func _feld_fuer_mitte(p: Vector2) -> Vector2i:
 	var w := (p - g / 2) / zoom + kam
-	var f := Vector2((w.x / 64 + w.y / 32) / 2, (w.y / 32 - w.x / 64) / 2)
+	var f := Vector2((w.x / FB + w.y / FH) / 2, (w.y / FH - w.x / FB) / 2)
 	if Daten.gross(bautyp) == 2: return Vector2i((f - Vector2.ONE).round())
 	return Vector2i(f.floor())
 
@@ -374,8 +393,8 @@ func _male_boden() -> void:
 			var f := Vector2i(x, y)
 			if not dorf.ist_land(f): continue
 			var m := welt(Vector2(x + .5, y + .5))
-			if not dorf.ist_land(f + Vector2i(0, 1)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(-64, 0), m + Vector2(0, 32), m + Vector2(0, 54), m + Vector2(-64, 22)]), Color(.86, .7, .42))
-			if not dorf.ist_land(f + Vector2i(1, 0)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, 32), m + Vector2(64, 0), m + Vector2(64, 22), m + Vector2(0, 54)]), Color(.74, .58, .34))
+			if not dorf.ist_land(f + Vector2i(0, 1)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(-FB, 0), m + Vector2(0, FH), m + Vector2(0, FH + 22), m + Vector2(-FB, 22)]), Color(.86, .7, .42))
+			if not dorf.ist_land(f + Vector2i(1, 0)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, FH), m + Vector2(FB, 0), m + Vector2(FB, 22), m + Vector2(0, FH + 22)]), Color(.74, .58, .34))
 	for y in n:
 		for x in n:
 			var f := Vector2i(x, y)
@@ -397,10 +416,10 @@ func _male_boden() -> void:
 		if art < 3:
 			for k in 3: c.draw_line(m + Vector2(k * 5 - 5, 0), m + Vector2(k * 7 - 7, -9), Color(.33, .68, .2), 3, true)
 		else: Mal.mitte(c, "blume%d" % (art - 2), m, 16)
-	for f: Vector2i in dorf.wege: c.draw_texture(Mal.bild("weg"), welt(Vector2(f) + Vector2(.5, .5)) - Vector2(76, 44))
+	for f: Vector2i in dorf.wege: c.draw_texture_rect(Mal.bild("weg"), Rect2(welt(Vector2(f) + Vector2(.5, .5)) - Vector2(76, 44) * S, Vector2(152, 88) * S), false)
 
 func _licht(f: Vector2i, farbe: Color) -> void:
-	_dinge.draw_texture(Mal.bild("raute"), welt(Vector2(f) + Vector2(.5, .5)) - Vector2(66, 34), farbe)
+	_dinge.draw_texture_rect(Mal.bild("raute"), Rect2(welt(Vector2(f) + Vector2(.5, .5)) - Vector2(66, 34) * S, Vector2(132, 68) * S), false, farbe)
 
 func _male_reichweite(typ: String, f: Vector2i) -> void:
 	var D: Dictionary = Daten.BAUTEN[typ]
@@ -425,7 +444,7 @@ func _male_dinge() -> void:
 				var k := Vector2i(x, y)
 				if not dorf.ist_land(k) or (dorf.belegt.has(k) and not (modus == "versetzen" and dorf.belegt[k] == gewaehlt)): continue
 				var m := welt(Vector2(k) + Vector2(.5, .5))
-				if sicht.has_point(m): c.draw_texture_rect(raute, Rect2(m - Vector2(57, 28.5), Vector2(114, 57)), false, Color(1, 1, 1, hell))
+				if sicht.has_point(m): c.draw_texture_rect(raute, Rect2(m - Vector2(57, 28.5) * S, Vector2(114, 57) * S), false, Color(1, 1, 1, hell))
 	if probe:
 		_male_reichweite(bautyp, vorschau)
 		for k in dorf.felder_ab(vorschau, Daten.gross(bautyp)): _licht(k, Color(.3, 1, .3, .8) if passt() else Color(1, .35, .3, .8))
@@ -499,8 +518,8 @@ func _male_bau(c: CanvasItem, b: Dorf.Bau) -> void:
 	c.draw_set_transform(m, 0, Vector2(2 - s, s))
 	c.draw_texture(Mal.bild(name_), -anker, Color.WHITE if b.an else Color(.72, .74, .82))
 	c.draw_set_transform(Vector2.ZERO)
-	if b.fertig and not dorf.ist_lager(b):
-		# Fertige Ware: je Sorte eine Zehnerkiste vor dem Haus
+	if b.fertig and not dorf.ist_lager(b) and (zoom >= .78 or b == gewaehlt or Stand.linse):
+		# Fertige Ware: je Sorte eine Zehnerkiste vor dem Haus. Nur aus der Nähe, sonst wird das Dorf unübersichtlich
 		var k := 0
 		for d: String in b.lager:
 			Mal.kiste(c, m + Vector2(-30, 28 - k * 34), {d: b.lager[d]}, 13)
@@ -541,7 +560,7 @@ func _male_zeichen(c: CanvasItem, b: Dorf.Bau) -> void:
 		male_bedarf(c, kopf + Vector2(0, sin(zeit * 4) * 4), soll, {}, 22, Color(1, .86, .8))
 	else:
 		var s := dorf.sorge(b)
-		if s == "" or (s == "leer" and not Stand.linse and b != gewaehlt): return
+		if s == "" or ((s == "leer" or (s == "voll" and not _stau)) and not Stand.linse and b != gewaehlt): return
 		var p := kopf + Vector2(0, 10 + sin(zeit * 3 + b.id) * 4)
 		Mal.kasten(c, Rect2(p - Vector2(27, 50), Vector2(54, 50)), Mal.CREME, 14, 3, 3)
 		match s:

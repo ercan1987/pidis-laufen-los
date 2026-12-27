@@ -131,6 +131,7 @@ func ordne() -> void:
 				x -= 10
 	else: s.knopf("bauen", Rect2(_re - 120, g.y - s.r.w - 130, 120, 120), _menue_auf)
 	var zy := (tafel.position.y if tafel.size.y > 0 else g.y - s.r.w) - 140
+	s.knopf("heim", Rect2(_l, zy - 66, 58, 58), s.ueberblick)
 	s.knopf("plus", Rect2(_l, zy, 58, 58), _naeher)
 	s.knopf("minus", Rect2(_l, zy + 66, 58, 58), _weiter)
 
@@ -152,6 +153,11 @@ func _draw() -> void:
 		var m := s.male_knopf(self, n, Mal.CREME, 18)
 		draw_line(m - Vector2(13, 0), m + Vector2(13, 0), Mal.TINTE, 6)
 		if n == "plus": draw_line(m - Vector2(0, 13), m + Vector2(0, 13), Mal.TINTE, 6)
+	# Überblick: Häuschen-Knopf holt das ganze Dorf ins Bild
+	var hm := s.male_knopf(self, "heim", Mal.CREME, 18)
+	draw_colored_polygon(PackedVector2Array([hm + Vector2(-17, -1), hm + Vector2(0, -17), hm + Vector2(17, -1)]), Mal.ROT)
+	draw_rect(Rect2(hm + Vector2(-12, -1), Vector2(24, 16)), Mal.TINTE)
+	draw_rect(Rect2(hm + Vector2(-4, 5), Vector2(8, 10)), Mal.CREME)
 	if s.jubel: _male_jubel()
 	elif s.liste: _male_liste()
 	elif s.modus != "": _male_bauleiste()

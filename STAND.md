@@ -30,6 +30,20 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 - Klasse 1 heißt Zahlenraum bis 20: höchstens 20 von jeder Sorte und 20 Pidis. Nur die Sterne zählen weiter
 - Keine Sackgassen: Holzhütte kostet nichts und bekommt immer einen Pidi, die Kapsel hat je Sorte eine Kiste
 
+## Ercans Urteil zum Hauptspiel (27.12.2026)
+
+Er verliert irgendwann die Übersicht, die Grafik wirkt uneinheitlich („alles sieht nach einem anderen Stil aus“), die Objekte stehen zu eng, und es fehlt die Motivation weiterzubauen: „teils sehr öde“.
+
+Schon umgesetzt:
+- Felder 25 % größer (halbe Feldbreite 80 statt 64, Bilder unverändert), dadurch Luft zwischen den Gebäuden
+- Tanne und Felsen neu gezeichnet im Stil der übrigen Inselbilder (dunkle Umrisse, flache Farben). Ercans gemalte Tanne und sein Berg bleiben im Minispiel
+- Weniger Schilder: Zehnerkisten an Hütten nur aus der Nähe, Kisten-Schild nur bei echtem Stau
+- Überblick-Knopf (Häuschen) holt das ganze Dorf ins Bild
+
+Vorgeschlagen, noch nicht entschieden:
+- Stil: ein fester Stil für alles. Offen ist, ob Pidi und Rakete (Ercans Zeichnungen, feinere Linien) an die dicken Umrisse angepasst werden oder umgekehrt
+- Motivation, in dieser Reihenfolge: (1) Insel liegt unter Wolken und wird Stück für Stück aufgedeckt, (2) Aufträge von Besuchern am Steg mit Belohnung, (3) Dorfstufen mit Geschenken, (4) mehr Leben: Namen, Feste, Wetter, Igel, (5) weniger Wartezeit am Anfang
+
 ## Nächste Schritte
 
 1. Ercans Urteil zu Planet 1 abwarten: Macht Bauen, Tragen und Versorgen Spaß? Stimmt das Tempo?

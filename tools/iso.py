@@ -215,8 +215,20 @@ def bilder_natur():
     for i in range(16):
         a, b = rnd.uniform(-36, 36), rnd.uniform(-10, 12); linie(x, [(a, b), (a + rnd.uniform(-5, 5), b - rnd.uniform(12, 22))], (.2, .6, .16), 4)
     f.write_to_png(Z + "n_wiese.png")
-    f, x = neu(); schatten(x, 6, 4, 40); einfuegen(x, "baum", 0, 12, 150); f.write_to_png(Z + "n_tanne.png")
-    f, x = neu(); schatten(x, 2, 6, 50); einfuegen(x, "berg", 0, 22, 96); f.write_to_png(Z + "n_fels.png")
+    f, x = neu(); schatten(x, 6, 4, 42)   # Tanne: drei Stufen
+    viel(x, [(-8, 6), (-6, -34), (6, -34), (8, 6)], HOLZ_D)
+    for b, y0, y1, col in ((46, -24, -86, (.17, .47, .25)), (38, -58, -116, (.2, .54, .28)), (28, -92, -148, (.25, .62, .32))):
+        viel(x, [(-b, y0), (-b * .3, y0 - 30), (0, y1), (b * .3, y0 - 30), (b, y0), (0, y0 + 10)], col)
+        viel(x, [(-b * .62, y0 - 6), (-b * .2, y0 - 32), (-3, y1 + 16), (-5, y0)], hell(col, 1.22), 0)
+    f.write_to_png(Z + "n_tanne.png")
+    f, x = neu(); schatten(x, 2, 8, 54)   # Felsen: ein großer und ein kleiner Brocken
+    viel(x, [(-46, 10), (-40, -26), (-14, -56), (16, -48), (42, -22), (48, 10), (12, 20), (-22, 18)], (.64, .66, .73))
+    viel(x, [(-34, -26), (-14, -50), (14, -43), (0, -22)], (.84, .86, .9), 0)
+    viel(x, [(16, -46), (40, -22), (45, 8), (20, -6)], (.5, .52, .6), 0)
+    linie(x, [(-22, 4), (-8, -8), (4, 6)], (.5, .52, .6), 3)
+    viel(x, [(-58, 16), (-56, -4), (-42, -14), (-28, -6), (-26, 16), (-42, 22)], (.7, .72, .78))
+    viel(x, [(-52, -4), (-42, -11), (-33, -5), (-42, 0)], (.86, .88, .92), 0)
+    f.write_to_png(Z + "n_fels.png")
     f, x = neu()                          # Teich
     oval(x, 0, 2, 56, 27, (.97, .87, .6), 4); oval(x, 0, 2, 47, 21, (.2, .56, .92), 0); oval(x, -4, 0, 34, 13, (.36, .7, .98), 0)
     for a in (34, 42):
