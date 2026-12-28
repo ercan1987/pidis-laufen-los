@@ -88,6 +88,16 @@ Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeig
 - **Saubere Kanten:** Feldbilder entstehen in zwei Durchgängen (Gegenstand allein, dann nur sein Schatten) und werden übereinandergelegt. Der blasse Hof der ersten Fassung ist weg
 - Kantenlicht von hinten rechts und etwas mehr Kontrast für alle Bilder
 
+## Alle Modelle von Planet 1 (28.12.2026)
+
+Nach Ercans Go zu Pidi sind die übrigen Modelle in der Güte von Haus, Apfelbaum und Kapsel gebaut: `tools/blender/dorf3d.py`. Übersicht: `konzept/stil/messlatte/modelle.jpg`.
+
+- Bauteile mit Maßen zum Einstellen (`sockel`, `wand`, `dach` in vier Arten: Ziegel, Schindel, Schiefer, Laub; `tuer`, `fenster`, `schornstein`, `laterne`, `fass`, `kiste`, `korb`, `zaun`, `rundholz`, `holzstapel`, `bretter`, `sack`, `schild` mit Zeichen, `offene_halle`, `stand`, `blockwand`, `drumherum`). Das freigegebene Haus in `knete3d.py` bleibt unberührt
+- Aufruf: `python tools/blender/dorf3d.py haus2 holz tanne ...` für Feldbilder, `bildchen` für Waren und Zeichen (der Ausschnitt richtet sich selbst ein), `gross` für Baumhäuser, Rampe, große Baustelle, Rakete, Wolke. `--probe` rendert klein und schnell
+- **Jedes Modell in einem eigenen Lauf rendern**, nie zwei Läufe gleichzeitig mit einem langen: Ein Lauf über viele Modelle wächst auf mehrere Gigabyte, zusammen mit einem zweiten bricht der Rechner ab (8 GB). Eine Schleife in der Shell genügt
+- Renderzeit auf 2 Kernen: Feldbild rund 2 Minuten, großes Bild für 2 x 2 Felder rund 5 bis 10 Minuten, ein Bildchen rund 20 Sekunden
+- Danach: `python tools/atlas.py assets/roh_k4 assets/bilder/atlas_k4 16 4096`, `python tools/halb.py`, `python tools/atlas.py assets/roh_k2 assets/bilder/atlas_k2 8 2048`, Import, `sh web/bauen.sh`
+
 ## So entsteht ein Bild
 
 1. Pidi: zuerst `python tools/blender/vorlage_messen.py` (nur nötig, wenn sich die Zeichnung ändert). Dann `pip install bpy` (Blender als Python-Modul, 5.3) und `python tools/blender/knete3d.py haus baum kapsel apfel stamm brett stern hammer pidi`. Einzelne Pidi-Bilder: `PIDI_NUR=v_a0,schatten python tools/blender/knete3d.py pidi`. Schnell zum Ansehen: `--probe`

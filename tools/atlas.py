@@ -26,7 +26,7 @@ for name, bild, kasten, ganz in teile:
     zeile = max(zeile, bild.height)
 hoch = 1
 while hoch < y + zeile: hoch *= 2
-if BREIT > 2048: hoch = (y + zeile + 15) // 16 * 16      # großer Atlas: nur so hoch wie nötig, das spart Speicher
+if BREIT > 2048 or RAND >= 8: hoch = (y + zeile + 15) // 16 * 16      # gerenderte Bildsätze: nur so hoch wie nötig, das spart Speicher
 atlas = Image.new("RGBA", (BREIT, hoch), (0, 0, 0, 0))
 daten = {}
 for name, bild, kasten, ganz in teile:

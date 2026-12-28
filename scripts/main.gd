@@ -15,7 +15,10 @@ func _ready() -> void:
 	add_child(_decke)
 	_passe()
 	Level.lade()
-	if _adresse("knete") > 0: Mal.stil = "k4" if _adresse("knete") == 2 else "knete"
+	# Die Knetwelt aus gerenderten Modellen ist seit dem 28.12.2026 das Aussehen des Spiels (von Ercan gewählt und freigegeben).
+	# ?knete=1: frühe Probe aus ausgeschnittenen Bildern, ?knete=3: das alte gezeichnete Aussehen
+	var kn := _adresse("knete")
+	Mal.stil = "knete" if kn == 1 else ("" if kn == 3 else "k4")
 	Mal.bildsatz = clampi(_adresse("bilder"), 0, 2)
 	nackt = _adresse("nackt") > 0
 	if _adresse("insel") > 0: zeige_insel()
