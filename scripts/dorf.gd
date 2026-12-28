@@ -255,25 +255,46 @@ func zugebaut() -> int:
 		if not hat_zugang(felder(b), nr): n += 1
 	return n
 
-## Würde ein Gebäude auf diesem Feld sich selbst oder ein anderes zubauen?
+## Kommt ein Pidi von der Kapsel aus an dieses Vorkommen heran? Unter einer Wolke oder hinter einer Häuserreihe nicht
+func erreichbar(o: Natur) -> bool: return sichtbar(o.feld) and hat_zugang(felder_ab(o.feld, 1), hauptgebiet())
+
+## Alles, was gerade zugebaut ist: Gebäude und Vorkommen, an die von der Kapsel aus niemand herankommt
+func _zu_liste() -> Array:
+	var nr := hauptgebiet()
+	var l: Array = []
+	for b in bauten:
+		if not hat_zugang(felder(b), nr): l.append(b)
+	for o in natur:
+		if Daten.NATUR[o.typ].gibt != "" and sichtbar(o.feld) and not hat_zugang(felder_ab(o.feld, 1), nr): l.append(o)
+	return l
+
+## Würde ein Gebäude auf diesem Feld sich selbst, ein anderes Gebäude oder ein Vorkommen (Baum, Wiese, Fels) zubauen?
 func sperrt(typ: String, f: Vector2i, ausser: Bau = null) -> bool:
 	if typ == "weg": return false
-	var vorher := zugebaut()
+	var vorher := _zu_liste()
 	var alt := {}
+	var probe := ausser
+	var alt_feld := f
 	if ausser:
 		for k in felder(ausser):
 			alt[k] = belegt[k]
 			belegt.erase(k)
-	var probe := Bau.new()
-	probe.typ = typ
-	probe.feld = f
-	for k in felder(probe): belegt[k] = ausser if ausser else probe
+		alt_feld = ausser.feld
+		ausser.feld = f
+	else:
+		probe = Bau.new()
+		probe.typ = typ
+		probe.feld = f
+	for k in felder(probe): belegt[k] = probe
 	_gebiet_alt = true
-	var nachher := zugebaut() + (0 if ausser or hat_zugang(felder(probe), hauptgebiet()) else 1)
+	var neu := not ausser and not hat_zugang(felder(probe), hauptgebiet())
+	for x: Variant in _zu_liste():
+		if not vorher.has(x): neu = true
 	for k in felder(probe): belegt.erase(k)
+	if ausser: ausser.feld = alt_feld
 	for k: Vector2i in alt: belegt[k] = alt[k]
 	_gebiet_alt = true
-	return nachher > vorher
+	return neu
 
 
 # ---------- Auskunft ----------
@@ -415,14 +436,30 @@ func sorge(b: Bau) -> String:
 	if not hat_zugang(felder(b), hauptgebiet()): return "zu"
 	if not b.fertig: return ""
 	if not b.an: return "aus"
-	if braucht_pidi(b) and not b.arbeiter: return "pidi"
+	if ist_sammler(b) and sammelbar(b).is_empty(): return "fern"
 	if ist_werk(b) and _ware_voll(b): return "voll"
-	if ist_sammler(b) and natur_in_reichweite(b.feld, b.typ).is_empty(): return "fern"
 	if ist_sammler(b):
 		for d: String in b.lager:
 			if int(b.lager[d]) >= KISTE: return "voll"
+	# Ein Gebäude ohne Pidi, das gerade Pause hat (halb voll, sein Pidi trägt solange), braucht keinen
+	if braucht_pidi(b) and not b.arbeiter: return "pidi" if _arbeit_da(b, true) else ""
 	if ist_werk(b) and not _zutaten_da(b): return "leer"
 	return ""
+
+## Die Vorkommen, die der Pidi dieser Hütte wirklich holen kann: in Reichweite und zu Fuß zu erreichen
+func sammelbar(b: Bau) -> Array[Natur]:
+	var l: Array[Natur] = []
+	for o in natur_in_reichweite(b.feld, b.typ):
+		if erreichbar(o): l.append(o)
+	return l
+
+## Gibt es in diesem Gebäude für einen Pidi etwas zu tun? Eine volle Hütte oder Werkstatt schickt ihren Pidi zum Tragen.
+## neu = true: Ein neuer Pidi kommt erst, wenn höchstens noch eine halbe Kiste da ist. So läuft keiner ständig hin und her
+func _arbeit_da(b: Bau, neu: bool) -> bool:
+	if ist_werk(b): return ware(b) <= KISTE / 2 if neu else not _ware_voll(b)
+	for o in sammelbar(b):
+		if int(b.lager.get(Daten.NATUR[o.typ].gibt, 0)) < (KISTE / 2 + 1 if neu else KISTE): return true
+	return false
 
 func natur_in_reichweite(f: Vector2i, typ: String) -> Array[Natur]:
 	var l: Array[Natur] = []
@@ -638,7 +675,7 @@ func oeffne(o: Natur) -> bool:
 ## Ein sichtbares Vorkommen dieser Sorte, an das keine Sammelhütte heranreicht (oder null)
 func ohne_huette(ding: String) -> Natur:
 	for o in natur:
-		if Daten.NATUR[o.typ].gibt != ding or not sichtbar(o.feld): continue
+		if Daten.NATUR[o.typ].gibt != ding or not erreichbar(o): continue
 		var erreicht := false
 		for b in bauten:
 			if not ist_sammler(b) or not (Daten.BAUTEN[b.typ].sammelt as Array).has(ding): continue
@@ -647,13 +684,19 @@ func ohne_huette(ding: String) -> Natur:
 		if not erreicht: return o
 	return null
 
-## Holt irgendeine Hütte diese Sorte?
+## Holt irgendeine Hütte diese Sorte? Ein zugebautes Vorkommen zählt nicht: Dort kommt kein Pidi hin
 func wird_gesammelt(ding: String) -> bool:
 	for b in bauten:
-		if not ist_sammler(b): continue
-		for o in natur_in_reichweite(b.feld, b.typ):
+		if not ist_sammler(b) or not b.an: continue      # auch eine Hütte, die noch gebaut wird: Gleich sammelt sie
+		for o in sammelbar(b):
 			if Daten.NATUR[o.typ].gibt == ding: return true
 	return false
+
+## Ein Vorkommen dieser Sorte, das zu sehen, aber zugebaut ist
+func verbaut(ding: String) -> Natur:
+	for o in natur:
+		if Daten.NATUR[o.typ].gibt == ding and sichtbar(o.feld) and not erreichbar(o): return o
+	return null
 
 ## Wächst diese Sorte in der Natur (und kommt nicht aus einer Werkstatt)?
 func ist_roh(ding: String) -> bool:
@@ -822,10 +865,13 @@ func _neuer_pidi(heim: Bau) -> Pidi:
 
 ## Offene Arbeitsplätze besetzen. Ein Pidi bleibt immer frei zum Tragen und Bauen.
 ## Holz zuerst: Ohne Stämme kann das Dorf nicht wachsen.
+## Wo nichts zu tun ist (Hütte oder Werkstatt voll, nichts zu sammeln), geht der Pidi tragen und kommt wieder, wenn Platz ist.
 func _teile_arbeit() -> void:
 	var offene: Array[Bau] = []
 	for b in bauten:
-		if braucht_pidi(b) and b.fertig and b.an and not b.arbeiter and hat_zugang(felder(b), hauptgebiet()): offene.append(b)
+		if b.arbeiter and b.arbeiter.tat == "da" and b.arbeiter.zahl == 0 and not _arbeit_da(b, false): _entlasse(b)
+	for b in bauten:
+		if braucht_pidi(b) and b.fertig and b.an and not b.arbeiter and hat_zugang(felder(b), hauptgebiet()) and _arbeit_da(b, true): offene.append(b)
 	var rang := {holz = 0, sammler = 1, stein = 2}
 	offene.sort_custom(func(a: Bau, b: Bau) -> bool: return int(rang.get(a.typ, 3)) * 10000 + a.id < int(rang.get(b.typ, 3)) * 10000 + b.id)
 	for b in offene:
@@ -915,7 +961,7 @@ func _pidi_tick(p: Pidi, dt: float) -> void:
 			p.uhr = .7
 			var beste: Natur
 			var bw := -INF
-			for o in natur_in_reichweite(p.arbeit.feld, p.arbeit.typ):
+			for o in sammelbar(p.arbeit):
 				if o.stueck <= 0 or int(p.arbeit.lager.get(Daten.NATUR[o.typ].gibt, 0)) >= KISTE or not hat_zugang(felder_ab(o.feld, 1), gebiet_bei(p.pos)): continue
 				var w := mini(o.stueck, TRAGEN) * 3.0 - Vector2(o.feld - p.arbeit.feld).length()
 				if w > bw:
@@ -1061,6 +1107,7 @@ func _gib_ab(p: Pidi) -> void:
 		b.lager[d] = int(b.lager.get(d, 0)) + p.zahl
 		gesehen[d] = true
 		ereignisse.append({art = "plus", bau = b, ding = d, zahl = p.zahl, vorher = vorher})
+		if b == kapsel: _fuelle_kapselkorb()
 	else:
 		b.rein[d] = int(b.rein.get(d, 0)) + p.zahl
 		ereignisse.append({art = "geliefert", bau = b, ding = d, zahl = p.zahl})
@@ -1119,7 +1166,7 @@ func _liefere(p: Pidi, ziel: Bau, dinge: Array, menge: int) -> bool:
 func _auftrag_essen(p: Pidi, dringend: bool) -> bool:
 	var liste: Array = []      # [Dringlichkeit, Haus, Dinge, Menge]
 	for b in bauten:
-		if not ist_haus(b) or not b.fertig or b == kapsel: continue
+		if not ist_haus(b) or not b.fertig: continue
 		var soll := korb_soll(b)
 		var heute := mahlzeit(b, mini(b.bewohner + 1, plaetze(b)))
 		for art: String in soll:
@@ -1128,6 +1175,9 @@ func _auftrag_essen(p: Pidi, dringend: bool) -> bool:
 			if art == "frucht" and vorrat("beere") > vorrat("apfel"): dinge.reverse()
 			var hat := im_korb(b, art)
 			for d: String in dinge: hat += int(b.unterwegs.get(d, 0))
+			# Die Kapsel füllt ihren Korb aus der eigenen Kiste. Liegt dort nichts, bringt ein Träger Früchte aus dem Dorf
+			if b == kapsel:
+				for d: String in dinge: hat += offen(b, d)
 			var grenze := int(heute.get(art, 0)) if dringend else int(soll[art])
 			var fehlt := grenze - hat
 			if fehlt > 0: liste.append([fehlt + (100 if b.hungrig else 0) + (50 if hat == 0 else 0), b, dinge, fehlt])

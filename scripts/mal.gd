@@ -122,6 +122,23 @@ static func mitte(c: CanvasItem, n: String, m: Vector2, hoehe: float, farbe := C
 static func punkt(c: CanvasItem, m: Vector2, radius: float, farbe: Color) -> void:
 	c.draw_texture_rect(bild("punkt"), Rect2(m - Vector2.ONE * radius * 1.016, Vector2.ONE * radius * 2.032), false, farbe)
 
+static var _weich: Texture2D
+## Weicher runder Fleck, in der Mitte dicht und zum Rand hin durchsichtig: für große Schatten ohne harte Kante
+static func weich() -> Texture2D:
+	if not _weich:
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, .45, 1.0])
+		g.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, .7), Color(1, 1, 1, 0)])
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(.5, .5)
+		t.fill_to = Vector2(1, .5)
+		t.width = 64
+		t.height = 64
+		_weich = t
+	return _weich
+
 static func schatten(c: CanvasItem, m: Vector2, breit: float, staerke := .22) -> void:
 	_setze(c, m, 0, Vector2(1, .38))
 	Mal.punkt(c, Vector2.ZERO, breit / 2, Color(.05, .12, .02, staerke))

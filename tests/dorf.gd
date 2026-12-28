@@ -8,9 +8,50 @@ func _init() -> void:
 	_spiele(60)
 	_spiele(240)
 	_regeln()
+	_stillstand()
 	for saat in 2: _wild(saat)
 	print("FEHLER: %d" % fehler)
 	quit(1 if fehler else 0)
+
+## Ein Dorf vom 28.12.2026, in dem es nicht mehr weiterging (tests/staende/zugebaute_wiese.json):
+## Drei Beete warteten auf Blumen. Die einzige Wiese in Reichweite einer Hütte lag hinter einer Häuserreihe, das Spiel hielt sie trotzdem
+## für gesammelt und gab keinen Hinweis. Die Kapsel hungerte, obwohl 26 Äpfel in den Hütten lagen. 17 von 20 Pidis standen an vollen Hütten.
+func _stillstand() -> void:
+	var text := FileAccess.get_file_as_string("res://tests/staende/zugebaute_wiese.json")
+	var d := Dorf.laden(JSON.parse_string(text))
+	pruef(d != null and d.wunsch == 25 and d.pidis.size() == 20, "Stillstand: Stand lädt")
+	if not d: return
+	pruef(not d.wird_gesammelt("blume") and d.verbaut("blume") != null, "Stillstand: Eine zugebaute Wiese zählt nicht als gesammelt")
+	var o := d.ohne_huette("blume")
+	pruef(o != null and d.erreichbar(o), "Stillstand: Der Hinweis zeigt auf eine Wiese, an die Pidis herankommen")
+	for i in 3000:
+		d.tick(.1)
+		if i % 10 == 0: _pruefe(d, i / 10)
+	pruef(not d.kapsel.hungrig, "Stillstand: Träger bringen der Kapsel Früchte")
+	pruef(d.freie_pidis() >= 6, "Stillstand: Pidis aus vollen Hütten tragen mit, frei sind %d" % d.freie_pidis())
+	pruef(d.vorrat("saft") + d.vorrat("kuchen") >= 20, "Stillstand: Saft und Kuchen kommen ins Lager: %d und %d" % [d.vorrat("saft"), d.vorrat("kuchen")])
+	pruef(d.wunsch == 25, "Stillstand: Ohne Blumen bleibt der Wunsch offen")
+	# Das Kind folgt dem Hinweis und baut eine Sammelhütte an die Wiese
+	var h: Dorf.Bau
+	for y in Dorf.G:
+		for x in Dorf.G:
+			var f := Vector2i(x, y)
+			if not h and maxi(absi(x - o.feld.x), absi(y - o.feld.y)) <= 2 and d.kann_bauen("sammler", f) and not d.sperrt("sammler", f): h = d.baue("sammler", f)
+	pruef(h != null, "Stillstand: An der Wiese ist Platz für eine Hütte")
+	var sek := 0
+	while sek < 600 and d.wunsch == 25:
+		for i in 10: d.tick(.1)
+		sek += 1
+		_pruefe(d, sek)
+	pruef(d.wunsch > 25, "Stillstand: Mit der Hütte an der Wiese wird ein Beet fertig (nach %d s)" % sek)
+	# Dieselbe Falle darf niemand mehr bauen: Eine Hütte, die ein Vorkommen zubaut, wird abgelehnt
+	d = Dorf.laden(JSON.parse_string(text))
+	var riegel: Dorf.Bau
+	for b: Dorf.Bau in d.bauten:
+		if b.typ == "sammler" and b.feld == Vector2i(19, 13): riegel = b
+	var wiese := d.verbaut("blume")
+	pruef(riegel != null and wiese != null and d.reisse_ab(riegel) and d.erreichbar(wiese), "Stillstand: Ohne die Hütte davor ist die Wiese wieder frei")
+	pruef(d.sperrt("sammler", Vector2i(19, 13)) and not d.baue("sammler", Vector2i(19, 13)), "Stillstand: Die Wiese lässt sich nicht noch einmal zubauen")
 
 ## Ganze Geschichte spielen. langsam = alle wie viele Sekunden der Probespieler etwas tut (1 = sofort, 60 = trödelt)
 func _spiele(langsam: int) -> void:
@@ -103,9 +144,23 @@ func _regeln() -> void:
 	# Abreißen gibt alles Material zurück
 	d = Dorf.new()
 	var h := d.baue("sammler", c + Vector2i(3, 0))
-	for i in 600: d.tick(.1)
+	for i in 250: d.tick(.1)
 	pruef(h.fertig and d.vorrat("stamm") == 5, "Sammelhütte kostet 3 von 8 Stämmen: %d übrig" % d.vorrat("stamm"))
 	pruef(h.arbeiter != null and d.freie_pidis() == 2, "Ein Pidi arbeitet in der Hütte")
+	# Regel vom 28.12.2026: Ist die Hütte voll und im Lager kein Platz mehr, geht ihr Pidi tragen, statt davor zu warten
+	var ruht := false
+	for i in 3000:
+		if ruht: break
+		d.tick(.1)
+		ruht = d.ware(h) >= Dorf.KISTE and h.arbeiter == null and d.freie_pidis() == 3 and d.sorge(h) == "voll"
+	pruef(ruht, "Volle Hütte schickt ihren Pidi zum Tragen: %d in der Hütte, Sorge %s" % [d.ware(h), d.sorge(h)])
+	# Sobald wieder Platz ist (höchstens eine halbe Kiste), kommt ein Pidi zurück
+	h.lager = {apfel = 5}
+	var wieder := false
+	for i in 100:
+		d.tick(.1)
+		if h.arbeiter: wieder = true
+	pruef(wieder, "Halb leere Hütte bekommt wieder einen Pidi")
 	d.schalte(h)
 	pruef(h.arbeiter == null and d.freie_pidis() == 3 and d.sorge(h) == "aus", "Pause gibt den Pidi frei")
 	var im_lager := d.vorrat("apfel")
@@ -129,11 +184,23 @@ func _regeln() -> void:
 	d.wunsch = 2
 	d._schalte_frei()
 	for f in [Vector2i(3, -1), Vector2i(3, 1), Vector2i(1, 3)]: d.baue("sammler", c + f)
-	for i in 900: d.tick(.1)
+	for i in 900:
+		d.tick(.1)
+		# Die Hütten bleiben am Arbeiten: Was sie sammeln, wird gleich gegessen
+		for b: Dorf.Bau in d.bauten:
+			if b.typ == "sammler" and d.ware(b) > 3: b.lager = {}
 	pruef(d.vorrat("stamm") == 0 and d._besetzt("sammler") == 2 and d.freie_pidis() == 1, "Vorbereitung Sackgasse: %d Stämme, %d Sammler besetzt" % [d.vorrat("stamm"), d._besetzt("sammler")])
 	var hh := d.baue("holz", c + Vector2i(-2, -4))
-	for i in 900: d.tick(.1)
-	pruef(hh.fertig and hh.arbeiter != null and d.vorrat("stamm") > 0 and d._besetzt("sammler") == 1, "Holzhütte rettet das Dorf: fertig %s, Pidi %s, %d Stämme" % [hh.fertig, hh.arbeiter != null, d.vorrat("stamm")])
+	var hatte_pidi := false
+	var sammler_dann := -1
+	for i in 900:
+		d.tick(.1)
+		for b: Dorf.Bau in d.bauten:
+			if b.typ == "sammler" and d.ware(b) > 3: b.lager = {}
+		if hh.arbeiter and not hatte_pidi:
+			hatte_pidi = true
+			sammler_dann = d._besetzt("sammler")
+	pruef(hh.fertig and hatte_pidi and d.vorrat("stamm") > 0 and sammler_dann == 1, "Holzhütte rettet das Dorf: fertig %s, Pidi %s, %d Stämme, %d Sammler besetzt" % [hh.fertig, hatte_pidi, d.vorrat("stamm"), sammler_dann])
 	# Fehler vom 27.12.2026: Äpfel sind knapp, die Saftpresse steht vor der Backstube. Früher bekam die Backstube nie einen Apfel
 	d = Dorf.new()
 	d.wunsch = Daten.WUENSCHE.size() - 1
@@ -265,7 +332,7 @@ func _regeln_wolken() -> void:
 	for i in 1500:
 		d.tick(.1)
 		if i % 10 == 0: _pruefe(d, i / 10)
-	pruef(h != null and h.fertig and h.arbeiter != null and d.ware(h) + d.vorrat("stein") > 0, "Steinhütte unter der alten Wolke sammelt Steine")
+	pruef(h != null and h.fertig and (h.arbeiter != null or d.sorge(h) == "voll") and d.ware(h) + d.vorrat("stein") > 0, "Steinhütte unter der alten Wolke sammelt Steine")
 	# Auskunft für die Hinweise: Welche Vorkommen erreicht keine Hütte, was sammelt niemand?
 	pruef(d.ist_roh("stein") and d.ist_roh("blume") and not d.ist_roh("brett") and not d.ist_roh("saft"), "Steine und Blumen wachsen, Bretter und Saft nicht")
 	pruef(d.wird_gesammelt("stein") and not d.wird_gesammelt("apfel") and not d.wird_gesammelt("blume"), "Nur Steine werden gesammelt")

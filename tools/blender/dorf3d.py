@@ -902,6 +902,17 @@ def wolke():
          for i, (y, z, r) in enumerate(((0, .08, .5), (-.55, -.02, .38), (.55, .0, .4), (-.95, -.12, .26), (.98, -.12, .28), (-.25, .3, .36), (.3, .28, .34), (0, -.18, .42), (-.5, -.2, .3), (.55, -.2, .3)))]
     schau(t, (0, 0, 1.0))
 
+def nebel(art=0):
+    """Ein Bausch der Wolkendecke über der Insel: ein von Hand gerollter Klumpen weißer Knete, in der Ebene y/z zur Kamera gebaut.
+    Drei Arten, damit die Decke nicht gestempelt aussieht: eine Kugel, eine mit zwei kleinen Kugeln daran, eine mit Kuppe"""
+    weiss = ((.98, .98, 1), (.95, .96, 1), (.97, .97, .99))[art]
+    form = (((0, 0, 0, .5),),
+            ((0, .04, -.03, .45), (.14, -.34, .2, .25), (.16, .37, -.21, .21)),
+            ((0, -.03, -.04, .46), (.1, .27, .25, .29), (.2, -.36, -.25, .17)))[art]
+    t = [kugel((r * .95, r, r * .93), (x, y, z), weiss if i == 0 else ton(weiss, .985), teile=4, wellig=.03 + .01 * art, groesse=.3, rau=.75, huckel=.22)
+         for i, (x, y, z, r) in enumerate(form)]
+    schau(t, (0, 0, 1.0))
+
 # Maßstab so, dass das Modell seine vier Felder gut füllt (ein Feld ist 1,25 Einheiten breit)
 GROSS = dict(baumhaus1=("b_baumhaus1", baumhaus1, 1.7), baumhaus2=("b_baumhaus2", baumhaus2, 1.7), baumhaus3=("b_baumhaus3", baumhaus3, 1.7), rampe=("b_rampe", rampe, 1.35),
              baustelle2=("b_baustelle2", baustelle2, 1.7))
@@ -932,7 +943,7 @@ if __name__ == "__main__":
     was = [a for a in sys.argv[1:] if not a.startswith("--")]
     if "alle" in was: was = list(FELDER) + ["weg"] + list(BILDCHEN)
     if "bildchen" in was: was += list(BILDCHEN)
-    if "gross" in was: was += list(GROSS) + ["rakete", "wolke"]
+    if "gross" in was: was += list(GROSS) + ["rakete", "wolke", "nebel1", "nebel2", "nebel3"]
     for w in was:
         if w in FELDER:
             name, bauen, mass = FELDER[w]; K.feldbild(name, bauen, mass=mass); print("fertig:", name, flush=True)
@@ -940,6 +951,8 @@ if __name__ == "__main__":
         if w in GROSS: grossbild(*GROSS[w]); print("fertig:", GROSS[w][0], flush=True)
         if w == "rakete": bildchen("rakete", rakete, 20, 786, 1040); print("fertig: rakete", flush=True)
         if w == "wolke": bildchen("wolke", wolke, 24, 1200, 600); print("fertig: wolke", flush=True)
+        if w in ("nebel1", "nebel2", "nebel3"):      # Bausch der Wolkendecke: 384 x 384, im Spiel bis 164 breit gezeichnet
+            bildchen(w, lambda: nebel(int(w[-1]) - 1), 10, 384, 384); print("fertig:", w, flush=True)
     if "weg" in was:      # Wegstück, füllt sein Feld: 4 x (152 x 88), die Mitte der Oberseite liegt in der Bildmitte, ohne Schatten
         K.raeume(); weg(); bpy.data.objects["boden"].hide_render = True
         K.kamera(608, 352, 304, 186, ppu=436); K.male(K.ZIEL + "weg.png"); bpy.data.objects["boden"].hide_render = False; print("fertig: weg", flush=True)

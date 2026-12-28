@@ -135,3 +135,10 @@ Nach Ercans Go zu Pidi sind die übrigen Modelle in der Güte von Haus, Apfelbau
 1. Passt Pidi jetzt? Wenn nicht: Was genau weicht noch ab (Form, Augen, Brauen, Mund, Arme, Farbe)?
 2. Bedienung wie im Entwurf bauen?
 3. Danach: alle übrigen Modelle in der Güte der Gebäude
+
+## Wolkendecke aus Knete (28.12.2026)
+
+- Ercan: „Die Wolken müssen noch in der Knet-Optik.“ Die Decke über den verdeckten Gebieten bestand aus gezeichneten weißen Kreisen
+- Jetzt: drei gerollte Klumpen weißer Knete (`nebel(art)` in `tools/blender/dorf3d.py`: eine Kugel, eine mit zwei kleinen Kugeln daran, eine mit Kuppe), gebaut wie das Wolken-Zeichen, als Bild ohne Boden (`bildchen`, 384 x 384). Aufruf: `python tools/blender/dorf3d.py nebel1 nebel2 nebel3`, danach beide Bildsätze packen wie oben
+- Im Spiel wählt jedes Wolkenfeld eine der drei Formen (`Insel._male_wolken`), der Schatten am Boden ist ein weicher Fleck (`Mal.weich`) statt einer Scheibe mit harter Kante
+- Geprüft im Testbrowser: quer scharf (1440 x 800, doppelte Pixeldichte), 1280 x 720, hochkant 390 x 844 und als Android-Handy mit echtem Tippen. Sein Urteil steht aus

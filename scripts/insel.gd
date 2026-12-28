@@ -616,6 +616,10 @@ func _schild_ort(z: int) -> Vector2: return welt(Vector2(dorf.zmitte[z]) + Vecto
 func _male_wolken(c: CanvasItem, sicht: Rect2) -> void:
 	var rand := Mal.bild("punkt")
 	var bausch := Mal.bild("nebel")
+	# Knetwelt: Die Wolkendecke besteht aus gerollten Knetklumpen in drei Formen
+	var klumpen: Array[Texture2D] = []
+	if Mal.stil == "k4":
+		for i in 3: klumpen.append(Mal.bild("nebel%d" % (i + 1)))
 	var weit := sicht.grow(120)
 	for lauf in 2:
 		for z in range(1, Dorf.ZONEN + 1):
@@ -630,9 +634,10 @@ func _male_wolken(c: CanvasItem, sicht: Rect2) -> void:
 				var r := (66.0 + h * 1.6) * (1 - fort * .7)
 				var p := m + Vector2((h - 4.5) * 2.2, -30 + sin(zeit * .9 + h * 1.7) * 3.5)
 				if fort > 0: p += ((m - mitte).normalized() * 210 + Vector2(0, -90)) * ease(fort, .5)
-				if lauf == 0 and Mal.knetig(): c.draw_texture_rect(rand, Rect2(p + Vector2(-r, -r + 22), Vector2(r, r) * 2), false, Color(.1, .25, .45, .16 * clampf(1 - fort * 4, 0, 1)))    # Knetwelt: weicher Schatten statt Umriss
+				if lauf == 0 and Mal.knetig(): c.draw_texture_rect(Mal.weich(), Rect2(m + Vector2(-r * 1.15, -r * .5 + 12), Vector2(r * 2.3, r * 1.25)), false, Color(.06, .2, .32, .3 * clampf(1 - fort * 4, 0, 1)))    # Knetwelt: weicher Schatten am Boden statt Umriss
 				elif lauf == 0: c.draw_texture_rect(rand, Rect2(p - Vector2(r + 6, r + 6), Vector2(r + 6, r + 6) * 2), false, Color(Mal.TINTE, clampf(1 - fort * 4, 0, 1)))
-				else: c.draw_texture_rect(bausch, Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, 1 - fort))
+				elif klumpen.is_empty(): c.draw_texture_rect(bausch, Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, 1 - fort))
+				else: c.draw_texture_rect(klumpen[(f.x * 5 + f.y * 3) % 3], Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, 1 - fort))
 	# Schilder: Was liegt darunter, was kostet es? Volle Stücke = schon im Lager
 	var ziel := 0
 	if dorf.wunsch < Daten.WUENSCHE.size() and str(Daten.WUENSCHE[dorf.wunsch].art) == "sicht": ziel = dorf.wolke_mit(str(Daten.WUENSCHE[dorf.wunsch].ding))
