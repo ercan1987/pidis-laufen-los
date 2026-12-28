@@ -88,11 +88,22 @@ Ercans Stand (Wunsch 25 „Blumenbeet“, 20 Pidis, 35 Gebäude, als Kopie aus s
 
 Geprüft: Mit einer Hütte an der Wiese ist das erste Beet nach rund 90 Sekunden fertig, alle drei kurz danach, niemand hungert, Saft und Kuchen füllen das Lager. Im Testbrowser mit der Maus so gespielt (Hinweis antippen, Hütte bauen, 4 Minuten laufen lassen). Der Probespieler ist mit den neuen Regeln schneller am Raketenstart (461 statt 515 Sekunden). Der Fall ist fester Teil von `tests/dorf.gd` (`_stillstand`). **Sein eigener Spielstand ist unverändert.** Seit dem Nachtrag muss er dafür nichts mehr tun: Nach dem Neuladen pflücken freie Pidis die Blumen.
 
-Bekannt und offen: Auf schmalen Fenstern (1280 breit) überdeckt der Sternenzähler die letzte Ware in der Leiste, sobald Blumen dazukommen. Das löst der Umbau der Bedienung. Werkstätten ohne Zutaten behalten ihren Pidi (er wartet).
+Bekannt und offen: Werkstätten ohne Zutaten behalten ihren Pidi (er wartet).
 
 ## Wolken aus Knete (28.12.2026)
 
 Die Wolkendecke über der Insel besteht jetzt aus gerollten Knetklumpen in drei Formen (`nebel1` bis `nebel3`, Modell `nebel()` in `tools/blender/dorf3d.py`, Aufruf `python tools/blender/dorf3d.py nebel1 nebel2 nebel3`, je 384 x 384) statt aus gezeichneten Kreisen, mit weichem Schatten am Boden (`Mal.weich`, `Insel._male_wolken`). Das alte Aussehen (`?knete=3`) behält die Kreise. Ercans Urteil steht aus.
+
+## Bedienung nach dem Entwurf gebaut (28.12.2026)
+
+Ercan hat den Entwurf (`konzept/bedienung/entwurf_*.jpg`) mit „ok“ freigegeben. Gebaut in `scripts/anzeige.gd` (neu geschrieben) und `scripts/mal.gd`, Bilder des Ergebnisses: `konzept/bedienung/gebaut.jpg` und `gebaut_handy.jpg`. Sein Urteil zum Gebauten steht aus.
+
+- **Dauerhaft im Bild:** Wunsch-Band (Pidi, ein Satz, Balken, Stern; antippen fährt zum Ziel), freie Pidis, höchstens 3 Waren (`_bedarf`: was Baustelle, Ausbau, Wolke oder Wunsch gerade braucht, rot mit „hat / soll“ oder mit grünem Haken), Sterne mit Menü dahinter (Knobelziele, Ton, Mathe-Linse, Planetenkarte), Bauen, Überblick. Plus und Minus sind weg (Mausrad, zwei Finger)
+- **Sprechblase** unter dem Band nur, wenn etwas klemmt, mit Pfeil zur Stelle
+- **Karte am Gebäude** statt Leiste über die ganze Breite (`_ordne_karte`, `_male_karte`): Bild, Name, eine Bildzeile (Rezept, Sorten, Sterne), höchstens ein Satz, wenn etwas klemmt (`_klemmt`), Inhalt als Zehnerkisten, Knöpfe mit Bild (Ausbau mit Preis, Pause, Versetzen, Abreißen). Auch für Bäume, Geschenke und Wolken. Das Lager und die Kapsel zeigen alle Waren des Dorfes als Zwanzigerfeld. Hochkant ist die Karte 1,3-fach so groß und sitzt unter oder über dem Gebäude
+- **Ein Aussehen aus Knete:** `Mal.kasten` malt in der Knetwelt Schilder und Knöpfe ohne Tintenrand (dunklere Kante unten, weicher Schatten, Glanz), `Mal.kiste` eine runde Holzkiste. Das gilt auch für Karte, Levelwahl und Minispiel. Das alte Aussehen (`?knete=3`) hat dieselbe Anordnung mit den alten Kästen
+- Geprüft im Testbrowser: 1280 x 720 (alle Kartenarten, Baumenü, Versetzen, Sternenliste), 390 x 844, Android-Handy mit echtem Tippen (Karte öffnen, Bauen), altes Aussehen, Planetenkarte, Levelwahl, ein Level. Nicht geprüft: echtes Gerät
+- Offen: Karte und Sprechblase können sich auf kleinen Bildschirmen überdecken; die Baukarte (Platzieren) ist noch die Leiste unten
 
 ## Nächste Schritte
 
@@ -104,7 +115,7 @@ Die Wolkendecke über der Insel besteht jetzt aus gerollten Knetklumpen in drei 
    - Zwei Bildsätze: `atlas_k4` (vierfach, große Bildschirme) und `atlas_k2` (zweifach, Handys), das Spiel wählt selbst (`Mal._lade_k4`, erzwingen mit `?bilder=1` oder `2`)
    - **Kleidung und Jobs: Die erste Probe ist abgelehnt** („muss von der Qualität deutlich besser, du weichst immer wieder vom Concept ab“, 28.12.2026). Neu bauen: seine Zeichnungen vermessen wie bei Pidi (Umriss, Lage und Größe von Helm, Kragen, Taschen, Streifen), nichts dazuerfinden, wieder als Blatt zeigen. Stand der abgelehnten Probe: (`konzept/stil/trachten/blatt.jpg`, Einzelbilder in `konzept/stil/trachten/roh/`, Bau in `knete3d.py`: `tracht`, `_hemd`, `_helm`, `_haare`, Aufruf `python tools/blender/knete3d.py tracht`). Arbeiter und Astronaut nach seinen Zeichnungen, Haare nach seiner Skizze, Hemd und weibliche Figur als Vorschlag. **Sein Urteil steht aus. Seine Ansage dazu: „Bitte halte dich an die Vorgaben, also an die 2D-Konzept-Vorlagen“** (ein erster Versuch mit eigenen Entwürfen kam nicht an). Im Spiel ist davon noch nichts. Danach: alle Jobs von Planet 1 als Bilder über dem Körper (`pidi_t_<name>_v/h`, Fäuste in Handschuhfarbe), im Spiel je nach Arbeit zeichnen
    - Seine weiteren 2D-Vorlagen für die Figur liegen im Drive-Ordner „Konzept“: `1-1.png` (26 Formvarianten, eine mit Brille), `1-2.png` (mit Haaren von schräg, von vorn mit beiden Fäusten, **von hinten: glatter Rücken mit zwei Falten, beide Fäuste an den Seiten, kein Auge zu sehen**; ohne Haare von schräg und von vorn; eine Figur mit dichten Brauen). Die Rückansicht im Spiel weicht davon ab (Auge schaut hervor), er hat sie aber so freigegeben. Nur ändern, wenn er es will
-   - Danach: Pidis weitere Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), die Bedienung nach dem Entwurf (**von Ercan am 28.12.2026 freigegeben: „ok“**, als Nächstes bauen), Titelbild und Logo (wenn der Name feststeht), Geräusche und Stimmen
+   - Danach: Pidis weitere Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), die Bedienung nach dem Entwurf ist gebaut (siehe „Bedienung nach dem Entwurf gebaut“), Titelbild und Logo (wenn der Name feststeht), Geräusche und Stimmen
 2. Motivations-Baustein 2: Aufträge von Besuchern am Steg (von Ercan freigegeben, noch nicht gebaut), danach 3 bis 5
 3. Mit einem Kind testen (noch nicht geschehen). Ercans Urteil zu den Knetwolken und zum behobenen Stillstand abwarten
 4. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen

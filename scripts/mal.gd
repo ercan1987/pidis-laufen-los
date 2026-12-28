@@ -170,7 +170,28 @@ static func _box(rund: int, farbe: Color, rand: int) -> StyleBoxFlat:
 		_kaesten[k] = s
 	return _kaesten[k]
 
+## Knetwelt: Schild oder Knopf aus Knete. Kein Tintenrand, dafür eine dunklere Kante unten (die Dicke), ein weicher Schatten und Glanz oben
+static func _box_knete(rund: int, farbe: Color, tiefe: int) -> StyleBoxFlat:
+	var k := "k%d|%d|%s" % [rund, tiefe, farbe.to_html()]
+	if not _kaesten.has(k):
+		var s := StyleBoxFlat.new()
+		s.set_corner_radius_all(rund)
+		s.anti_aliasing_size = 1.2
+		s.bg_color = farbe
+		s.border_color = Color(farbe.r * .84, farbe.g * .76, farbe.b * .66, farbe.a)
+		s.set_border_width_all(2)
+		s.border_width_bottom = 2 + int(tiefe * .7)
+		s.shadow_color = Color(.24, .14, .05, .3 * farbe.a)
+		s.shadow_size = 3 + tiefe
+		s.shadow_offset = Vector2(0, 1 + tiefe * .5)
+		_kaesten[k] = s
+	return _kaesten[k]
+
 static func kasten(c: CanvasItem, r: Rect2, farbe: Color, rund := 22, rand := 5, tiefe := 6) -> void:
+	if stil == "k4":
+		c.draw_style_box(_box_knete(rund, farbe, tiefe), r)
+		if r.size.y > 34: c.draw_style_box(_box(maxi(2, rund - 6), Color(1, 1, 1, .32 * farbe.a), 0), Rect2(r.position + Vector2(rund * .5 + 3, 5), Vector2(r.size.x - rund - 6, minf(9, r.size.y * .12))))
+		return
 	if tiefe > 0: c.draw_style_box(_box(rund, TINTE, 0), Rect2(r.position + Vector2(0, tiefe), r.size))
 	c.draw_style_box(_box(rund, farbe, rand), r)
 	# Glanzkante
@@ -191,15 +212,31 @@ static func stuecke_gr(soll: int, gr: float) -> Vector2:
 static func kiste(c: CanvasItem, m: Vector2, inhalt: Dictionary, z: float) -> void:
 	var gr := Vector2(5 * z + 6, 2 * z + 6)
 	var o := m - gr / 2
-	c.draw_rect(Rect2(o - Vector2(2, 2), gr + Vector2(4, 4)), TINTE)
-	c.draw_rect(Rect2(o, gr), Color(.74, .52, .3))
-	for i in 10: c.draw_rect(Rect2(o + Vector2(3.6 + (i % 5) * z, 3.6 + floorf(i / 5.0) * z), Vector2.ONE * (z - 1.2)), Color(.93, .78, .55))
+	if stil == "k4":
+		# Knetwelt: Holzkiste mit runden Ecken, Fächer als helle Mulden
+		c.draw_style_box(_box(int(z * .32) + 3, Color(.62, .42, .24), 0), Rect2(o - Vector2(3, 3), gr + Vector2(6, 7)))
+		c.draw_style_box(_box(int(z * .3) + 2, Color(.78, .57, .34), 0), Rect2(o - Vector2(1, 1), gr + Vector2(2, 2)))
+		for i in 10: c.draw_style_box(_box(int(z * .22) + 1, Color(.95, .82, .6), 0), Rect2(o + Vector2(3.8 + (i % 5) * z, 3.8 + floorf(i / 5.0) * z), Vector2.ONE * (z - 1.6)))
+	else:
+		c.draw_rect(Rect2(o - Vector2(2, 2), gr + Vector2(4, 4)), TINTE)
+		c.draw_rect(Rect2(o, gr), Color(.74, .52, .3))
+		for i in 10: c.draw_rect(Rect2(o + Vector2(3.6 + (i % 5) * z, 3.6 + floorf(i / 5.0) * z), Vector2.ONE * (z - 1.2)), Color(.93, .78, .55))
 	var i := 0
 	for d in Daten.DINGE:
 		for k in int(inhalt.get(d, 0)):
 			if i >= 10: return
 			c.draw_texture_rect(bild("d_" + d), Rect2(o + Vector2(3 + (i % 5) * z, 3 + floorf(i / 5.0) * z), Vector2.ONE * z), false)
 			i += 1
+
+## Fortschritt als runder Balken
+static func balken(c: CanvasItem, r: Rect2, anteil: float, farbe: Color) -> void:
+	var rund := int(r.size.y / 2)
+	c.draw_style_box(_box(rund, Color(.86, .78, .62), 0), r)
+	if anteil > 0: c.draw_style_box(_box(rund, farbe, 0), Rect2(r.position, Vector2(maxf(r.size.y, r.size.x * clampf(anteil, 0, 1)), r.size.y)))
+
+## Runde Fläche ohne Rand (Bildfeld auf einer Karte, kleine Marke)
+static func flaeche(c: CanvasItem, r: Rect2, farbe: Color, rund: int) -> void:
+	c.draw_style_box(_box(rund, farbe, 0), r)
 
 static func schild(c: CanvasItem, t: String, m: Vector2, groesse := 34, farbe := CREME, schrift: Font = null) -> void:
 	var b := maxf(breite(t, groesse, schrift) + 26, groesse * 1.7)
