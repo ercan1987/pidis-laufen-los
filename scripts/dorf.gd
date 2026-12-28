@@ -981,6 +981,26 @@ func _pidi_tick(p: Pidi, dt: float) -> void:
 		"pfluecke":
 			p.uhr -= dt
 			if p.uhr > 0: return
+			if not p.arbeit:
+				# Freier Pidi pflückt für eine Baustelle (siehe _auftrag_pfluecken)
+				if p.natur.stueck > 0 and p.zahl < p.plan:
+					p.natur.stueck -= 1
+					p.zahl += 1
+					p.uhr = .5
+					ereignisse.append({art = "pflueck", pidi = p})
+					return
+				# Fertig oder weniger gefunden als gedacht: Die Baustelle wartet nur auf das, was wirklich kommt
+				p.zu.unterwegs[p.ding] = int(p.zu.unterwegs.get(p.ding, 0)) - p.plan + p.zahl
+				if int(p.zu.unterwegs[p.ding]) <= 0: p.zu.unterwegs.erase(p.ding)
+				p.plan = p.zahl
+				p.natur = null
+				if p.zahl == 0:
+					p.zu = null
+					p.tat = "frei"
+				else:
+					p.tat = "bringe"
+					if not _pfad_zu(p, felder(p.zu)): _abbruch(p)
+				return
 			if p.natur.stueck > 0 and p.zahl < TRAGEN and p.zahl + int(p.arbeit.lager.get(Daten.NATUR[p.natur.typ].gibt, 0)) < KISTE:
 				p.natur.stueck -= 1
 				p.zahl += 1
@@ -1074,6 +1094,11 @@ func _abbruch(p: Pidi) -> void:
 		_notlager(p.ding, p.zahl)
 	elif p.tat == "zum_bau" or p.tat == "baue":
 		if p.zu and p.zu.bauer == p: p.zu.bauer = null
+	elif (p.tat == "zu_natur" or p.tat == "pfluecke") and not p.arbeit and p.zu:
+		# freier Pidi beim Pflücken für eine Baustelle
+		p.zu.unterwegs[p.ding] = int(p.zu.unterwegs.get(p.ding, 0)) - p.plan
+		if p.zahl > 0: _notlager(p.ding, p.zahl)
+		p.natur = null
 	if p.arbeit: return
 	p.zahl = 0
 	p.plan = 0
@@ -1130,7 +1155,7 @@ func _gib_ab(p: Pidi) -> void:
 func _suche_auftrag(p: Pidi) -> bool:
 	# Erst wer heute sonst hungert, dann bauen und Werkstätten, zuletzt Körbe für morgen auffüllen und aufräumen.
 	# So essen die Häuser den Werkstätten nicht alles weg
-	return _auftrag_essen(p, true) or _auftrag_hammer(p) or _auftrag_bau(p) or _auftrag_werk(p) or _auftrag_essen(p, false) or _auftrag_raeumen(p)
+	return _auftrag_essen(p, true) or _auftrag_hammer(p) or _auftrag_bau(p) or _auftrag_pfluecken(p) or _auftrag_werk(p) or _auftrag_essen(p, false) or _auftrag_raeumen(p)
 
 ## Schickt den Pidi zur nächsten Quelle für eines der Dinge und dann zum Ziel
 func _liefere(p: Pidi, ziel: Bau, dinge: Array, menge: int) -> bool:
@@ -1197,6 +1222,53 @@ func _auftrag_bau(p: Pidi) -> bool:
 		for d: String in soll:
 			var fehlt := int(soll[d]) - int(hat.get(d, 0)) - int(b.unterwegs.get(d, 0))
 			if fehlt > 0 and _liefere(p, b, [d], fehlt): return true
+	return false
+
+## Kann ein freier Pidi dieses Ding für eine Baustelle selbst pflücken? Ja, wenn es wächst, nirgends herumliegt und keine Hütte es sammelt.
+## So wartet kein Beet für immer auf Blumen, nur weil an der Wiese keine Sammelhütte steht (Ercan, 28.12.2026: „keiner kümmert sich um die Blumenbeete“)
+func von_hand(ding: String) -> bool:
+	if not ist_roh(ding) or wird_gesammelt(ding): return false
+	for q in bauten:
+		if q.fertig and offen(q, ding) > 0: return false
+	return true
+
+## Wie viele Stücke an diesem Vorkommen noch niemandem versprochen sind
+func _frei_an(o: Natur) -> int:
+	var n := o.stueck
+	for p in pidis:
+		if p.natur == o and not p.arbeit: n -= p.plan - p.zahl
+	return n
+
+func _auftrag_pfluecken(p: Pidi) -> bool:
+	var nr := gebiet_bei(p.pos)
+	for b in bauten:
+		if not b.baustelle or not hat_zugang(felder(b), nr): continue
+		var soll := kosten(b)
+		for d: String in soll:
+			var fehlt := int(soll[d]) - int(b.geliefert.get(d, 0)) - int(b.unterwegs.get(d, 0))
+			if fehlt <= 0 or not von_hand(d): continue
+			# das nächste Vorkommen auf dem Weg zur Baustelle
+			var beste: Natur
+			var bd := INF
+			for o in natur:
+				if Daten.NATUR[o.typ].gibt != d or not sichtbar(o.feld) or not hat_zugang(felder_ab(o.feld, 1), nr) or _frei_an(o) <= 0: continue
+				var m := Vector2(o.feld) + Vector2(.5, .5)
+				var weit := p.pos.distance_to(m) + m.distance_to(mitte(b))
+				if weit < bd:
+					bd = weit
+					beste = o
+			if not beste: continue
+			var n := mini(mini(TRAGEN, fehlt), _frei_an(beste))
+			p.zu = b
+			p.ding = d
+			p.plan = n
+			p.zahl = 0
+			p.natur = beste
+			p.tat = "zu_natur"
+			b.unterwegs[d] = int(b.unterwegs.get(d, 0)) + n
+			var ziel: Array[Vector2i] = [beste.feld]
+			if _pfad_zu(p, ziel): return true
+			_abbruch(p)
 	return false
 
 func _auftrag_hammer(p: Pidi) -> bool:

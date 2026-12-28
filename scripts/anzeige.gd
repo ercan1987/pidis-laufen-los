@@ -259,7 +259,8 @@ func _tipp_roh() -> Array:
 		for d: String in k:
 			if int(b.geliefert.get(d, 0)) >= int(k[d]) or dorf.vorrat(d) > 0 or not dorf.ist_roh(d) or dorf.wird_gesammelt(d): continue
 			var o := dorf.ohne_huette(d)
-			if o: return ["d_" + d, "Niemand sammelt %s. Baue hier eine Hütte!" % Daten.DING_NAME[d], o.feld]
+			# Wächst es irgendwo erreichbar, pflücken freie Pidis es selbst: kein Hinweis nötig
+			if o: continue
 			# Es wächst nur noch hinter einer Häuserreihe: Dort kommt kein Pidi hin
 			var zu := dorf.verbaut(d)
 			if zu: return ["weg", "Kein Weg zu den %s. Versetze ein Gebäude!" % Daten.DING_NAME[d], zu.feld]

@@ -24,26 +24,28 @@ func _stillstand() -> void:
 	pruef(not d.wird_gesammelt("blume") and d.verbaut("blume") != null, "Stillstand: Eine zugebaute Wiese zählt nicht als gesammelt")
 	var o := d.ohne_huette("blume")
 	pruef(o != null and d.erreichbar(o), "Stillstand: Der Hinweis zeigt auf eine Wiese, an die Pidis herankommen")
-	for i in 3000:
-		d.tick(.1)
-		if i % 10 == 0: _pruefe(d, i / 10)
-	pruef(not d.kapsel.hungrig, "Stillstand: Träger bringen der Kapsel Früchte")
-	pruef(d.freie_pidis() >= 6, "Stillstand: Pidis aus vollen Hütten tragen mit, frei sind %d" % d.freie_pidis())
-	pruef(d.vorrat("saft") + d.vorrat("kuchen") >= 20, "Stillstand: Saft und Kuchen kommen ins Lager: %d und %d" % [d.vorrat("saft"), d.vorrat("kuchen")])
-	pruef(d.wunsch == 25, "Stillstand: Ohne Blumen bleibt der Wunsch offen")
-	# Das Kind folgt dem Hinweis und baut eine Sammelhütte an die Wiese
-	var h: Dorf.Bau
-	for y in Dorf.G:
-		for x in Dorf.G:
-			var f := Vector2i(x, y)
-			if not h and maxi(absi(x - o.feld.x), absi(y - o.feld.y)) <= 2 and d.kann_bauen("sammler", f) and not d.sperrt("sammler", f): h = d.baue("sammler", f)
-	pruef(h != null, "Stillstand: An der Wiese ist Platz für eine Hütte")
+	# Keine Hütte sammelt Blumen, nirgends liegen welche: Dann pflückt ein freier Pidi sie selbst für die Baustelle
+	pruef(d.von_hand("blume") and not d.von_hand("stamm") and not d.von_hand("brett"), "Stillstand: Blumen gehen von Hand, Stämme (liegen im Lager) und Bretter (wachsen nicht) nicht")
 	var sek := 0
 	while sek < 600 and d.wunsch == 25:
 		for i in 10: d.tick(.1)
 		sek += 1
 		_pruefe(d, sek)
-	pruef(d.wunsch > 25, "Stillstand: Mit der Hütte an der Wiese wird ein Beet fertig (nach %d s)" % sek)
+	pruef(d.wunsch > 25, "Stillstand: Ein Beet wird fertig, ohne dass das Kind etwas tun muss (nach %d s)" % sek)
+	for i in 3000:
+		d.tick(.1)
+		if i % 10 == 0: _pruefe(d, i / 10)
+	pruef(d.zahl_bauten("beet") == 3, "Stillstand: Alle drei Beete sind fertig, es sind %d" % d.zahl_bauten("beet"))
+	pruef(not d.kapsel.hungrig, "Stillstand: Träger bringen der Kapsel Früchte")
+	pruef(d.freie_pidis() >= 6, "Stillstand: Pidis aus vollen Hütten tragen mit, frei sind %d" % d.freie_pidis())
+	pruef(d.vorrat("saft") + d.vorrat("kuchen") >= 20, "Stillstand: Saft und Kuchen kommen ins Lager: %d und %d" % [d.vorrat("saft"), d.vorrat("kuchen")])
+	# Mit einer Sammelhütte an der Wiese ist die Hütte zuständig, von Hand pflückt dann niemand mehr
+	var h: Dorf.Bau
+	for y in Dorf.G:
+		for x in Dorf.G:
+			var f := Vector2i(x, y)
+			if not h and maxi(absi(x - o.feld.x), absi(y - o.feld.y)) <= 2 and d.kann_bauen("sammler", f) and not d.sperrt("sammler", f): h = d.baue("sammler", f)
+	pruef(h != null and d.wird_gesammelt("blume") and not d.von_hand("blume"), "Stillstand: Mit Hütte an der Wiese sammelt die Hütte")
 	# Dieselbe Falle darf niemand mehr bauen: Eine Hütte, die ein Vorkommen zubaut, wird abgelehnt
 	d = Dorf.laden(JSON.parse_string(text))
 	var riegel: Dorf.Bau
