@@ -359,7 +359,7 @@ func _links(t: String, p: Vector2, gr: int, farbe := Mal.TINTE, schrift: Font = 
 func _draw() -> void:
 	var s := insel
 	var g := s.g
-	var t := dorf.tagzeit / Dorf.TAG
+	var t := dorf.tagzeit / Daten.TAG
 	var nacht := smoothstep(.74, .82, t) * (1 - smoothstep(.93, 1.0, t))
 	if nacht > 0: draw_rect(Rect2(Vector2.ZERO, g), Color(.05, .08, .38, .24 * nacht))
 	_male_leiste()

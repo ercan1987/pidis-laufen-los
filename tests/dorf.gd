@@ -93,7 +93,7 @@ func pruef(ok: bool, text: String) -> void:
 ## Was in jeder Sekunde gelten muss
 func _pruefe(d: Dorf, t: int) -> void:
 	for ding in Daten.DINGE:
-		pruef(d.vorrat(ding) <= Dorf.GRENZE, "%d s: %d %s im Lager, mehr als 20" % [t, d.vorrat(ding), ding])
+		pruef(d.vorrat(ding) <= Daten.GRENZE, "%d s: %d %s im Lager, mehr als 20" % [t, d.vorrat(ding), ding])
 	for b in d.bauten:
 		for q: Dictionary in [b.lager, b.rein, b.geliefert, b.unterwegs, b.vergeben]:
 			for k: String in q: pruef(int(q[k]) >= 0, "%d s: %s hat %d %s" % [t, b.typ, q[k], k])
@@ -111,7 +111,7 @@ func _pruefe(d: Dorf, t: int) -> void:
 	for b in d.bauten: n += b.bewohner
 	pruef(n == d.pidis.size(), "%d s: %d Bewohner, aber %d Pidis" % [t, n, d.pidis.size()])
 	for p in d.pidis:
-		pruef(p.zahl <= Dorf.TRAGEN, "%d s: Pidi trägt %d" % [t, p.zahl])
+		pruef(p.zahl <= Daten.TRAGEN, "%d s: Pidi trägt %d" % [t, p.zahl])
 		pruef(d.ist_land(Vector2i(p.pos.floor())), "%d s: Pidi im Wasser bei %s" % [t, p.pos])
 		pruef(d.sichtbar(Vector2i(p.pos.floor())), "%d s: Pidi unter einer Wolke bei %s" % [t, p.pos])
 	for b in d.bauten:

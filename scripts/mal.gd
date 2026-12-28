@@ -74,6 +74,12 @@ static func _aus_atlas(atlas: Texture2D, o: Array) -> AtlasTexture:
 	return a
 
 ## Fast alle Bilder liegen zugeschnitten in einem Atlas (tools/atlas.py), der Rest als einzelne Datei
+## Gibt es dieses Bild in der Knetwelt? (Planet 2 fragt so, ob ein Gebäude schon ein eigenes Modell hat)
+static func gibt(n: String) -> bool:
+	if stil != "k4": return false
+	_lade_k4()
+	return _orte_k4.has(n)
+
 static func bild(n: String) -> Texture2D:
 	if _bilder.has(n): return _bilder[n]
 	if stil == "k4":
