@@ -39,6 +39,10 @@ static func _lade_k4() -> void:
 	# Zwei Bildsätze: vierfach für große, scharfe Bildschirme, zweifach für Handys (ein Viertel des Speichers, schneller da)
 	var g := DisplayServer.window_get_size()
 	var gross := maxi(g.x, g.y) >= 2200 and not (OS.has_feature("web_android") or OS.has_feature("web_ios"))
+	# Der vierfache Satz ist ein sehr hohes Bild: nur nehmen, wenn die Grafikkarte so große Bilder kann
+	if gross and OS.has_feature("web"):
+		var grenze: Variant = JavaScriptBridge.eval("(()=>{const g=document.createElement('canvas').getContext('webgl2');return g?g.getParameter(g.MAX_TEXTURE_SIZE):0})()")
+		if int(grenze) < 8192: gross = false
 	if bildsatz > 0: gross = bildsatz == 2
 	var satz := "atlas_k4" if gross else "atlas_k2"
 	K4 = .25 if gross else .5

@@ -20,6 +20,7 @@ func _ready() -> void:
 	var kn := _adresse("knete")
 	Mal.stil = "knete" if kn == 1 else ("" if kn == 3 else "k4")
 	Mal.bildsatz = clampi(_adresse("bilder"), 0, 2)
+	_tast_an = _adresse("tast") > 0
 	nackt = _adresse("nackt") > 0
 	if _adresse("insel") > 0: zeige_insel()
 	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)
@@ -82,35 +83,77 @@ func _process(dt: float) -> void:
 	_decke.queue_redraw()
 
 func _male_blende() -> void:
+	for i in _tast.size(): Mal.schreib(_decke, _tast[i], Vector2(feld().x / 2, feld().y * .3 + i * 30), 17, Color(1, 1, .4), 6, Mal.text_)
 	if _blende <= 0: return
 	var g := feld()
 	var r := g.length() * .5 * (1 - ease(_blende, .6))
 	_decke.draw_arc(g / 2, r + g.length() * .5, 0, TAU, 64, Color(.1, .2, .5), g.length())
 
 var _finger := {}            # Nummer -> Ort
+var _finger_zeit := {}       # Nummer -> letzte Meldung in Millisekunden
 var _kneifen := false
+var _haupt := -1             # der Finger, der gerade tippt oder zieht
+var _tast_an := false        # ?tast=1: zeigt die letzten Eingaben auf dem Bild, zur Fehlersuche am Handy
+var _tast: Array[String] = []
+
+## Fehlersuche am Handy: schreibt mit, was an Fingern und Maus ankommt
+func _input(e: InputEvent) -> void:
+	if not _tast_an: return
+	var art := ""
+	if e is InputEventScreenTouch: art = "Finger %d %s%s" % [e.index, "ab" if e.pressed else "auf", " (abgebrochen)" if e.canceled else ""]
+	elif e is InputEventMouseButton: art = "Maus %s%s" % ["ab" if e.pressed else "auf", " (aus Finger)" if e.device == InputEvent.DEVICE_ID_EMULATION else ""]
+	else: return
+	_tast.append("%s | Finger %d | Kneifen %s | Haupt %d | zu %s" % [art, _finger.size(), "ja" if _kneifen else "nein", _haupt, "ja" if _zu else "nein"])
+	if _tast.size() > 9: _tast.pop_front()
+	_decke.queue_redraw()
 
 func _unhandled_input(e: InputEvent) -> void:
 	if _zu or not schirm: return
+	# Finger werden direkt gelesen, nicht über die Maus, die die Engine daraus nachbildet. Vorher hing alles Tippen an dieser
+	# Nachbildung und an einem Merker fürs Kneifen: Ging am Handy einmal ein Loslassen verloren, blieb jedes weitere Tippen ohne Wirkung
+	if e is InputEventMouse and e.device == InputEvent.DEVICE_ID_EMULATION: return
 	if e is InputEventScreenTouch:
-		if e.pressed: _finger[e.index] = e.position
-		else: _finger.erase(e.index)
-		if _finger.size() == 2:
-			_kneifen = true
-			schirm.abbruch()
-		elif _finger.size() == 1 and e.pressed: _kneifen = false
-	elif e is InputEventScreenDrag and _finger.has(e.index):
-		if _finger.size() == 2:
-			var andere: Vector2 = _finger[1 - e.index] if _finger.has(1 - e.index) else e.position
+		var jetzt := Time.get_ticks_msec()
+		if e.pressed:
+			for n: int in _finger.keys():      # ein Finger, von dem lange nichts kam, gilt als losgelassen
+				if jetzt - int(_finger_zeit.get(n, 0)) > 3000:
+					_finger.erase(n)
+					if n == _haupt: _haupt = -1
+			_finger[e.index] = e.position
+			_finger_zeit[e.index] = jetzt
+			if _finger.size() == 1:
+				_kneifen = false
+				_haupt = e.index
+				Klang.musik_an()
+				schirm.gedrueckt(e.position)
+			else:
+				_kneifen = true
+				_haupt = -1
+				schirm.abbruch()
+		else:
+			_finger.erase(e.index)
+			if e.index == _haupt:
+				_haupt = -1
+				if e.canceled: schirm.abbruch()
+				elif not _kneifen: schirm.losgelassen(e.position)
+			if _finger.is_empty(): _kneifen = false
+	elif e is InputEventScreenDrag:
+		_finger_zeit[e.index] = Time.get_ticks_msec()
+		if _finger.size() >= 2 and _finger.has(e.index):
+			var andere: Vector2 = e.position
+			for n: int in _finger:
+				if n != e.index:
+					andere = _finger[n]
+					break
 			var vorher := andere.distance_to(_finger[e.index])
 			var jetzt := andere.distance_to(e.position)
 			if vorher > 20 and jetzt > 20: schirm.rad(jetzt / vorher, (andere + e.position) / 2)
-		_finger[e.index] = e.position
+		elif e.index == _haupt and not _kneifen: schirm.bewegt(e.position)
+		if _finger.has(e.index): _finger[e.index] = e.position
 	elif e is InputEventMouseButton and e.pressed and (e.button_index == MOUSE_BUTTON_WHEEL_UP or e.button_index == MOUSE_BUTTON_WHEEL_DOWN):
 		schirm.rad(1.12 if e.button_index == MOUSE_BUTTON_WHEEL_UP else 1 / 1.12, e.position)
 	elif e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
 		Klang.musik_an()
-		if _kneifen: return
 		if e.pressed: schirm.gedrueckt(e.position)
 		else: schirm.losgelassen(e.position)
-	elif e is InputEventMouseMotion and not _kneifen: schirm.bewegt(e.position)
+	elif e is InputEventMouseMotion: schirm.bewegt(e.position)
