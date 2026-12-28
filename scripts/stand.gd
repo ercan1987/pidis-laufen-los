@@ -1,11 +1,11 @@
 extends Node
-## Spielstand: Einstellungen und das Dorf von Planet 1
+## Spielstand: Einstellungen und je Planet ein Dorf (in der Datei: „dorf“ für Planet 1, „dorf2“ für Planet 2)
 const DATEI := "user://pidis_welt.json"
 var ton := true
 var linse := false
 var treffer: Dictionary = {}    # Minispiel: "3-7" (Klasse-Level) -> getroffene Planeten
 var lauf_klasse := 1           # zuletzt gewählte Klasse im Minispiel
-var _dorf: Variant = null      # gespeichertes Dorf als Dictionary
+var _doerfer := {}             # Planet (Zahl) -> gespeichertes Dorf als Dictionary
 
 func _ready() -> void:
 	if not FileAccess.file_exists(DATEI): return
@@ -13,32 +13,42 @@ func _ready() -> void:
 	if d is Dictionary:
 		ton = d.get("ton", true)
 		linse = d.get("linse", false)
-		_dorf = d.get("dorf")
+		for n in range(1, Daten.PLANETEN + 1):
+			if d.get(_name(n)) is Dictionary: _doerfer[n] = d[_name(n)]
 		treffer = d.get("treffer", {})
 		lauf_klasse = int(d.get("lauf_klasse", 1))
 
 func sichern() -> void:
 	var f := FileAccess.open(DATEI, FileAccess.WRITE)
-	if f: f.store_string(JSON.stringify({ton = ton, linse = linse, dorf = _dorf, treffer = treffer, lauf_klasse = lauf_klasse}))
+	if not f: return
+	var d := {ton = ton, linse = linse, treffer = treffer, lauf_klasse = lauf_klasse}
+	for n: int in _doerfer: d[_name(n)] = _doerfer[n]
+	f.store_string(JSON.stringify(d))
 
-func hat_dorf() -> bool: return _dorf is Dictionary
+static func _name(planet: int) -> String: return "dorf" if planet <= 1 else "dorf%d" % planet
 
-func dorf_laden() -> Dorf:
-	if not hat_dorf(): return null
-	return Dorf.laden(_dorf)
+func hat_dorf(planet := 1) -> bool: return _doerfer.get(planet) is Dictionary
 
+func dorf_laden(planet := 1) -> Dorf:
+	if not hat_dorf(planet): return null
+	var d: Dictionary = _doerfer[planet]
+	if not d.has("p"): d["p"] = planet
+	return Dorf.laden(d)
+
+## Das Dorf gehört zu dem Planeten, dessen Tabellen gerade gelten
 func dorf_sichern(d: Dorf) -> void:
-	_dorf = d.sichern()
+	_doerfer[maxi(Daten.planet, 1)] = d.sichern()
 	sichern()
 
-func dorf_loeschen() -> void:
-	_dorf = null
+func dorf_loeschen(planet := 1) -> void:
+	_doerfer.erase(planet)
 	sichern()
 
 ## Kurzinfo für die Planetenkarte: [Sterne, Wünsche erfüllt, Rakete gestartet]
-func dorf_info() -> Array:
-	if not hat_dorf(): return [0, 0, false]
-	return [int(_dorf.get("sterne", 0)), int(_dorf.get("wunsch", 0)), bool(_dorf.get("gestartet", false))]
+func dorf_info(planet := 1) -> Array:
+	if not hat_dorf(planet): return [0, 0, false]
+	var d: Dictionary = _doerfer[planet]
+	return [int(d.get("sterne", 0)), int(d.get("wunsch", 0)), bool(d.get("gestartet", false))]
 
 # ---------- Minispiel „Pidis laufen los“: Sterne je Level ----------
 func hat(nr: int, zahl: int) -> bool:

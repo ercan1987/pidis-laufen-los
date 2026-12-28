@@ -22,12 +22,12 @@ func _ready() -> void:
 	Mal.bildsatz = clampi(_adresse("bilder"), 0, 2)
 	_tast_an = _adresse("tast") > 0
 	nackt = _adresse("nackt") > 0
-	if _adresse("insel") > 0: zeige_insel()
+	if _adresse("insel") > 0: zeige_insel(clampi(_adresse("insel"), 1, Daten.PLANETEN))
 	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)
 	elif _adresse("lauf") > 0: zeige_lauf(_adresse("lauf"))
 	else: zeige_karte()
 
-## ?insel=1 in der Adresse springt direkt auf den Planeten
+## ?insel=1 in der Adresse springt direkt auf Planet 1, ?insel=2 auf Planet 2
 func _adresse(name_: String) -> int:
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--%s=" % name_): return a.get_slice("=", 1).to_int()
@@ -53,7 +53,7 @@ func rand() -> Vector4:
 	return Vector4(z[0], z[1], z[2], z[3]) * f
 
 func zeige_karte() -> void: _wechsel(func() -> Schirm: return Karte.neu(self))
-func zeige_insel() -> void: _wechsel(func() -> Schirm: return Insel.neu(self))
+func zeige_insel(planet := 1) -> void: _wechsel(func() -> Schirm: return Insel.neu(self, planet))
 ## Minispiel „Pidis laufen los“: Levelwahl einer Klasse und ein einzelnes Level
 func zeige_lauf(klasse := 0) -> void: _wechsel(func() -> Schirm: return Laufkarte.neu(self, klasse))
 func zeige_wiese(nr: int) -> void: _wechsel(func() -> Schirm: return Wiese.neu(self, nr))

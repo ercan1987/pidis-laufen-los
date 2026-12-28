@@ -28,6 +28,11 @@ static var _atlas_knete: Texture2D
 static var _orte_knete: Dictionary = {}
 static var _atlas_k4: Texture2D
 static var _orte_k4: Dictionary = {}
+## Jeder weitere Planet hat einen eigenen Bildsatz (atlas_p2_k4 und atlas_p2_k2), geladen erst, wenn man ihn betritt:
+## So bleibt jedes Bild klein genug für Handys, und Planet 1 kostet keinen Speicher für Planet 2
+static var _atlas_p: Texture2D
+static var _orte_p: Dictionary = {}
+static var _planet_p := 0
 static var kopf_k4: Dictionary = {}      # Kopfhöhe von Pidi je Bewegung und Bild, für den Turm auf dem Kopf
 static var K4 := .25                     # so viel kleiner werden die gerenderten Bilder gezeichnet: vierfach .25, zweifach .5
 static var bildsatz := 0                 # 0 = selbst wählen, 1 = zweifach (Handy), 2 = vierfach (großer Bildschirm). Adresse: ?bilder=1 oder 2
@@ -50,11 +55,24 @@ static func _lade_k4() -> void:
 	_orte_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/%s.json" % satz))
 	kopf_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/pidi_k4.json"))
 
+## Bildsatz des Planeten, der gerade gespielt wird (ab Planet 2)
+static func _lade_planet() -> void:
+	if _planet_p == Daten.planet: return
+	_planet_p = Daten.planet
+	_atlas_p = null
+	_orte_p = {}
+	var satz := "res://assets/bilder/atlas_p%d_%s" % [Daten.planet, "k4" if K4 < .4 else "k2"]
+	if Daten.planet < 2 or not FileAccess.file_exists(satz + ".json"): return
+	_atlas_p = load(satz + ".png")
+	_orte_p = JSON.parse_string(FileAccess.get_file_as_string(satz + ".json"))
+
 ## Gibt es das Bild als gerendertes Modell?
 static func ist_k4(n: String) -> bool:
 	if stil != "k4": return false
 	_lade_k4()
-	return _orte_k4.has(n)
+	if _orte_k4.has(n): return true
+	_lade_planet()
+	return _orte_p.has(n)
 
 ## Größe eines Bildes im Spiel
 static func groesse(n: String) -> Vector2:
@@ -75,10 +93,7 @@ static func _aus_atlas(atlas: Texture2D, o: Array) -> AtlasTexture:
 
 ## Fast alle Bilder liegen zugeschnitten in einem Atlas (tools/atlas.py), der Rest als einzelne Datei
 ## Gibt es dieses Bild in der Knetwelt? (Planet 2 fragt so, ob ein Gebäude schon ein eigenes Modell hat)
-static func gibt(n: String) -> bool:
-	if stil != "k4": return false
-	_lade_k4()
-	return _orte_k4.has(n)
+static func gibt(n: String) -> bool: return ist_k4(n)
 
 static func bild(n: String) -> Texture2D:
 	if _bilder.has(n): return _bilder[n]
@@ -86,6 +101,10 @@ static func bild(n: String) -> Texture2D:
 		_lade_k4()
 		if _orte_k4.has(n):
 			_bilder[n] = _aus_atlas(_atlas_k4, _orte_k4[n])
+			return _bilder[n]
+		_lade_planet()
+		if _orte_p.has(n):
+			_bilder[n] = _aus_atlas(_atlas_p, _orte_p[n])
 			return _bilder[n]
 	if stil != "":
 		if not _atlas_knete:

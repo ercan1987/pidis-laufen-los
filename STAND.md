@@ -1,8 +1,8 @@
 # Stand
 
-27.12.2026: **Planet 1 „Apfelrund“ und das Minispiel „Pidis laufen los“ (260 Level) sind gebaut und online.** Neuer Chat? Zuerst diese Datei lesen.
+28.12.2026: **Planet 1 „Apfelrund“, Planet 2 „Krümel“ (erste Fassung) und das Minispiel „Pidis laufen los“ (260 Level) sind gebaut und online.** Neuer Chat? Zuerst diese Datei lesen.
 
-- Spielbar: https://ercan1987.github.io/pidis-laufen-los/ · direkt auf die Insel: `?insel=1`
+- Spielbar: https://ercan1987.github.io/pidis-laufen-los/ · direkt auf die Insel: `?insel=1`, auf den Keksplaneten: `?insel=2`
 - Repo `ercan1987/pidis-laufen-los` (öffentlich), GitHub Pages aus `docs/` auf `main`
 - Original (Unity), Vorentwicklung: privates Repo `ercan1987/pidis-world`
 
@@ -19,7 +19,8 @@ Ercans Studienprojekt „Pidi's World“ neu gedacht: ein **Aufbauspiel in Schr�
 
 ## Was drin ist
 
-- **Planetenkarte** mit 13 Planeten. Planet 1 ist spielbar, die anderen zeigen Klasse, Name und Spielart
+- **Planetenkarte** mit 13 Planeten. Planet 1 und 2 sind spielbar (vorerst beide sofort offen, zum Testen), die anderen zeigen Klasse, Name und Spielart. Jeder Planet hat seinen eigenen Spielstand
+- **Planet 2 „Krümel“ (Klasse 2, erste Fassung vom 28.12.2026):** Keksinsel im Kakaomeer. Backbleche als Malaufgaben, Laden mit Kasse und Gästen, Taler, Hunderterregal, Turmuhr. 6 Vorkommen, 9 Sorten, 18 Gebäude, 39 Wünsche bis zur Rakete, 6 Knobelziele. Alles in `konzept/PLANET2.md`
 - **Planet 1 „Apfelrund“ (Klasse 1):** Insel, 6 Vorkommen, 8 Sorten im Lager plus Wasser, 15 Gebäude, Pidis als Bewohner und Arbeitskräfte, Träger, Zehnerkisten, Baustellen, Häuser mit Korb in 3 Stufen, Wege, Tag und Nacht, sechs Wolken zum Wegpusten mit Geschenken darunter, 33 Wünsche bis zum Raketenstart, 6 Knobelziele, Mathe-Linse, Versetzen und Abreißen, Spielstand im Browser
 - Hoch- und Querformat, Tippen, Ziehen, Mausrad, zwei Finger zum Zoomen
 - **Bauen:** Das gewählte Gebäude steht sofort zur Probe auf der Insel, alle freien Felder leuchten. Verschieben mit dem Finger, bauen mit dem Haken oder Tipp aufs Gebäude (Ercans Wunsch vom 27.12.2026: sehen, wo man bauen kann, und vor dem Bauen verschieben)
@@ -109,6 +110,20 @@ Ercan hat den Entwurf (`konzept/bedienung/entwurf_*.jpg`) mit „ok“ freigegeb
 
 Auf Ercans Wunsch („Ich habe keine Ahnung, was bei Klasse 13 abgeht“): Nach Landung oder Absturz zeigt die Tafel den Rechenweg, das Fragezeichen öffnet „So wurde gerechnet“ mit einem Satz und der Rechnung je Maschine. Einzelheiten in `konzept/MINISPIEL.md`, Abschnitt „Erklärung nach dem Flug“. Sein Urteil steht aus.
 
+## Planet 2 „Krümel“ gebaut (28.12.2026)
+
+Auf Ercans „ok lass uns nun level 2 bauen“. Feindesign, Tabellen, Zahlen und was noch fehlt: `konzept/PLANET2.md`. Sein Urteil steht aus.
+
+- **Daten je Planet:** `scripts/planet1.gd` (`P1`) und `scripts/planet2.gd` (`P2`) sind reine Tabellen. `Daten.waehle(n)` stellt um, Dorf, Insel und Anzeige lesen nur aus `Daten`. Ein Spielstand merkt sich seinen Planeten (`p`)
+- **Neue Regeln in `dorf.gd`:** Bleche (`rezept`, `setze_blech`), Laden mit Gästen und Kasse (`Gast`, `_verkaufe`, `taler`), Taler als Baukosten (`_zahle_bau`), Uhr (`stunde`, `laden_offen`), Hunderterregal (`Daten.GRENZE` 100)
+- **Bilder:** `tools/blender/keks3d.py` baut alle Modelle von Planet 2 (ein Modell je Aufruf). Eigener Bildsatz `atlas_p2_k4` / `atlas_p2_k2`, im Spiel erst beim Betreten des Planeten geladen. Der große Bildsatz von Planet 1 ist dadurch nicht gewachsen
+- **Planetenkarte:** Planet 2 ist vorerst immer offen, damit Ercan ihn sofort ansehen kann. Später soll erst der Raketenstart von Planet 1 ihn öffnen (`Karte._offen`)
+- **Noch nicht gebaut:** Maßband, Stapellager, Wetterhahn und Strichliste, Schokolade, eigene Preise (Liste in `konzept/PLANET2.md`)
+
+**Geprüft am 28.12.2026:** `tests/dorf2.gd` (Regeln und Probespieler bis zum Raketenstart, schnell und langsam), `tests/dorf.gd` und `tests/lauf.gd`: je 0 Fehler. Im Testbrowser (Chrome, 1280 × 720): neues Spiel auf Planet 2, Baumenü, Spielstände des Probespielers nach Wunsch 16 und 30, Karten von Kapsel, Backstube (Blech gewechselt), Laden, Regal, Mühle, Schloss, Sternenliste, Mathe-Linse mit Verkauf („3 · 2 = 6“, „10 − 6 = 4“), Gäste mit Wunschblase, Uhr, Planetenkarte. Hochkant 390 × 844 und als Pixel 7 mit echten Fingertipps: Karte der Backstube öffnet, Blech lässt sich wechseln. Planet 1 mit Ercans Dorf sieht aus wie vorher. Bilder: `konzept/planet2/` (Dorf, Insel, Backstube, alle Modelle). **Nicht geprüft:** ein ganzes Spiel von Hand von Wunsch 1 bis zur Rakete (nur der Probespieler ohne Fenster), echtes Handy, Ladezeit, ein Kind am Spiel.
+
+Bekannt: Das Spiel ist durch den zweiten Bildsatz von 10,5 auf 13,7 MB gewachsen. Gäste stehen manchmal hinter den Kisten vor dem Laden. Die Backstube von Planet 1 und 2 heißt gleich, sieht aber verschieden aus (gewollt).
+
 ## Nächste Schritte
 
 1. **Pidi ist freigegeben** (28.12.2026, nach der letzten Korrektur an der Rückansicht: „ok wir können weitermachen“). Nicht mehr anfassen, Einzelheiten in `konzept/MESSLATTE.md`
@@ -124,7 +139,7 @@ Auf Ercans Wunsch („Ich habe keine Ahnung, was bei Klasse 13 abgeht“): Nach 
 3. Mit einem Kind testen (noch nicht geschehen). Ercans Urteil zu den Knetwolken und zum behobenen Stillstand abwarten
 4. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen
 5. Minispiel: Ercans Urteil abwarten. Offen sind negative Zahlen, eigene Bilder je Maschine, Verbindung zum Dorf (siehe `konzept/MINISPIEL.md`)
-6. Feindesign Planet 2 „Krümel“ (Backen und Laden, Geld, Uhr, Einmaleins), dann bauen
+6. Planet 2 „Krümel“: erste Fassung ist gebaut (siehe oben). Ercans Urteil abwarten, dann die offenen Teile aus `konzept/PLANET2.md` und der Planet 3 „Möhria“
 
 ## Geprüft am 27.12.2026
 
@@ -139,20 +154,21 @@ Auf Ercans Wunsch („Ich habe keine Ahnung, was bei Klasse 13 abgeht“): Nach 
 
 ## Aufbau
 
-- `scripts/daten.gd`: alles, was Planet 1 ausmacht (Dinge, Vorkommen, Gebäude, Wünsche, Knobelziele). Neue Gebäude und Wünsche hier eintragen
+- `scripts/planet1.gd`, `scripts/planet2.gd`: alles, was einen Planeten ausmacht (Dinge, Vorkommen, Gebäude, Wünsche, Knobelziele, Farben). Neue Gebäude und Wünsche hier eintragen. `scripts/daten.gd` hält die Tabellen des Planeten, der gerade gespielt wird
 - `scripts/dorf.gd`: die Wirtschaft ohne Bild (Karte, Träger, Lager, Werkstätten, Häuser, Wünsche, Speichern). Läuft im Test ohne Fenster
 - Gerenderte Modelle: `tools/blender/knete3d.py` (Modelle, Kamera, Licht, Pidi-Bewegungen) schreibt nach `assets/roh_k4/`, `tools/atlas.py` packt daraus `assets/bilder/atlas_k4.png`. Pidi: `tools/blender/vorlage_messen.py` vermisst Ercans Zeichnung, `pidi()` und `faust()` bauen sie nach. Im Spiel: `Mal.stil`, `Mal.male`, `Mal.ist_k4`, `Insel._male_pidi_k4` und `Insel.pidi_form` (Pidis Bewegung und seine schwebenden Hände werden gerechnet, nicht abgespielt). Ablauf in `konzept/MESSLATTE.md`
 - `scripts/insel.gd`: Insel malen, Kamera, Zeiger. `scripts/anzeige.gd`: Leisten und Tafeln
 - Minispiel: `scripts/level.gd` (Maschinen als Funktionen, Rechenregel), `horde.gd` (Lauf ohne Bild), `wiese.gd` (Bauen und Laufen), `flug.gd` (Rakete), `laufkarte.gd` (Levelwahl). Level in `assets/lauf.json`, erzeugt von `tools/lauf_level.gd`
 - `scripts/karte.gd`: Planetenkarte. `schirm.gd` (Knöpfe), `main.gd` (Wechsel, Eingabe), `mal.gd` (Zeichenhilfen), `stand.gd` (Spielstand), `klang.gd`
 - Bilder: `tools/iso.py` zeichnet Gebäude, Natur, Dinge nach `assets/roh/`. Dort liegen auch Ercans Figuren (Pidi, Rakete, Tanne, Felsen). `tools/atlas.py` packt alles in `assets/bilder/atlas.png`
-- Ein Planet = eigene Daten und eigene Regeln auf demselben Kern. Für Planet 2 wird `dorf.gd` in Kern und Planet geteilt
+- Ein Planet = eigene Tabelle und, wo nötig, eigene Regeln im selben `dorf.gd` (Planet 2: Bleche, Laden, Taler, Uhr). Modelle von Planet 2: `tools/blender/keks3d.py` → `assets/roh_p2_k4/` → `python tools/halb.py assets/roh_p2_k4 assets/roh_p2_k2` → `python tools/atlas.py assets/roh_p2_k4 assets/bilder/atlas_p2_k4 16 4096` und `python tools/atlas.py assets/roh_p2_k2 assets/bilder/atlas_p2_k2 8 2048`. Neue Bildsätze brauchen in ihrer `.import`-Datei `compress/mode=1` und `compress/lossy_quality=0.9`, sonst wird das Spiel viel größer
 
 ## Testen und veröffentlichen
 
 - Geht es in einem Dorf nicht weiter: Spielstand als Datei nehmen (im Browser liegt er in IndexedDB `/userfs`, Datei `pidis_welt.json`, Schlüssel `dorf`) und ohne Fenster weiterspielen: `godot --headless --path . -s tests/stand.gd -- stand.json 10` schreibt alle 5 Minuten auf, was jedes Gebäude und jeder Pidi tut. Im Browser: `python tests/web.py AUSGABE 1280x720 "warte 5; bild a" "?insel=1" stand.json`
 
 - `godot --headless --path . -s tests/dorf.gd`: spielt die Geschichte dreimal durch (sofort, eine Tat pro Minute, eine Tat alle 4 Minuten), prüft dabei jede Sekunde die Regeln, dazu Einzelregeln und zwei wilde Spiele mit 3000 zufälligen Taten. Muss mit `FEHLER: 0` enden
+- `godot --headless --path . -s tests/dorf2.gd`: Planet 2, Einzelregeln (Bleche, Laden, Kasse, Uhr) und der Probespieler zweimal bis zum Raketenstart. Muss mit `FEHLER: 0` enden. `PIDIS_STAND=/tmp/b` davor schreibt Spielstände `p2_stand….json` für den Browser (`"?insel=2"`)
 - `godot --headless --path . -s tests/lauf.gd`: Minispiel, alle 260 Level lösbar, 1040 Läufe der Horde gegen die Rechnung. Muss mit `FEHLER: 0` enden
 - `godot --headless --path . -s tools/lauf_level.gd` würfelt die Level neu (gleiche Saat, gleiches Ergebnis). Danach den Test laufen lassen
 - `PIDIS_STAND=/tmp/b` davor schreibt Spielstände, `python tests/web.py /tmp/b 1280x720 "warte 2;bild a" "?insel=1" /tmp/b/stand23.json` lädt einen davon im echten Browser und macht Bilder

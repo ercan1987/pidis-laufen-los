@@ -7,6 +7,7 @@ const DINGE: Array[String] = ["keks", "milch", "honig", "ei", "waffel", "zucker"
 const DING_NAME := {keks = "Kekse", milch = "Milch", honig = "Honig", ei = "Eier", waffel = "Waffeln", zucker = "Zucker", korn = "Korn", mehl = "Mehl", lebkuchen = "Lebkuchen", taler = "Taler"}
 const FRUCHT: Array[String] = ["keks"]
 const KORB: Array[String] = ["milch", "honig"]
+const WARE: Array[String] = ["keks", "waffel", "zucker", "korn", "mehl", "milch", "ei", "honig", "lebkuchen"]
 const EINZAHL: Array[String] = ["milch", "honig", "zucker", "korn", "mehl"]
 const GRENZE := 100
 const PIDIS := 30
@@ -16,7 +17,8 @@ const FREIHUETTE := "waffel"
 const WAHRZEICHEN := "schloss"
 const START := {lager = {waffel = 8, keks = 12}, rein = {keks = 3}}
 const LICHTUNG: Array = [["kornfeld", 5, -2, 5, 2], ["waffelbaum", -2, -6, 7, 3]]
-const FARBEN := {wiese = Color(.66, .87, .74), ufer = Color(.86, .62, .34), kante_a = Color(.74, .5, .26), kante_b = Color(.62, .4, .2), meer = Color(.5, .34, .25), meer_hell = Color(.62, .44, .32)}
+const FARBEN := {wiese = Color(.66, .87, .74), ufer = Color(.86, .62, .34), kante_a = Color(.74, .5, .26), kante_b = Color(.62, .4, .2), meer = Color(.5, .34, .25), meer_hell = Color(.62, .44, .32),
+	weg = Color(.95, .76, .44), weg_rand = Color(.72, .5, .24), weg_tupfer = Color(.82, .6, .3), wolke = Color(1, .84, .92)}      # Wege aus Waffel, Wolken aus Zuckerwatte
 ## Uhr: Der Laden hat von 9 bis 17 Uhr offen. Jede volle Stunde kommt ein Gast, um halb 3 landet die Ausflugsrakete mit 4 Gästen.
 const LADEN_AUF := 9.0
 const LADEN_ZU := 17.0

@@ -8,6 +8,7 @@ const NAME := "Apfelrund"
 const UNTERTITEL := "Dorf gründen"
 const FRUCHT: Array[String] = ["apfel", "beere"]
 const KORB: Array[String] = ["saft", "kuchen"]          # was Häuser ab Stufe 2 und ab Stufe 3 zusätzlich im Korb wollen
+const WARE: Array[String] = ["apfel", "beere", "blume", "stamm", "stein", "brett", "saft", "kuchen"]     # Wasser liegt nie im Lager
 const EINZAHL: Array[String] = ["wasser", "saft"]        # „Saft fehlt“ statt „Äpfel fehlen“
 const GRENZE := 20          # mehr als 20 von einem Ding passt nicht ins Dorf
 const PIDIS := 20
@@ -18,7 +19,8 @@ const WAHRZEICHEN := "baumhaus"
 const START := {lager = {stamm = 8, apfel = 6}, rein = {apfel = 3}}
 ## Vorkommen auf der Lichtung am Landeplatz: [Vorkommen, x, y vom Landeplatz aus, Anzahl, Streuung]
 const LICHTUNG: Array = [["apfelbaum", 5, -2, 5, 2], ["tanne", -2, -6, 7, 3]]
-const FARBEN := {wiese = Color(.6, .79, .29), ufer = Color(.96, .86, .58), kante_a = Color(.9, .77, .5), kante_b = Color(.8, .66, .4), meer = Color(.2, .6, .9), meer_hell = Color(.36, .76, .96)}
+const FARBEN := {wiese = Color(.6, .79, .29), ufer = Color(.96, .86, .58), kante_a = Color(.9, .77, .5), kante_b = Color(.8, .66, .4), meer = Color(.2, .6, .9), meer_hell = Color(.36, .76, .96),
+	weg = Color(.94, .84, .52), weg_rand = Color(.78, .66, .36), weg_tupfer = Color(.84, .73, .42), wolke = Color.WHITE}
 
 ## Vorkommen: wachsen nach, zeigen ihre Stücke
 const NATUR := {

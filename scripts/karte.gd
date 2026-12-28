@@ -1,10 +1,11 @@
 class_name Karte
 extends Schirm
-## Planetenkarte: 13 Planeten, einer je Klasse. Planet 1 ist spielbar, die anderen zeigen, was kommt.
+## Planetenkarte: 13 Planeten, einer je Klasse. Die ersten Daten.PLANETEN sind spielbar, die anderen zeigen, was kommt.
+## Solange gebaut und getestet wird, sind alle fertigen Planeten sofort offen. Später öffnet erst der Raketenstart den nächsten.
 
 const PLANETEN: Array[Array] = [
 	["Apfelrund", "Dorf gründen", "planet_minze"],
-	["Krümel", "Backen und Laden", "planet_keks"],
+	["Krümel", "Backen und verkaufen", "planet_keks"],
 	["Möhria", "Bauernhof", "planet_rot"],
 	["Salzbucht", "Hafenstadt", "planet_blau"],
 	["Tausend Inseln", "Entdecken", "planet_minze"],
@@ -42,19 +43,26 @@ func ordne() -> void:
 		var sp := i % spalten
 		if z % 2 == 1: sp = spalten - 1 - sp     # Schlangenlinie
 		_orte.append(Vector2(r.x + dx * (sp + .5), oben + dy * (z + .5)))
-		knopf("p%d" % i, Rect2(_orte[i] - Vector2.ONE * _gr * .6, Vector2.ONE * _gr * 1.2), func() -> void: wahl = i)
+		knopf("p%d" % i, Rect2(_orte[i] - Vector2.ONE * _gr * .6, Vector2.ONE * _gr * 1.2), _waehle.bind(i))
 	knopf("los", Rect2(g.x / 2 - 150, g.y - r.w - 104, 300, 84), _los)
-	if Stand.hat_dorf(): knopf("neu", Rect2(r.x + 14, g.y - r.w - 70, 190 if not hochkant else 150, 54), _neu)
+	if _offen(wahl) and Stand.hat_dorf(wahl + 1): knopf("neu", Rect2(r.x + 14, g.y - r.w - 70, 190 if not hochkant else 150, 54), _neu)
 	knopf("alt", Rect2(g.x - r.z - (204 if not hochkant else 164), g.y - r.w - 70, 190 if not hochkant else 150, 54), _alt)
 	ton_knopf()
 
+static func _offen(i: int) -> bool: return i < Daten.PLANETEN
+
+func _waehle(i: int) -> void:
+	wahl = i
+	_frage = 0
+	ordne()
+
 func _los() -> void:
-	if wahl == 0: main.zeige_insel()
+	if _offen(wahl): main.zeige_insel(wahl + 1)
 	else: Klang.spiele("pfft", -6)
 
 func _neu() -> void:
 	if _frage > 0:
-		Stand.dorf_loeschen()
+		Stand.dorf_loeschen(wahl + 1)
 		_frage = 0
 		ordne()
 	else: _frage = 3.0
@@ -77,9 +85,9 @@ func _draw() -> void:
 	# Flugbahn
 	for i in 12:
 		for k in 6: Mal.punkt(self, _orte[i].lerp(_orte[i + 1], (k + .5) / 6.0), 4, Color(1, 1, 1, .3))
-	var info := Stand.dorf_info()
 	for i in 13:
-		var offen := i == 0
+		var offen := _offen(i)
+		var info := Stand.dorf_info(i + 1)
 		var m := _orte[i] + Vector2(0, sin(zeit * 1.6 + i) * 5)
 		var gr := _gr * (1.12 + .05 * sin(zeit * 5) if i == wahl else 1.0)
 		if i == wahl: Mal.punkt(self, m, gr * .66, Color(1, 1, .6, .25))
@@ -91,11 +99,11 @@ func _draw() -> void:
 	var y := g.y - r.w - (196.0 if hochkant else 140.0)
 	Mal.schreib(self, "Klasse %d: %s" % [wahl + 1, PLANETEN[wahl][0]], Vector2(g.x / 2, y - 22), 34, Color.WHITE, 8)
 	Mal.schreib(self, PLANETEN[wahl][1], Vector2(g.x / 2, y + 14), 24, Color(.8, .9, 1), 0, Mal.text_)
-	var m := male_knopf(self, "los", Mal.GRUEN if wahl == 0 else Color(.6, .62, .7), 26)
+	var m := male_knopf(self, "los", Mal.GRUEN if _offen(wahl) else Color(.6, .62, .7), 26)
 	var text := "Kommt später"
-	if wahl == 0: text = "Weiterspielen" if Stand.hat_dorf() else "Spielen"
+	if _offen(wahl): text = "Weiterspielen" if Stand.hat_dorf(wahl + 1) else "Spielen"
 	Mal.schreib(self, text, m, 32, Color.WHITE, 8)
-	if Stand.hat_dorf():
+	if _offen(wahl) and Stand.hat_dorf(wahl + 1):
 		m = male_knopf(self, "neu", Color(1, .5, .45) if _frage > 0 else Mal.CREME, 16)
 		Mal.schreib(self, "Wirklich?" if _frage > 0 else "Neu anfangen", m, 19, Mal.TINTE, 0, Mal.text_)
 	m = male_knopf(self, "alt", Mal.CREME, 16)

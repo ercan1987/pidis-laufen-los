@@ -5,7 +5,6 @@ extends Node2D
 ## Dauerhaft stehen nur das Wunsch-Band, die freien Pidis, höchstens 3 Waren, die Sterne (dahinter das Menü), Bauen und Überblick.
 ## Alles andere erscheint beim Antippen: die kleine Karte am Gebäude, das Baumenü, die Sternenliste.
 
-const WARE: Array[String] = ["apfel", "beere", "blume", "stamm", "stein", "brett", "saft", "kuchen"]
 const KB := 340.0               # Breite der Karte am Gebäude, bevor sie fürs Handy vergrößert wird
 const BRAUN := Color(.45, .33, .22)
 var insel: Insel
@@ -64,6 +63,11 @@ func _zeig_klemme() -> void:
 func _wolke_weg() -> void:
 	if dorf.entdecke(int(insel.gewaehlt)): insel.gewaehlt = null
 	else: Klang.spiele("pfft", -6)
+
+func _blech(i: int) -> void:
+	var b: Dorf.Bau = insel.gewaehlt
+	if not dorf.blech_frei(b, i): Klang.spiele("pfft", -6)
+	else: dorf.setze_blech(b, i)
 
 func _tat(name_: String) -> void:
 	var b: Dorf.Bau = insel.gewaehlt
@@ -239,9 +243,9 @@ func _klemmt() -> Array:
 			# Wächst es irgendwo erreichbar, pflückt ein freier Pidi es selbst. Sonst ist der Weg dorthin zugebaut
 			if dorf.ohne_huette(d): continue
 			var zu := dorf.verbaut(d)
-			return ["weg" if zu else "d_" + d, ("Kein Weg zu den %s" if zu else "Es fehlen %s") % Daten.DING_NAME[d], zu.feld if zu else null, Mal.ROT]
+			return ["weg" if zu else "d_" + d, "Zugebaut: %s" % Daten.fehlt(d) if zu else Daten.es_fehlt(d), zu.feld if zu else null, Mal.ROT]
 		if not b.fertig: return []
-	if b.hungrig: return ["d_apfel", "Hunger! Es fehlt Essen", null, Mal.ROT]
+	if b.hungrig: return ["d_" + Daten.FRUCHT[0], "Hunger! Es fehlt Essen", null, Mal.ROT]
 	match dorf.sorge(b):
 		"zu": return ["weg", "Zugebaut: kein Weg", null, Mal.ROT]
 		"pidi": return ["pidi", "Hier fehlt ein Pidi", null, Mal.ROT]
@@ -250,11 +254,15 @@ func _klemmt() -> Array:
 		"voll":
 			if dorf.stau(): return ["z_kiste", "Das Lager ist voll", null, Mal.ROT]
 		"leer":
-			for d: String in Daten.BAUTEN[b.typ].rein:
-				if int(b.rein.get(d, 0)) >= int(Daten.BAUTEN[b.typ].rein[d]): continue
+			var rein: Dictionary = dorf.rezept(b).rein
+			for d: String in rein:
+				if int(b.rein.get(d, 0)) >= int(rein[d]): continue
 				var o := dorf.ohne_huette(d) if dorf.ist_roh(d) and dorf.vorrat(d) == 0 else null
-				return ["d_" + d, "Es fehlt %s" % Daten.DING_NAME[d] if d == "wasser" or d == "saft" else "Es fehlen %s" % Daten.DING_NAME[d], o.feld if o else null, Mal.ROT]
-	if dorf.kann_ausbauen(b) == "schmuck": return ["b_beet", "Ausbau: erst Schmuck daneben", null, BRAUN]
+				return ["d_" + d, Daten.es_fehlt(d), o.feld if o else null, Mal.ROT]
+	if dorf.ist_laden(b) and b.fertig and b.an:
+		if dorf.taler >= int(P2.KASSE): return ["d_taler", "Die Kasse ist voll", null, Mal.ROT]
+		if not dorf.laden_offen(): return ["", "Geschlossen bis %d Uhr" % int(P2.LADEN_AUF), null, Mal.BLAU]
+	if dorf.kann_ausbauen(b) == "schmuck": return [Daten.schmuck_bild(), "Ausbau: erst Schmuck daneben", null, BRAUN]
 	return []
 
 ## Höhe des Mittelteils der Karte, je nachdem was gewählt ist
@@ -277,9 +285,10 @@ func _inhalt_hoch() -> float:
 		for d: String in k: h += Mal.stuecke_gr(int(k[d]), 27).y + 8
 		if not b.fertig: return h
 	if dorf.ist_haus(b): h += 92
-	if dorf.ist_lager(b): h += ceili(_lagerdinge().size() / 2.0) * 36.0 + 4
+	if dorf.ist_lager(b): h += (ceili(_lagerdinge().size() / 3.0) * 54.0 + 4) if Daten.GRENZE > 20 else (ceili(_lagerdinge().size() / 2.0) * 36.0 + 4)
 	elif dorf.ist_sammler(b): h += 78
-	elif dorf.ist_werk(b): h += 74
+	elif dorf.ist_werk(b): h += 74 + (92.0 if D.has("bleche") else 0.0)
+	elif dorf.ist_laden(b): h += 118
 	elif D.has("quelle"): h += 46
 	elif b.typ == "rampe": h += 66
 	return h
@@ -287,7 +296,7 @@ func _inhalt_hoch() -> float:
 ## Alle Sorten, die es im Dorf schon gab: Das Lager zeigt sie beim Antippen
 func _lagerdinge() -> Array[String]:
 	var l: Array[String] = []
-	for d in WARE:
+	for d in Daten.WARE:
 		if dorf.gesehen.has(d) or dorf.vorrat(d) > 0: l.append(d)
 	return l
 
@@ -334,6 +343,11 @@ func _ordne_karte() -> void:
 	s.knopf("zu", Rect2(tafel.end.x - 40 * _k, tafel.position.y - 16 * _k, 54 * _k, 54 * _k), _abwahl)
 	if not _klemmt_jetzt.is_empty() and _klemmt_jetzt[2] != null:
 		s.knopf("klemme", Rect2(tafel.position + Vector2(12, float(_plan.kopf)) * _k, Vector2(breit - 24, 44) * _k), _zeig_klemme)
+	# Backstube: drei Bleche zur Wahl, jedes ein Feld aus Reihen und Spalten
+	if s.gewaehlt is Dorf.Bau and (s.gewaehlt as Dorf.Bau).fertig and Daten.BAUTEN[(s.gewaehlt as Dorf.Bau).typ].has("bleche"):
+		var zahl := (Daten.BAUTEN[(s.gewaehlt as Dorf.Bau).typ].bleche as Array).size()
+		var bb := (breit - 32 - 8 * (zahl - 1)) / zahl
+		for i in zahl: s.knopf("blech%d" % i, Rect2(tafel.position + Vector2(16 + i * (bb + 8), float(_plan.kopf) + float(_plan.klemmt) + 2) * _k, Vector2(bb, 82) * _k), _blech.bind(i))
 	# Knöpfe mit Bild in einer Reihe, der Ausbau mit Preis ist breiter
 	var ky := tafel.position.y + (float(_plan.hoch) - 12 - 76) * _k
 	if s.gewaehlt is int:
@@ -406,6 +420,17 @@ func _male_leiste() -> void:
 	var x := _l if s.hochkant else _wunsch_feld.end.x + 12
 	x = _pille(x, _o + 3, "pidi", str(dorf.freie_pidis()), "frei", Mal.CREME)
 	var grenze := _re - (104.0 + zb) - 8
+	# Planet 2: Turmuhr und Kasse stehen links neben den Sternen
+	if dorf.hat_uhr() and dorf.zahl_bauten("uhr") > 0:
+		grenze -= 62
+		_male_uhr(Vector2(grenze + 31, _o + 30), 27, dorf.stunde())
+		if Stand.linse:
+			var st := dorf.stunde()
+			Mal.schild(self, "%d:%02d" % [int(st), int(fmod(st, 1.0) * 60) / 5 * 5], Vector2(grenze + 31, _o + 74), 17)
+	if Daten.planet >= 2 and (dorf.frei.has("laden") or dorf.taler > 0):
+		var tb := 72.0 + Mal.breite(str(dorf.taler), 27)
+		grenze -= tb + 8
+		_pille(grenze + 8, _o + 3, "d_taler", str(dorf.taler), "", Color(1, .93, .62) if dorf.taler < int(P2.KASSE) else Color(1, .8, .76))
 	for e: Array in _bedarf_jetzt:
 		var bild := "pidi" if e[0] == "pidi" else "d_" + str(e[0])
 		var fehlt := int(e[1]) < int(e[2])
@@ -413,6 +438,20 @@ func _male_leiste() -> void:
 		if x + 72 + Mal.breite(str(e[1]), 27) + (Mal.breite(zusatz, 19, Mal.text_) + 6 if fehlt else 26.0) > grenze: break
 		if fehlt: x = _pille(x, _o + 3, bild, str(e[1]), zusatz, Color(1, .8, .76), Mal.ROT)
 		else: x = _pille(x, _o + 3, bild, str(e[1]), "", Mal.CREME, Mal.TINTE, true)
+
+## Uhr mit Zeigern: Der Tag läuft von 7 bis 19 Uhr. Ist der Laden offen, hat sie einen grünen Rand
+func _male_uhr(m: Vector2, r: float, stunde: float) -> void:
+	draw_circle(m + Vector2(0, 3), r + 1, Color(.45, .33, .22, .5))
+	draw_circle(m, r, Color(.3, .62, .25) if dorf.laden_offen() else BRAUN)
+	draw_circle(m, r - 4, Mal.CREME)
+	for i in 12:
+		var v := Vector2.UP.rotated(i * TAU / 12)
+		draw_line(m + v * (r - 9 if i % 3 == 0 else r - 7), m + v * (r - 5), Mal.TINTE, 2.5 if i % 3 == 0 else 1.5, true)
+	var kl := Vector2.UP.rotated(fmod(stunde, 12.0) / 12.0 * TAU)
+	var gr := Vector2.UP.rotated(fmod(stunde, 1.0) * TAU)
+	draw_line(m, m + gr * (r - 8), Mal.BLAU, 3, true)
+	draw_line(m, m + kl * (r - 14), Mal.TINTE, 4.5, true)
+	draw_circle(m, 3.5, Mal.ROT)
 
 ## Wunsch-Band: Pidi, ein Satz, Fortschritt, Stern als Lohn. Darunter eine Sprechblase, wenn etwas klemmt
 func _male_wunsch() -> void:
@@ -496,7 +535,7 @@ func _male_menue() -> void:
 	for e: Array in _karten:
 		var typ: String = e[0]
 		var f: Rect2 = e[1]
-		var einmal := (typ == "baumhaus" or typ == "rampe") and dorf.zahl_alle(typ) > 0
+		var einmal := (typ == Daten.WAHRZEICHEN or typ == "rampe") and dorf.zahl_alle(typ) > 0
 		var m := insel.male_knopf(self, "k_" + typ, Color(.9, .9, .86) if einmal else Color.WHITE, 16)
 		var oben := m.y - f.size.y / 2
 		_male_haus(typ, 1, Vector2(m.x, oben + 54), 88, Color(1, 1, 1, .45) if einmal else Color.WHITE)
@@ -590,7 +629,9 @@ func _male_karte() -> void:
 		var geht := dorf.kann_entdecken(int(s.gewaehlt))
 		var m := s.male_knopf(self, "t_wolke", Mal.GRUEN if geht else Color(.82, .82, .8), int(22 * k))
 		Mal.schreib(self, "Wegpusten", m, int(28 * k), Color.WHITE, int(7 * k))
-	elif s.gewaehlt is Dorf.Bau: _male_taten(s.gewaehlt, Daten.BAUTEN[(s.gewaehlt as Dorf.Bau).typ])
+	elif s.gewaehlt is Dorf.Bau:
+		_male_bleche(s.gewaehlt)
+		_male_taten(s.gewaehlt, Daten.BAUTEN[(s.gewaehlt as Dorf.Bau).typ])
 
 ## Zeile unter dem Namen: Rezept, was die Hütte sammelt, Stufe als Sterne
 func _male_kopfzeile(b: Dorf.Bau, D: Dictionary) -> void:
@@ -598,35 +639,52 @@ func _male_kopfzeile(b: Dorf.Bau, D: Dictionary) -> void:
 	var y := 64.0
 	if not b.fertig: _links("Baustelle", Vector2(x, y), 18, BRAUN)
 	elif dorf.ist_werk(b):
-		for d: String in D.rein:
-			for i in int(D.rein[d]):
-				Mal.mitte(self, "d_" + d, Vector2(x + 13, y), 27, Color.WHITE if int(b.rein.get(d, 0)) > i else Color(1, 1, 1, .4))
-				x += 27
+		var re := dorf.rezept(b)
+		var teile := 0
+		for d: String in re.rein: teile += int(re.rein[d])
+		var z := 27.0 if teile <= 5 else 22.0
+		for d: String in re.rein:
+			for i in int(re.rein[d]):
+				Mal.mitte(self, "d_" + d, Vector2(x + z / 2, y), z, Color.WHITE if int(b.rein.get(d, 0)) > i else Color(1, 1, 1, .4))
+				x += z
 			x += 4
 		draw_line(Vector2(x + 2, y), Vector2(x + 18, y), BRAUN, 4)
 		insel.male_pfeil(self, Vector2(x + 22, y), 7, BRAUN)
 		x += 36
-		for d: String in D.raus:
-			for i in int(D.raus[d]):
+		for d: String in re.raus:
+			if int(re.raus[d]) > 3:
+				# ein ganzes Blech: Zahl und Bild
+				Mal.schreib(self, str(int(re.raus[d])), Vector2(x + 14, y), 24, Mal.TINTE)
+				Mal.mitte(self, "d_" + d, Vector2(x + 44, y), 27)
+				continue
+			for i in int(re.raus[d]):
 				Mal.mitte(self, "d_" + d, Vector2(x + 13, y), 27)
 				x += 27
+	elif dorf.ist_laden(b):
+		# Preisschild: 1 Keks kostet 2 Taler
+		Mal.schreib(self, "1", Vector2(x + 8, y), 22, Mal.TINTE)
+		Mal.mitte(self, "d_" + str(D.verkauft), Vector2(x + 32, y), 27)
+		Mal.schreib(self, "=", Vector2(x + 58, y), 22, BRAUN)
+		Mal.schreib(self, str(int(D.preis)), Vector2(x + 80, y), 22, Mal.TINTE)
+		Mal.mitte(self, "d_taler", Vector2(x + 104, y), 27)
+	elif b.typ == "uhr": _links("Zeigt, wie spät es ist", Vector2(x, y), 18, BRAUN)
 	elif dorf.ist_sammler(b):
 		var da := {}
 		for o in dorf.sammelbar(b): da[Daten.NATUR[o.typ].gibt] = true
 		for d: String in D.sammelt:
 			Mal.mitte(self, "d_" + d, Vector2(x + 14, y), 28, Color.WHITE if da.has(d) else Color(1, 1, 1, .3))
 			x += 32
-	elif b.typ == "haus" or b.typ == "baumhaus":
+	elif b.typ == "haus" or b.typ == Daten.WAHRZEICHEN:
 		for i in dorf.hoechste_stufe(b.typ):
 			Mal.mitte(self, "stern" if i < b.stufe else "stern_leer", Vector2(x + 14, y), 30)
 			x += 32
 	elif dorf.ist_lager(b) and b != dorf.kapsel:
 		var frei := maxi(dorf.kisten_gesamt() - dorf.kisten_benutzt(), 0)
 		Mal.mitte(self, "z_kiste", Vector2(x + 13, y), 26)
-		_links("%d frei" % frei, Vector2(x + 32, y), 19, BRAUN if frei > 0 else Mal.ROT)
+		_links(("%d Reihen frei" if Daten.GRENZE > 20 else "%d frei") % frei, Vector2(x + 32, y), 19, BRAUN if frei > 0 else Mal.ROT)
 	elif D.has("schmuck"): _links("Macht das Dorf schön", Vector2(x, y), 18, BRAUN)
 	elif D.has("quelle"): _links("Kommt von selbst", Vector2(x, y), 18, BRAUN)
-	elif b.typ == "rampe": _links("Die Rakete ist unterwegs" if dorf.gestartet else "Auf zu Planet 2", Vector2(x, y), 18, BRAUN)
+	elif b.typ == "rampe": _links("Die Rakete ist unterwegs" if dorf.gestartet else "Auf zu Planet %d" % (Daten.planet + 1), Vector2(x, y), 18, BRAUN)
 
 ## Mittelteil der Karte, ab der Höhe y (in Kartenmaßen)
 func _male_inhalt(y: float) -> void:
@@ -666,17 +724,18 @@ func _male_inhalt(y: float) -> void:
 		var soll := dorf.korb_soll(b)
 		Mal.flaeche(self, Rect2(12, y + 48, breit - 24, 40), Color(.93, .84, .66), 14)
 		var kx := x + 4
-		var a := int(b.rein.get("apfel", 0))
-		var be := int(b.rein.get("beere", 0))
+		# Früchte der Reihe nach: erst die erste Sorte, dann die zweite. Leere Plätze zeigen blass die erste Sorte
+		var a := int(b.rein.get(Daten.FRUCHT[0], 0))
+		var be := int(b.rein.get(Daten.FRUCHT[1], 0)) if Daten.FRUCHT.size() > 1 else 0
 		var zahl := 0
 		for art: String in soll: zahl += int(soll[art])
 		var z := minf(28, (breit - 44 - 10.0 * (soll.size() - 1)) / zahl)
 		for i in int(soll.frucht):
-			var bild := "d_apfel" if i < a or i >= a + be else "d_beere"
+			var bild := "d_" + (Daten.FRUCHT[0] if i < a or i >= a + be else Daten.FRUCHT[1])
 			draw_texture_rect(Mal.bild(bild), Rect2(kx, y + 68 - z / 2, z, z), false, Color.WHITE if i < a + be else Color(1, 1, 1, .28))
 			kx += z
 		kx += 10
-		for art: String in ["saft", "kuchen"]:
+		for art: String in Daten.KORB:
 			if not soll.has(art): continue
 			Mal.stuecke(self, Vector2(kx, y + 68 - z / 2), art, int(soll[art]), int(b.rein.get(art, 0)), z)
 			kx += int(soll[art]) * z + 10
@@ -687,6 +746,13 @@ func _male_inhalt(y: float) -> void:
 		for i in dinge.size():
 			var d := dinge[i]
 			var n := dorf.vorrat(d)
+			if Daten.GRENZE > 20:
+				# Hunderterfeld: zehn Reihen zu zehn, jede volle Reihe ist ein Zehner
+				var o2 := Vector2(x + (i % 3) * (breit - 24) / 3, y + floorf(i / 3.0) * 54)
+				Mal.mitte(self, "d_" + d, o2 + Vector2(14, 16), 30)
+				Mal.schreib(self, str(n), o2 + Vector2(22, 40), 20, Mal.TINTE)
+				_male_hunderter(o2 + Vector2(50, 2), n)
+				continue
 			var o := Vector2(x + (i % 2) * (breit - 24) / 2, y + floorf(i / 2.0) * 36)
 			Mal.mitte(self, "d_" + d, o + Vector2(14, 16), 30)
 			Mal.schreib(self, str(n), o + Vector2(46, 16), 22, Mal.TINTE)
@@ -702,9 +768,34 @@ func _male_inhalt(y: float) -> void:
 			kx += 5 * z + 6 + 8
 	elif dorf.ist_werk(b):
 		# Fortschritt, darunter die fertige Ware als Zehnerkiste mit Zahl
-		Mal.balken(self, Rect2(x, y + 2, breit - 32, 10), b.uhr / float(D.dauer), Mal.GRUEN)
-		Mal.kiste(self, Vector2(x + 62, y + 46), b.lager, 22)
+		if D.has("bleche"): y += 92      # darüber liegen die Knöpfe für die Bleche
+		Mal.balken(self, Rect2(x, y + 2, breit - 32, 10), b.uhr / float(dorf.rezept(b).dauer), Mal.GRUEN)
+		if dorf.fasst(b) > Dorf.KISTE:
+			# Backstube: drei Zehnerkisten, 30 Kekse passen hinein
+			var n := dorf.ware(b)
+			var ding := str(D.backt)
+			for i in 3: Mal.kiste(self, Vector2(x + 40 + i * 82, y + 46), {ding: clampi(n - i * 10, 0, 10)}, 14)
+		else: Mal.kiste(self, Vector2(x + 62, y + 46), b.lager, 22)
 		Mal.schreib(self, str(dorf.ware(b)), Vector2(breit - 44, y + 46), 30, Mal.TINTE)
+	elif dorf.ist_laden(b):
+		# Auslage als Zehnerkiste, daneben die Kasse. Darunter rechnet der Laden den letzten Verkauf vor
+		var ding := str(D.verkauft)
+		var da := int(b.rein.get(ding, 0))
+		Mal.kiste(self, Vector2(x + 44, y + 26), {ding: mini(da, 10)}, 15)
+		Mal.schreib(self, str(da), Vector2(x + 106, y + 26), 24, Mal.TINTE)
+		Mal.mitte(self, "d_taler", Vector2(x + 158, y + 26), 36)
+		Mal.schreib(self, str(dorf.taler), Vector2(x + 204, y + 19), 26, Mal.TINTE)
+		Mal.balken(self, Rect2(x + 180, y + 38, breit - 32 - 180, 8), dorf.taler / float(P2.KASSE), Mal.GELB)
+		Mal.flaeche(self, Rect2(12, y + 60, breit - 24, 54), Color(.93, .84, .66), 14)
+		var v: Dictionary = s.verkauf.get(b.id, {})
+		if v.is_empty(): _links("Offen von %d bis %d Uhr" % [int(P2.LADEN_AUF), int(P2.LADEN_ZU)], Vector2(x + 12, y + 87), 19, BRAUN)
+		else:
+			var zwei := Stand.linse and int(v.zurueck) > 0
+			var zy := y + (75.0 if zwei else 87.0)
+			Mal.mitte(self, "d_" + ding, Vector2(x + 22, zy), 26)
+			_links("%d · %d = %d" % [v.zahl, v.einzel, v.preis], Vector2(x + 42, zy), 22, Mal.TINTE, Mal.titel)
+			Mal.mitte(self, "d_taler", Vector2(x + 52 + Mal.breite("%d · %d = %d" % [v.zahl, v.einzel, v.preis], 22), zy), 26)
+			if zwei: _links("Rückgeld: %d − %d = %d" % [v.gezahlt, v.preis, v.zurueck], Vector2(x + 12, y + 100), 18, BRAUN)
 	elif D.has("quelle"): Mal.stuecke(self, Vector2(x + 4, y + 2), D.quelle, 5, int(b.lager.get(D.quelle, 0)), 40)
 	elif b.typ == "rampe":
 		var tank: Dictionary = D.tank
@@ -712,6 +803,33 @@ func _male_inhalt(y: float) -> void:
 		for d: String in tank:
 			Mal.kiste(self, Vector2(kx + 58, y + 30), {d: int(b.rein.get(d, 0))}, 20)
 			kx += 124
+
+## Hunderterfeld im Kleinen: 10 Reihen zu 10, gefüllt von oben links
+func _male_hunderter(o: Vector2, n: int) -> void:
+	Mal.flaeche(self, Rect2(o - Vector2(3, 3), Vector2(52, 52)), Color(.82, .7, .5), 6)
+	for i in 100:
+		var p := o + Vector2((i % 10) * 4.6 + (1.0 if i % 10 >= 5 else 0.0), (i / 10) * 4.6)
+		draw_rect(Rect2(p, Vector2(3.8, 3.8)), Color(.96, .55, .2) if i < n else Color(.97, .9, .74))
+
+## Backbleche zur Wahl: Jedes zeigt sein Feld aus Reihen und Spalten, darunter die Malaufgabe. Mit der Mathe-Linse auch das Ergebnis
+func _male_bleche(b: Dorf.Bau) -> void:
+	if not _gibt("blech0"): return
+	var k := _k
+	var l: Array = Daten.BAUTEN[b.typ].bleche
+	for i in l.size():
+		var t: Dictionary = l[i]
+		var frei := dorf.blech_frei(b, i)
+		var m := insel.male_knopf(self, "blech%d" % i, Color(1, .86, .3) if b.blech == i else (Color(.99, .93, .78) if frei else Color(.87, .85, .8)), int(14 * k))
+		var z := minf(11.0, 44.0 / int(t.reihen)) * k
+		var feld := Vector2(int(t.spalten), int(t.reihen)) * z
+		Mal.flaeche(self, Rect2(m + Vector2(-feld.x / 2 - 4 * k, -14 * k - feld.y / 2 - 4 * k), feld + Vector2(8, 8) * k), Color(.55, .58, .64) if frei else Color(.7, .7, .7), int(5 * k))
+		for r in int(t.reihen):
+			for sp in int(t.spalten):
+				Mal.mitte(self, "d_" + str(Daten.BAUTEN[b.typ].backt), m + Vector2(-feld.x / 2 + (sp + .5) * z, -14 * k - feld.y / 2 + (r + .5) * z), z * 1.05, Color.WHITE if frei else Color(1, 1, 1, .35))
+		var text := "%d · %d" % [int(t.reihen), int(t.spalten)]
+		if Stand.linse and frei: text += " = %d" % (int(t.reihen) * int(t.spalten))
+		Mal.schreib(self, text, m + Vector2(0, 27 * k), int(17 * k), Mal.TINTE if frei else Color(.5, .5, .5))
+		if not frei: Mal.mitte(self, "z_schloss", m + Vector2(0, -14 * k), 34 * k)
 
 ## Knöpfe der Karte mit Bild: Ausbauen mit Preis, Pause, Versetzen, Abreißen
 func _male_taten(b: Dorf.Bau, D: Dictionary) -> void:
@@ -778,7 +896,7 @@ func _male_jubel() -> void:
 	var m := tafel.get_center()
 	Mal.schreib(self, "Geschafft!", Vector2(m.x, tafel.position.y + 64), 56, Mal.GELB, 12)
 	for i in 3: Mal.mitte(self, "stern", Vector2(m.x - 80 + i * 80, tafel.position.y + 150 - (14 if i == 1 else 0)), 76, Color.WHITE, Vector2.ONE, (i - 1) * .2)
-	Mal.schreib(self, "Die Rakete fliegt zu Planet 2.", Vector2(m.x, tafel.position.y + 222), 24, Mal.TINTE, 0, Mal.text_)
+	Mal.schreib(self, "Die Rakete fliegt zu Planet %d." % (Daten.planet + 1), Vector2(m.x, tafel.position.y + 222), 24, Mal.TINTE, 0, Mal.text_)
 	Mal.schreib(self, "Dein Dorf bleibt. Bau weiter!", Vector2(m.x, tafel.position.y + 258), 24, Mal.TINTE, 0, Mal.text_)
 	var k := insel.male_knopf(self, "weiter", Mal.GRUEN, 24)
 	Mal.schreib(self, "Weiter bauen", k, 30, Color.WHITE, 8)
@@ -802,10 +920,11 @@ func _tipp_roh() -> Array:
 		if so == "fern": return ["z_schaufel", "Eine Hütte findet nichts. Versetze sie!"]
 		if so == "leer" and knapp.is_empty():
 			# Einer Werkstatt fehlt eine Zutat, und im ganzen Dorf ist keine mehr da
-			for d: String in Daten.BAUTEN[b.typ].rein:
-				if int(b.rein.get(d, 0)) >= int(Daten.BAUTEN[b.typ].rein[d]): continue
+			var rein: Dictionary = dorf.rezept(b).rein
+			for d: String in rein:
+				if int(b.rein.get(d, 0)) >= int(rein[d]): continue
 				if d == "wasser" and dorf.zahl_bauten("brunnen") == 0: knapp = ["d_wasser", "Wasser fehlt. Baue einen Brunnen!"]
-				elif d != "wasser" and dorf.vorrat(d) == 0: knapp = ["d_" + d, "%s fehlen. Sammle mehr davon!" % Daten.DING_NAME[d]]
+				elif d != "wasser" and dorf.vorrat(d) == 0: knapp = ["d_" + d, "%s. %s" % [Daten.fehlt(d), "Sammle mehr davon!" if dorf.ist_roh(d) else "Stell mehr davon her!"]]
 		if b.hungrig: hunger = true
 	# Zuerst, was den Wunsch aufhält: eine Wolke, oder eine Baustelle wartet auf etwas, das niemand sammelt
 	if not wolke.is_empty(): return wolke
@@ -819,16 +938,19 @@ func _tipp_roh() -> Array:
 			if o: continue
 			# Es wächst nur noch hinter einer Häuserreihe: Dort kommt kein Pidi hin
 			var zu := dorf.verbaut(d)
-			if zu: return ["weg", "Kein Weg zu den %s. Versetze ein Gebäude!" % Daten.DING_NAME[d], zu.feld]
+			if zu: return ["weg", "Zugebaut: %s. Versetze ein Gebäude!" % Daten.fehlt(d), zu.feld]
 	if hunger:
 		# Wo wächst noch Obst, an das keine Sammelhütte heranreicht?
 		for d in Daten.FRUCHT:
 			var o := dorf.ohne_huette(d)
 			if o and dorf.frei.has("sammler"): return ["d_" + d, "Hunger! Hier fehlt noch eine Sammelhütte.", o.feld]
-		return ["d_apfel", "Die Pidis haben Hunger. Sammle mehr Früchte!"]
+		if Daten.planet == 1: return ["d_apfel", "Die Pidis haben Hunger. Sammle mehr Früchte!"]
+		return ["d_keks", "Die Pidis haben Hunger. Backe mehr Kekse!" if dorf.zahl_bauten("back") > 0 else "Die Pidis haben Hunger. Kekse backt die Backstube."]
 	if voll and dorf.stau() and dorf.frei.has("lager"): return ["z_kiste", "Das Lager ist voll. Baue noch ein Lager!"]
-	if pidi and dorf.frei.has("haus"): return ["pidi", "Es fehlen Pidis. Baue ein Haus!"]
-	if pidi: return ["pidi", "Es fehlen Pidis. Tippe auf eine Hütte: Pause"]
+	if voll and dorf.stau() and dorf.frei.has("regal"): return ["z_kiste", "Das Regal ist voll. Baue noch ein Regal!"]
+	# Nur wenn wirklich niemand frei ist: Kurz nach dem Laden sind die freien Pidis noch auf dem Weg zur Arbeit
+	if pidi and dorf.freie_pidis() == 0 and dorf.frei.has("haus"): return ["pidi", "Es fehlen Pidis. Baue ein Haus!"]
+	if pidi and dorf.freie_pidis() == 0: return ["pidi", "Es fehlen Pidis. Tippe auf eine Hütte: Pause"]
 	return knapp
 
 ## Braucht der Wunsch etwas, das noch unter einer Wolke liegt?
@@ -845,5 +967,5 @@ func _tipp_wolke() -> Array:
 		if dorf.kann_entdecken(z): return ["d_" + d, "Tippe auf die Wolke und puste sie weg!"]
 		var k := dorf.kosten_wolke(z)
 		for kd: String in k:
-			if dorf.verfuegbar(kd) < int(k[kd]): return ["d_" + kd, "Die Wolke kostet %d %s. Sammle sie!" % [int(k[kd]), Daten.DING_NAME[kd]]]
+			if dorf.verfuegbar(kd) < int(k[kd]): return ["d_" + kd, "Die Wolke kostet %d %s." % [int(k[kd]), Daten.DING_NAME[kd]]]
 	return []

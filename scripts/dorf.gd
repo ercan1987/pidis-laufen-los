@@ -44,6 +44,7 @@ class Gast:
 	var pfad: Array[Vector2i] = []
 	var tat := "hin"           # hin, wartet, kauft, weg
 	var will := 1              # so viele Stück möchte er
+	var hat := 0               # so viele hat er gekauft und trägt sie heim
 	var laden: Bau
 	var uhr := 0.0
 	var blick := 1.0
@@ -896,6 +897,7 @@ func _verkaufe(g: Gast) -> bool:
 			gezahlt = m
 			break
 	l.rein[ding] = int(l.rein[ding]) - n
+	g.hat = n
 	taler += preis
 	verkauft += n
 	ereignisse.append({art = "verkauf", bau = l, ding = ding, zahl = n, einzel = int(D.preis), preis = preis, gezahlt = gezahlt, zurueck = gezahlt - preis})

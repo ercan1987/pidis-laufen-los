@@ -69,6 +69,18 @@ Preise: 10 Waffeln · 10 Zucker · 20 Kekse · 20 Mehl · 30 Kekse · 10 Lebkuch
 
 39 Wünsche, von „Baue eine Waffelhütte“ über Mühle, Backstube, Regal, Laden, „Verdiene 20 Taler“, die drei Bleche, Turmuhr, Hof, Imkerei, Lebkuchen, Schloss in 3 Stufen bis zur Rakete zu Planet 3. Knobelziele: 100 Kekse im Regal, 3 Tage alle satt, 100 Taler, 3 Häuser für 4, 30 Pidis, alle 6 Wolken weg. Wortlaut in `scripts/planet2.gd`.
 
+## Im Spiel (gebaut am 28.12.2026)
+
+Spielbar über die Planetenkarte („Klasse 2: Krümel“) oder direkt mit `?insel=2`. Eigener Spielstand (`dorf2`), Planet 1 bleibt unberührt.
+
+- **Modelle:** `tools/blender/keks3d.py`, Bilder in `assets/roh_p2_k4/`, eigener Bildsatz `assets/bilder/atlas_p2_k4` und `atlas_p2_k2`. Er wird erst geladen, wenn man Planet 2 betritt (`Mal._lade_planet`). Sechs Vorkommen, 16 Gebäude (Haus in 3 Stufen), Lebkuchenschloss in 3 Stufen, 10 Waren. Von Planet 1 geliehen: Bank, Startrampe, Landekapsel, Baustellen, Rakete
+- **Welt:** Farben in `P2.FARBEN` (mintgrüner Boden, Keksufer, Kakaomeer, Wege aus Waffel, Wolken aus Zuckerwatte), Zuckerstreusel statt Gras
+- **Backstube:** Auf der Karte am Gebäude stehen die drei Bleche als Felder aus Keksen, darunter die Malaufgabe („2 · 5“, mit Mathe-Linse „2 · 5 = 10“). Noch gesperrte Bleche tragen ein Schloss
+- **Laden:** Schild „Offen“ oder „Zu“ am Gebäude, Gäste in anderen Farben mit einer Blase voller Kekse (so viele wollen sie). Beim Verkauf schwebt „+6“ mit Taler, mit Mathe-Linse die Rechnung „3 · 2 = 6“ und das Rückgeld „10 − 6 = 4“. Die Karte am Laden zeigt Auslage, Kasse und die letzte Rechnung
+- **Regal und Kapsel:** je Sorte ein Hunderterfeld (10 Reihen zu 10)
+- **Leiste:** Taler-Schild, sobald der Laden frei ist. Uhr mit Zeigern, sobald die Turmuhr steht (grüner Rand = Laden offen, mit Mathe-Linse auch die Uhrzeit in Ziffern)
+- **Offen:** Am Anfang reichen die 15 Kekse etwa 4 Spieltage (8 Minuten). Wer länger bis zur Backstube braucht, sieht Hunger (langsamere Pidis, kein Zuzug), bis die ersten Kekse gebacken sind. Mit einem Kind beobachten, sonst mehr Startkekse
+
 ## Zahlen aus den Probespielen (28.12.2026)
 
 - Eine Tat je Sekunde: Raketenstart nach 847 Sekunden (8 Spieltage), 17 Pidis, 35 Gebäude, 69 Gäste, 137 Kekse verkauft

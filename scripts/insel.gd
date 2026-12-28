@@ -1,6 +1,7 @@
 class_name Insel
 extends Schirm
-## Planet 1 als Bild: Insel in Schrägsicht, Kamera und Zeiger. Die Regeln stecken in Dorf, Leisten und Tafeln in Anzeige.
+## Ein Planet als Bild: Insel in Schrägsicht, Kamera und Zeiger. Die Regeln stecken in Dorf, Leisten und Tafeln in Anzeige,
+## Farben und Tabellen des Planeten in Daten.
 
 const K := .75                      # Auflösung des einmal gemalten Bodens
 const FB := 80.0                    # halbe Feldbreite in Weltpunkten. Die Bilder sind für 64 gezeichnet: So bleibt Luft zwischen den Gebäuden
@@ -8,7 +9,6 @@ const FH := 40.0                    # halbe Feldhöhe
 const S := FB / 64.0                # Maß für alles, was genau ein Feld bedecken soll
 const ANKER := Vector2(96, 200)     # Feldmitte in einem Bild für 1 Feld
 const ANKER2 := Vector2(192, 380)   # Mitte der vier Felder in einem Bild für 2 x 2
-const WASSER := Color(.2, .6, .9)
 ## Wo die Stücke an einem Vorkommen hängen oder liegen
 const STUECKE := {
 	apfelbaum = [Vector2(-26, -84), Vector2(22, -90), Vector2(-4, -116), Vector2(32, -62), Vector2(-36, -58)],
@@ -16,8 +16,16 @@ const STUECKE := {
 	wiese = [Vector2(-16, -20), Vector2(18, -12)],
 	tanne = [Vector2(-34, 4), Vector2(-14, 14), Vector2(10, 14), Vector2(32, 4)],
 	fels = [Vector2(-40, 2), Vector2(-26, 12), Vector2(-8, 18), Vector2(12, 18), Vector2(30, 12), Vector2(42, 2)],
+	# Planet 2
+	waffelbaum = [Vector2(-40, 6), Vector2(-22, 14), Vector2(-2, 18), Vector2(18, 16), Vector2(36, 8), Vector2(-12, 2)],
+	kornfeld = [Vector2(-44, 6), Vector2(-30, 14), Vector2(-14, 19), Vector2(4, 20), Vector2(20, 17), Vector2(34, 11), Vector2(-22, 2), Vector2(12, 4)],
+	zuckerfels = [Vector2(-42, 4), Vector2(-28, 13), Vector2(-10, 18), Vector2(10, 18), Vector2(28, 13), Vector2(42, 4)],
+	kuh = [Vector2(-40, 10), Vector2(-22, 17), Vector2(-4, 20), Vector2(14, 18)],
+	nest = [Vector2(-10, -17), Vector2(4, -17), Vector2(-3, -25)],
+	bienenkorb = [Vector2(-34, 12), Vector2(-14, 18), Vector2(6, 18)],
 }
-const STUECK_GR := {apfelbaum = 24, busch = 22, wiese = 30, tanne = 24, fels = 19}
+const STUECK_GR := {apfelbaum = 24, busch = 22, wiese = 30, tanne = 24, fels = 19, waffelbaum = 22, kornfeld = 20, zuckerfels = 20, kuh = 24, nest = 20, bienenkorb = 24}
+const GAST_TON: Array[Color] = [Color(.6, .75, 1.3), Color(.45, 1.25, 1.1), Color(1, 1.3, .5), Color(.78, .6, 1.25)]      # Gäste von anderen Planeten: Pidis in anderen Farben
 
 var dorf: Dorf
 var kam := Vector2.ZERO             # Weltpunkt in der Bildmitte
@@ -39,6 +47,7 @@ var liste := false
 var jubel := false                  # Tafel nach dem Raketenstart
 var schweben: Array[Dictionary] = []
 var wackel := {}                    # Gebäude-Nummer -> Sekunden seit dem Plopp
+var verkauf := {}                   # Laden-Nummer -> letzter Verkauf (für die Karte am Laden)
 var rakete := -1.0                  # Sekunden seit dem Start
 var anzeige: Anzeige
 var _welt := Node2D.new()
@@ -61,10 +70,11 @@ var _stau := false                  # Lager voll? Nur dann zeigen Hütten ihr Ki
 var _stau_uhr := 0.0
 
 
-static func neu(m: Main) -> Insel:
+static func neu(m: Main, planet := 1) -> Insel:
 	var s := Insel.new()
 	s.main = m
-	s.dorf = Stand.dorf_laden()
+	Daten.waehle(planet)
+	s.dorf = Stand.dorf_laden(planet)
 	# Für Tests: ein vorbereiteter Spielstand aus der Seite
 	if OS.has_feature("web"):
 		var v: Variant = JavaScriptBridge.eval("window.pidisStand||''")
@@ -221,6 +231,20 @@ func _ereignisse() -> void:
 					schweben.append({pos = Vector2(e.feld) + Vector2(.5, .5), hoch = 96.0 + nr * 44, text = "+%d" % int(e.inhalt[d]), ding = d, bild = "", rechnung = "", t = -.25 * nr})
 					nr += 1
 				Klang.spiele("sieg", -5)
+			"verkauf":
+				# Der Laden rechnet vor: Stück mal Preis, mit der Mathe-Linse auch das Rückgeld
+				verkauf[e.bau.id] = e
+				wackel[e.bau.id] = .5
+				# Das spätere Schild schwebt höher: erst das Rückgeld (unten), dann die Malaufgabe (oben), so liest man von oben nach unten
+				if Stand.linse and int(e.zurueck) > 0: schwebe(e.bau, "", "taler", "%d − %d = %d" % [e.gezahlt, e.preis, e.zurueck])
+				schwebe(e.bau, "+%d" % e.preis, "taler", "%d · %d = %d" % [e.zahl, e.einzel, e.preis])
+				Klang.spiele("plopp", -4, 1.5)
+			"ausflug":
+				schwebe(dorf.kapsel, "+%d" % e.zahl, "", "", "pidi")
+				Klang.spiele("huepf")
+			"blech":
+				wackel[e.bau.id] = 0.0
+				Klang.spiele("setzen")
 			"start":
 				rakete = 0.0
 				gewaehlt = null
@@ -402,7 +426,7 @@ func bestaetige() -> void:
 	vorschau = Vector2i(-1, -1)
 
 func waehle_bau(typ: String) -> void:
-	if (typ == "baumhaus" or typ == "rampe") and dorf.zahl_alle(typ) > 0: return
+	if (typ == Daten.WAHRZEICHEN or typ == "rampe") and dorf.zahl_alle(typ) > 0: return
 	menue = false
 	gewaehlt = null
 	bautyp = typ
@@ -455,7 +479,7 @@ func _finde(p: Vector2) -> Variant:
 
 # ---------- Malen ----------
 func _draw() -> void:
-	draw_rect(Rect2(Vector2.ZERO, g), WASSER)
+	draw_rect(Rect2(Vector2.ZERO, g), Daten.FARBEN.meer)
 	# Wellen, die mit der Insel mitwandern
 	for i in 46:
 		var w := Vector2(fposmod(i * 733.0, 3600.0) - 1800, fposmod(i * 419.0, 2000.0) - 150)
@@ -469,14 +493,14 @@ func _male_boden() -> void:
 	var knete := Mal.knetig()
 	for y in n:
 		for x in n:
-			if dorf.ist_land(Vector2i(x, y)): c.draw_colored_polygon(_raute(welt(Vector2(x + .5, y + .5)) + Vector2(0, 20), 1.5), Color(.36, .76, .96))
+			if dorf.ist_land(Vector2i(x, y)): c.draw_colored_polygon(_raute(welt(Vector2(x + .5, y + .5)) + Vector2(0, 20), 1.5), Daten.FARBEN.meer_hell)
 	for y in n:
 		for x in n:
 			var f := Vector2i(x, y)
 			if not dorf.ist_land(f): continue
 			var m := welt(Vector2(x + .5, y + .5))
-			if not dorf.ist_land(f + Vector2i(0, 1)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(-FB, 0), m + Vector2(0, FH), m + Vector2(0, FH + 22), m + Vector2(-FB, 22)]), Color(.9, .77, .5) if knete else Color(.86, .7, .42))
-			if not dorf.ist_land(f + Vector2i(1, 0)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, FH), m + Vector2(FB, 0), m + Vector2(FB, 22), m + Vector2(0, FH + 22)]), Color(.8, .66, .4) if knete else Color(.74, .58, .34))
+			if not dorf.ist_land(f + Vector2i(0, 1)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(-FB, 0), m + Vector2(0, FH), m + Vector2(0, FH + 22), m + Vector2(-FB, 22)]), Daten.FARBEN.kante_a if knete else Color(.86, .7, .42))
+			if not dorf.ist_land(f + Vector2i(1, 0)): c.draw_colored_polygon(PackedVector2Array([m + Vector2(0, FH), m + Vector2(FB, 0), m + Vector2(FB, 22), m + Vector2(0, FH + 22)]), Daten.FARBEN.kante_b if knete else Color(.74, .58, .34))
 	for y in n:
 		for x in n:
 			var f := Vector2i(x, y)
@@ -487,7 +511,7 @@ func _male_boden() -> void:
 					if not dorf.ist_land(f + Vector2i(xx, yy)): ufer = true
 			var farbe := Color(.99, .9, .62) if ufer else (Color(.52, .85, .31) if (x + y) % 2 == 0 else Color(.47, .81, .28))
 			# Knetwelt: eine Wiese wie aus Filz, ohne Schachbrett, mit sanften Flecken
-			if knete: farbe = Color(.96, .86, .58) if ufer else Color(.6, .79, .29).lightened(((x * 7 + y * 13) % 5) * .012)
+			if knete: farbe = Daten.FARBEN.ufer if ufer else (Daten.FARBEN.wiese as Color).lightened(((x * 7 + y * 13) % 5) * .012)
 			c.draw_colored_polygon(_raute(welt(Vector2(x + .5, y + .5)), 1.01), farbe)
 	# Grasbüschel und Blümchen, immer an denselben Stellen
 	var z := RandomNumberGenerator.new()
@@ -509,7 +533,11 @@ func _male_boden() -> void:
 		var m := welt(f)
 		if knete:
 			# kleine Knetbüschel statt Strichen und Blümchen
-			if art < 2:
+			if Daten.planet == 2:
+				# Keksplanet: bunte Zuckerstreusel statt Gras
+				if art < 3:
+					for k in 3: c.draw_circle(m + Vector2(k * 11 - 11, (k * 7 + i) % 9 - 4), 4.5, [Color(.98, .46, .64), Color(1, .82, .25), Color(.45, .6, 1), Color(.9, .2, .25), Color(1, 1, 1)][(i + k * 2) % 5])
+			elif art < 2:
 				for k in 3: c.draw_circle(m + Vector2(k * 9 - 9, -3 if k == 1 else 0), 6, Color(.42, .66, .2))
 			continue
 		if art < 3:
@@ -517,10 +545,10 @@ func _male_boden() -> void:
 		else: Mal.mitte(c, "blume%d" % (art - 2), m, 16)
 	if knete:
 		# Knetwelt: Wege aus einem Stück, ohne Naht zwischen den Feldern
-		for f: Vector2i in dorf.wege: c.draw_colored_polygon(_raute(welt(Vector2(f) + Vector2(.5, .5)) + Vector2(0, 4), 1.0), Color(.78, .66, .36))
-		for f: Vector2i in dorf.wege: c.draw_colored_polygon(_raute(welt(Vector2(f) + Vector2(.5, .5)), 1.0), Color(.94, .84, .52))
+		for f: Vector2i in dorf.wege: c.draw_colored_polygon(_raute(welt(Vector2(f) + Vector2(.5, .5)) + Vector2(0, 4), 1.0), Daten.FARBEN.weg_rand)
+		for f: Vector2i in dorf.wege: c.draw_colored_polygon(_raute(welt(Vector2(f) + Vector2(.5, .5)), 1.0), Daten.FARBEN.weg)
 		for f: Vector2i in dorf.wege:
-			for k in 4: c.draw_circle(welt(Vector2(f) + Vector2(.5, .5)) + Vector2(((f.x * 31 + k * 47) % 90) - 45, ((f.y * 17 + k * 29) % 30) - 15), 3.5, Color(.84, .73, .42))
+			for k in 4: c.draw_circle(welt(Vector2(f) + Vector2(.5, .5)) + Vector2(((f.x * 31 + k * 47) % 90) - 45, ((f.y * 17 + k * 29) % 30) - 15), 3.5, Daten.FARBEN.weg_tupfer)
 		return
 	for f: Vector2i in dorf.wege: c.draw_texture_rect(Mal.bild("weg"), Rect2(welt(Vector2(f) + Vector2(.5, .5)) - Vector2(76, 44) * S, Vector2(152, 88) * S), false)
 
@@ -567,10 +595,14 @@ func _male_dinge() -> void:
 		if sicht.has_point(welt(m)): l.append([m.x + m.y, b])
 	for p in dorf.pidis:
 		if sicht.has_point(welt(p.pos)): l.append([p.pos.x + p.pos.y - .02, p])
+	for ga in dorf.gaeste:
+		if ga.uhr <= 0 or ga.tat != "hin":
+			if sicht.has_point(welt(ga.pos)): l.append([ga.pos.x + ga.pos.y - .02, ga])
 	l.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
 	for e: Array in l:
 		if e[1] is Dorf.Natur: _male_natur(c, e[1])
 		elif e[1] is Dorf.Bau: _male_bau(c, e[1])
+		elif e[1] is Dorf.Gast: _male_gast(c, e[1])
 		else: _male_pidi(c, e[1])
 	if probe:
 		var gr := Daten.gross(bautyp)
@@ -637,7 +669,7 @@ func _male_wolken(c: CanvasItem, sicht: Rect2) -> void:
 				if lauf == 0 and Mal.knetig(): c.draw_texture_rect(Mal.weich(), Rect2(m + Vector2(-r * 1.15, -r * .5 + 12), Vector2(r * 2.3, r * 1.25)), false, Color(.06, .2, .32, .3 * clampf(1 - fort * 4, 0, 1)))    # Knetwelt: weicher Schatten am Boden statt Umriss
 				elif lauf == 0: c.draw_texture_rect(rand, Rect2(p - Vector2(r + 6, r + 6), Vector2(r + 6, r + 6) * 2), false, Color(Mal.TINTE, clampf(1 - fort * 4, 0, 1)))
 				elif klumpen.is_empty(): c.draw_texture_rect(bausch, Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, 1 - fort))
-				else: c.draw_texture_rect(klumpen[(f.x * 5 + f.y * 3) % 3], Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(1, 1, 1, 1 - fort))
+				else: c.draw_texture_rect(klumpen[(f.x * 5 + f.y * 3) % 3], Rect2(p - Vector2(r, r), Vector2(r, r) * 2), false, Color(Daten.FARBEN.wolke, 1 - fort))
 	# Schilder: Was liegt darunter, was kostet es? Volle Stücke = schon im Lager
 	var ziel := 0
 	if dorf.wunsch < Daten.WUENSCHE.size() and str(Daten.WUENSCHE[dorf.wunsch].art) == "sicht": ziel = dorf.wolke_mit(str(Daten.WUENSCHE[dorf.wunsch].ding))
@@ -700,12 +732,47 @@ func _male_bau(c: CanvasItem, b: Dorf.Bau) -> void:
 		# Fertige Ware: je Sorte eine Zehnerkiste vor dem Haus. Nur aus der Nähe, sonst wird das Dorf unübersichtlich
 		var k := 0
 		for d: String in b.lager:
-			Mal.kiste(c, m + Vector2(-30, 28 - k * 34), {d: b.lager[d]}, 13)
-			k += 1
+			var n := int(b.lager[d])
+			while true:
+				Mal.kiste(c, m + Vector2(-30, 28 - k * 34), {d: mini(n, 10)}, 13)
+				k += 1
+				n -= 10
+				if n <= 0 or k >= 3: break
+		if dorf.ist_laden(b):
+			var ding: String = Daten.BAUTEN[b.typ].verkauft
+			var da := int(b.rein.get(ding, 0))
+			Mal.kiste(c, m + Vector2(-30, 28), {ding: mini(da, 10)}, 13)
+			if da > 10: Mal.kiste(c, m + Vector2(-30, -6), {ding: da - 10}, 13)
+			var auf := dorf.laden_offen() and b.an and b.arbeiter != null
+			Mal.schild(c, "Offen" if auf else "Zu", m + Vector2(46, -8), 17, Color(.7, .95, .6) if auf else Color(1, .76, .7))
 	if b.typ == "rampe" and b.fertig and (not dorf.gestartet or rakete < 50):
 		var hoch := maxf(rakete, 0) ** 2.4 * 26
 		var ruettel := Vector2(sin(zeit * 60) * 2, 0) if rakete >= 0 else Vector2.ZERO
 		Mal.rakete(c, m + Vector2(0, -150 - hoch) + ruettel, 250, 0, Vector2.ONE, 1.0 if rakete >= 0 else 0.0, zeit)
+
+## Ein Gast ist ein Pidi in einer anderen Farbe. Nach dem Einkauf trägt er seine Kekse zur Kapsel
+func _male_gast(c: CanvasItem, ga: Dorf.Gast) -> void:
+	var p := Dorf.Pidi.new()
+	p.id = ga.id
+	p.pos = ga.pos
+	p.pfad = ga.pfad
+	p.blick = ga.blick
+	p.hoch = ga.hoch
+	p.tat = "gast"
+	if ga.tat == "weg" and ga.hat > 0:
+		p.ding = "keks"
+		p.zahl = mini(ga.hat, 5)
+	_ton = GAST_TON[ga.id % GAST_TON.size()]
+	_male_pidi(c, p)
+	_ton = Color.WHITE
+	# Wunschblase: so viele Kekse möchte der Gast
+	if ga.tat == "wartet":
+		var m := welt(ga.pos) + Vector2(0, -92 - absf(sin(zeit * 3 + ga.id)) * 4)
+		var breit := ga.will * 17.0 + 16
+		Mal.kasten(c, Rect2(m - Vector2(breit / 2, 15), Vector2(breit, 30)), Mal.CREME, 14, 3, 3)
+		for i in ga.will: Mal.mitte(c, "d_keks", m + Vector2((i - (ga.will - 1) / 2.0) * 17, 0), 20)
+
+var _ton := Color.WHITE      # Farbe, in der der nächste Pidi gemalt wird
 
 func _male_pidi(c: CanvasItem, p: Dorf.Pidi) -> void:
 	var fuss := welt(p.pos)
@@ -713,7 +780,7 @@ func _male_pidi(c: CanvasItem, p: Dorf.Pidi) -> void:
 	var werkelt := p.tat == "baue" or p.tat == "pfluecke" or (p.tat == "da" and p.arbeit and dorf.ist_werk(p.arbeit) and dorf.sorge(p.arbeit) == "")
 	if not p.pfad.is_empty(): h = absf(sin(zeit * 11 + p.id)) * 6
 	elif werkelt: h = absf(sin(zeit * 8 + p.id)) * 9
-	var farbe := Color(.78, .84, 1) if p.heim and p.heim.hungrig else Color.WHITE
+	var farbe := Color(.78, .84, 1) if p.heim and p.heim.hungrig else _ton
 	if Mal.ist_k4("pidi_v"):
 		_male_pidi_k4(c, p, fuss, werkelt)
 		return
@@ -791,7 +858,7 @@ func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) ->
 	_male_hand(c, hand, fuss, fern, dreh, -ri if hinten else ri, k * .92, hg)
 	var breit := ri * (.6 + .4 * absf(dreh)) / sqrt(s)      # beim Umdrehen kurz schmal, nie ein Strich
 	c.draw_set_transform(fuss - Vector2(0, sprung), neig, Vector2(breit, s) * k)
-	c.draw_texture_rect(Mal.bild(n), feld, false)
+	c.draw_texture_rect(Mal.bild(n), feld, false, _ton)
 	c.draw_set_transform(Vector2.ZERO)
 	if trag:
 		var b := Mal.bild("d_" + p.ding)
@@ -803,7 +870,7 @@ func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) ->
 
 func _male_hand(c: CanvasItem, bild_: Texture2D, fuss: Vector2, ort: Vector2, dreh: float, ri: float, gr: float, hg: float) -> void:
 	c.draw_set_transform(fuss + Vector2(ort.x * dreh, ort.y), 0, Vector2(ri, 1) * gr)
-	c.draw_texture_rect(bild_, Rect2(-hg / 2, -hg / 2, hg, hg), false)
+	c.draw_texture_rect(bild_, Rect2(-hg / 2, -hg / 2, hg, hg), false, _ton)
 	c.draw_set_transform(Vector2.ZERO)
 
 ## Form von Pidi zur Zeit t: [Höhe 0 bis 1, Streckung, Neigung]. Ein Hüpfer hat Bodenzeit (stauchen) und Flug (strecken),
@@ -837,7 +904,7 @@ func _male_zeichen(c: CanvasItem, b: Dorf.Bau) -> void:
 	elif b.hungrig:
 		var f := dorf.fehlt_essen(b)
 		var soll := {}
-		for art: String in f: soll["apfel" if art == "frucht" else art] = f[art]
+		for art: String in f: soll[Daten.FRUCHT[0] if art == "frucht" else art] = f[art]
 		male_bedarf(c, kopf + Vector2(0, sin(zeit * 4) * 4), soll, {}, 22, Color(1, .86, .8))
 	else:
 		var s := dorf.sorge(b)
@@ -858,8 +925,9 @@ func _male_zeichen(c: CanvasItem, b: Dorf.Bau) -> void:
 				Mal.mitte(c, "d_" + str(Daten.BAUTEN[b.typ].sammelt[0]), p + Vector2(0, -25), 34, Color(1, 1, 1, .4))
 				Mal.schreib(c, "?", p + Vector2(0, -25), 30, Mal.ROT, 6)
 			"leer":
-				for d: String in Daten.BAUTEN[b.typ].rein:
-					if int(b.rein.get(d, 0)) < int(Daten.BAUTEN[b.typ].rein[d]):
+				var rein: Dictionary = dorf.rezept(b).rein
+				for d: String in rein:
+					if int(b.rein.get(d, 0)) < int(rein[d]):
 						Mal.mitte(c, "d_" + d, p + Vector2(0, -25), 34, Color(1, 1, 1, .4))
 						break
 

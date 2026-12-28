@@ -8,6 +8,7 @@ static var NAME := ""
 static var UNTERTITEL := ""
 static var DINGE: Array[String] = []
 static var DING_NAME := {}
+static var WARE: Array[String] = []       # was das Lager beim Antippen zeigt
 static var FRUCHT: Array[String] = []
 static var KORB: Array[String] = []
 static var EINZAHL: Array[String] = []
@@ -38,6 +39,7 @@ static func waehle(n: int) -> void:
 	UNTERTITEL = k.UNTERTITEL
 	DINGE.assign(k.DINGE)
 	DING_NAME = k.DING_NAME
+	WARE.assign(k.WARE)
 	FRUCHT.assign(k.FRUCHT)
 	KORB.assign(k.KORB)
 	EINZAHL.assign(k.EINZAHL)
@@ -76,5 +78,11 @@ static func bild(typ: String, stufe := 1) -> String:
 	return "b_" + n
 
 static func bild_natur(typ: String) -> String: return "n_" + typ
+
+## Bild des ersten Schmuckstücks im Baumenü (für den Hinweis „erst Schmuck daneben“)
+static func schmuck_bild() -> String:
+	for t in MENUE:
+		if t != "weg" and (BAUTEN[t] as Dictionary).has("schmuck"): return bild(t)
+	return "stern"
 
 static func gross(typ: String) -> int: return int(BAUTEN[typ].get("gross", 1))
