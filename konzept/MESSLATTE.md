@@ -59,15 +59,19 @@ Die Zeichnung wird vermessen und in Knete nachgebaut, nichts mehr nach Augenmaß
 1. Zur vierten Fassung nannte Ercan vier Punkte (hinteres Auge nicht ganz rund, Wölbung nach innen rechts unten, Rückseite mit anderer Form, Hände merkwürdig). Die Umsetzung (Commit `3a0056d`) lehnte er ab: „Nein, lass uns wieder zurück auf diese Version“ (Bild der vierten Fassung), „nur mit den neueren Händen“
 2. Danach, jeweils mit Bildausschnitt: **„Hier bitte abrunden“** (Delle am rechten Rand unten), **„von hinten gefällt er mir immer noch nicht, er verliert seine typische Form“**, und **„Die Faust wollen wir bitte auch genauso haben wie in der 2D-Ansicht. Zudem auch genauso eng anliegend und so groß“**
 
-**Gültiger Stand von Pidi (online):**
-- Körper, Augen, Brauen und Mund wie in der vierten Fassung, also nach der vermessenen Zeichnung
-- **Rechter Rand abgerundet:** ab Augenhöhe wölbt er sich nur noch nach außen, die Spitze der rechten Braue zählt nicht zum Körperumriss (`vorlage_messen.py`)
-- **Rückseite mit der typischen Form:** derselbe Körper in derselben Stellung. Von hinten gesehen lehnt der Kopf zur selben Bildseite, der Umriss ist also derselbe. Das Gesicht ist abgewandt, nur Auge und Braue der anderen Seite lugen über den rechten Rand. Beide Hände liegen hinter dem Körper und schauen links und rechts heraus
-- **Faust genau wie in der Zeichnung:** Ihr Umriss wird vermessen (`hand_umriss`, 166 × 133 Pixel der Zeichnung) und zu einem runden Kissen aus Knete, die Falte am rechten Ende sitzt wie gezeichnet (`hand_falte`). Die vordere Hand liegt am gezeichneten Platz eng am Körper, die hintere hinter dem Körper und schaut wie in der Zeichnung ein Stück heraus. Weil der rechte Rand jetzt rund ist, sitzt die hintere Hand etwas weiter außen als gezeichnet
-- Die Hände bleiben eigene Bilder ohne Arm: Sie pendeln beim Hüpfen nach, stützen den Turm, greifen beim Pflücken und halten den Hammer
-- Nicht übernommen aus dem abgelehnten Versuch: das Auge ganz vor der Haut (`frei_vor_haut`). Der runde Fäustling mit herausgewachsenem Daumen ist durch die gezeichnete Faust ersetzt
+3. Zum Stand danach (Commit `08a5d7a`), mit zwei Bildausschnitten: **„Die rechte Hand sollte wohl logischerweise nicht hinter seinem Auge sein, sondern am Körper zum Zuschauer gerichtet“** (Rückansicht) und **„Du hast sein Gesicht wieder kaputt gemacht. Vorher sah der Augenbereich perfekt aus. Ich meinte mit Abrunden diesen unteren Bereich“** (rot eingekreist: der Rand rechts unten, unter der hinteren Hand bis zur Standfläche)
 
-Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht) und der abgerundete rechte Rand (auf Ercans Wunsch).
+**Was daraus zu lernen war:** Mit „Wölbung nach innen rechts unten“ und „hier abrunden“ meinte Ercan jedes Mal die Stelle **rechts unten am Bauch**, nicht die Kerbe am Auge. Die Kerbe auf Augenhöhe gehört zur typischen Form und bleibt. Der Fehler lag im Modell: Am breitesten Punkt hatte der Rand eine Ecke (wie in der Zeichnung, dort verdeckt sie die Hand), lief gerade weiter und knickte am Beginn der unteren Kuppel nach innen.
+
+**Gültiger Stand von Pidi (online):**
+- Körper, Augen, Brauen und Mund wie in der vierten Fassung, also nach der vermessenen Zeichnung. **Die Augenpartie ist wieder genau die, die Ercan „perfekt“ nannte** (Stand `bd4518a`): Der gemessene Umriss in `pidi_vorlage.json` ist derselbe, das Bild ist oberhalb des Mundes gleich. Nicht mehr anfassen
+- **Rechts unten rund:** Ab knapp unter der Wange (Zeile 346 der Zeichnung) folgt der rechte Rand einem runden Bauch: weich hinaus bis zum breitesten Punkt (Zeile 440), von dort als Ellipsenbogen bis zur Standfläche. Ohne Ecke, ohne Knick, nirgends nach innen gewölbt. Das formt das Modell selbst (`knete3d.py`, `_rechts_rund`), die Messung bleibt unberührt. Abweichung von der Zeichnung: höchstens 14 ihrer Pixel
+- **Rückseite:** derselbe Körper in derselben Stellung, so bleibt die typische Form. Das Gesicht ist abgewandt, nur Auge und Braue lugen über den rechten Rand. **Die rechte Hand liegt rechts vorn am Körper, zum Betrachter hin**, die linke schaut links hinter dem Körper heraus (`Insel._male_pidi_k4`: von hinten sind die Plätze der Hände gespiegelt)
+- **Faust genau wie in der Zeichnung:** Ihr Umriss wird vermessen (`hand_umriss`, 166 × 133 Pixel der Zeichnung) und zu einem runden Kissen aus Knete, die Falte am rechten Ende sitzt wie gezeichnet (`hand_falte`). Die vordere Hand liegt am gezeichneten Platz eng am Körper, die hintere hinter dem Körper und schaut rund 36 Pixel der Zeichnung heraus
+- Die Hände bleiben eigene Bilder ohne Arm: Sie pendeln beim Hüpfen nach, stützen den Turm, greifen beim Pflücken und halten den Hammer
+- Nicht übernommen und nicht wieder bauen: das Auge ganz vor der Haut (`frei_vor_haut`), der Fäustling mit herausgewachsenem Daumen, **der geglättete rechte Rand auf Augenhöhe** (Commit `08a5d7a`, hat die Augenpartie verändert)
+
+Was vom Modell nicht aus der Zeichnung kommt: die Rückseite (die Zeichnung zeigt nur eine Ansicht) und der runde Bauch rechts unten (auf Ercans Wunsch).
 
 ## Was in der zweiten Fassung anders ist
 

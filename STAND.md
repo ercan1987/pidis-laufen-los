@@ -68,7 +68,7 @@ Stil: noch nicht entschieden. Das Concept Art liegt seit dem 27.12.2026 vor: dre
 
 ## Nächste Schritte
 
-1. **Pidi: Ercans Urteil zum Stand vom 28.12.2026 abwarten (Rand abgerundet, Rückseite, gezeichnete Faust). Ercans Urteil zum Entwurf der Bedienung abwarten.** Die Gebäude sind freigegeben: Nach seinem Go zu Pidi alle übrigen rund 42 Modelle in der Güte von Haus, Apfelbaum und Kapsel bauen, dazu Pidis weitere Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), zwei Bildgrößen für Mac und Handy, dann die Bedienung nach dem Entwurf
+1. **Pidi: Ercans Urteil zum Stand vom 28.12.2026 abwarten (Augenpartie wieder wie von ihm „perfekt“ genannt, Bauch rechts unten rund, von hinten die rechte Hand vorn am Körper, gezeichnete Faust; Einzelheiten und was nicht wieder gebaut werden soll: `konzept/MESSLATTE.md`). Ercans Urteil zum Entwurf der Bedienung abwarten.** Die Gebäude sind freigegeben: Nach seinem Go zu Pidi alle übrigen rund 42 Modelle in der Güte von Haus, Apfelbaum und Kapsel bauen, dazu Pidis weitere Bewegungen (pflücken, hämmern, jubeln, hungrig, schlafen, winken), zwei Bildgrößen für Mac und Handy, dann die Bedienung nach dem Entwurf
 2. Motivations-Baustein 2: Aufträge von Besuchern am Steg (von Ercan freigegeben, noch nicht gebaut), danach 3 bis 5
 3. Ercans Urteil zu den Wolken abwarten. Mit einem Kind testen (noch nicht geschehen)
 4. Offene Teile von Planet 1, siehe `konzept/PLANET1.md`: Gabelungen, Spiegelteich und Wippe, Muster, Turmuhr, Formenhäuser, sichtbare Pannen

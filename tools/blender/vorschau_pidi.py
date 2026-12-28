@@ -59,7 +59,7 @@ for i in range(n_bilder):
         setze(bild, b('pidi_schatten'), fx + sprung * .55, fy - sprung * .2, 1 - .2 * hoch * schwung, 1 - .2 * hoch * schwung, 0, 1 - .35 * hoch * schwung)
         schweb = math.sin(t * 2.3) * 1.3 * (1 - schwung); pendel = math.sin(t * math.tau / (.5 if trag else .46)) * 2.5 * schwung
         nah = ((M['nah'][0] + pendel) * K, (M['nah'][1] + schweb) * K - nach); fern = ((M['fern'][0] - pendel) * K, (M['fern'][1] - schweb) * K - nach)
-        if seite == 'h': nah = ((-M['fern'][0] - 1) * K, (M['fern'][1] + schweb) * K - nach); fern = (M['fern'][0] * K, (M['fern'][1] - schweb) * K - nach)
+        if seite == 'h': nah = ((-M['nah'][0] - pendel) * K, (M['nah'][1] + schweb) * K - nach); fern = ((-M['fern'][0] + pendel) * K, (M['fern'][1] - schweb) * K - nach)
         kopf = M['kopf'] * s * K + sprung
         if trag: nah = (-13 * K, -kopf - 5 * K); fern = (13 * K, -kopf - 7 * K)
         hand = b('pidi_hand_h' if seite == 'h' else 'pidi_hand_v')
@@ -67,14 +67,13 @@ for i in range(n_bilder):
             g = int(M['hand'] * K * gr); q = hand.resize((g, g), Image.LANCZOS)
             if spiegel: q = q.transpose(Image.FLIP_LEFT_RIGHT)
             bild.alpha_composite(q, (int(fx + ort[0] - g / 2), int(fy + ort[1] - g / 2)))
-        if seite == 'h': male_hand(nah, .92, True)
-        male_hand(fern, .92)
+        male_hand(fern, .92, seite == 'h')
         setze(bild, b(n), fx, fy - sprung, 1 / math.sqrt(s), s, neig)
         if trag:
             for k in range(3):
                 wack = math.sin(t * 9 - k * .7) * .9 * (k + 1) * K
                 bild.alpha_composite(apfel, (int(fx - 11 * K + wack), int(fy - kopf - 19 * K - k * 13 * K)))
-        if seite == 'v': male_hand(nah, 1.0)
+        male_hand(nah, 1.0, seite == 'h')
     bild.convert('RGB').save('/tmp/ml/g/%03d.png' % i)
 aus = sys.argv[1]
 subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-framerate', '100/3', '-i', '/tmp/ml/g/%03d.png', '-filter_complex', '[0:v]scale=900:-1:flags=lanczos,split[a][b];[a]palettegen=max_colors=160[p];[b][p]paletteuse=dither=bayer:bayer_scale=5', '-loop', '0', aus], check=True)

@@ -524,14 +524,34 @@ def _roh(y):
     z = _U[0] if y < _U[0][0] else _U[-1]
     return (z[2] - z[1]) / 2, (z[1] + z[2]) / 2
 
+# Rechts unten (Ercan, 28.12.2026: „diesen unteren Bereich bitte abrunden“): Die Zeichnung hat am breitesten Punkt eine Ecke und läuft
+# von dort gerade zur Standfläche. Ab knapp unter der Wange folgt der rechte Rand deshalb einem runden Bauch: weich hinaus bis zum
+# breitesten Punkt, von dort als Ellipsenbogen bis ganz nach unten. Alles darüber (Augenpartie, Brauen) bleibt genau wie gemessen.
+_RY0, _RYW, _RXW = 346, 440, 508                      # ab dieser Zeile rund; breitester Punkt: Zeile und Rand
+_R_ALT, _M_ALT = _roh(_Y2)                            # gemessene Zeile, an der die Kuppel unten beginnt: für den linken Rand
+_RX0 = sum(_roh(_RY0)); _RS0 = (_RX0 - sum(_roh(_RY0 - 12))) / 12      # Rand und seine Richtung dort, wo der runde Bauch ansetzt
+
+def _rechts_rund(y):
+    """Rechter Rand unterhalb der Wange, in Pixeln der Zeichnung"""
+    if y <= _RYW:
+        h = _RYW - _RY0; t = (y - _RY0) / h
+        return (2 * t ** 3 - 3 * t ** 2 + 1) * _RX0 + (t ** 3 - 2 * t ** 2 + t) * h * _RS0 + (3 * t ** 2 - 2 * t ** 3) * _RXW
+    t = min((y - _RYW) / (V["unten"] - _RYW), 1)
+    return _M_ALT + (_RXW - _M_ALT) * math.sqrt(1 - t * t)
+for _z in _U:
+    if _z[0] > _RY0: _z[2] = _rechts_rund(_z[0])
+
 def _zeile(y):
-    """Umriss in Höhe y der Zeichnung: [Halbmesser, Versatz der Mitte], beides in Feldern"""
+    """Umriss in Höhe y der Zeichnung: [Halbmesser, Versatz der Mitte, Kuppel], die ersten beiden in Feldern. Kuppel: 1 = volle Tiefe, 0 = Spitze"""
+    kuppel = 1.0
     if y < _Y1:
-        r, m = _roh(_Y1); k = (_Y1 - y) / (_Y1 - V["oben"]); r *= math.sqrt(max(1 - k * k, 0))
+        r, m = _roh(_Y1); k = (_Y1 - y) / (_Y1 - V["oben"]); kuppel = math.sqrt(max(1 - k * k, 0)); r *= kuppel
     elif y > _Y2:
-        r, m = _roh(_Y2); k = (y - _Y2) / (V["unten"] - _Y2); r *= math.sqrt(max(1 - k * k, 0))
+        k = (y - _Y2) / (V["unten"] - _Y2); kuppel = math.sqrt(max(1 - k * k, 0))
+        links = _M_ALT - _R_ALT * kuppel; rechts = max(_rechts_rund(y), links)      # links wie bisher, rechts der runde Bauch
+        r, m = (rechts - links) / 2, (rechts + links) / 2
     else: r, m = _roh(y)
-    return r * VS, (m - VX0) * VS
+    return r * VS, (m - VX0) * VS, kuppel
 
 def auf_haut(px, py, vor=0.0):
     """Punkt der Zeichnung (in ihren Pixeln) auf der Körperoberfläche, gesehen aus der Kamera des Spielbilds. vor: so weit zur Kamera hin"""
@@ -558,10 +578,9 @@ def pidi(lid=1.0, blick=(0.0, 0.0), hinten=False):
     for v in bm.verts:
         c = v.co.copy(); rund_ = math.hypot(c.x, c.y)
         y = V["oben"] + (1 - c.z) / 2 * hoehe                              # Zeile der Zeichnung
-        r, versatz = _zeile(y)
-        voll = _roh(min(max(y, _Y1), _Y2))[0] * VS                        # Halbmesser ohne Kuppel
+        r, versatz, kuppel = _zeile(y)
         k = (y - V["oben"]) / hoehe                                        # 0 oben, 1 unten
-        tief = (.168 + .05 * k) * (r / voll if voll > 0 else 0)            # Tiefe: oben schlanker, unten voller, mit derselben Kuppel
+        tief = (.168 + .05 * k) * kuppel                                   # Tiefe: oben schlanker, unten voller, mit derselben Kuppel
         cx, cy = (c.x / rund_, c.y / rund_) if rund_ > 1e-6 else (0, 0)
         ort = quer_bild * (versatz + cx * r) + zur_kam * (cy * tief - .03 * (1 - k) ** 2)      # der Kopf lehnt eine Spur von der Kamera weg
         v.co = Vector((ort.x, ort.y, (V["unten"] - y) * VS / math.sin(_n)))

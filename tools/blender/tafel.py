@@ -28,11 +28,10 @@ def pidi_ganz(name, mass=1.0, haende=True, hinten=False):
         if spiegel: q = q.transpose(Image.FLIP_LEFT_RIGHT)
         f.alpha_composite(q, (int(160 + ort[0] * 4 - q.width / 2), int(344 + ort[1] * 4 - q.height / 2)))
     nah, fern = (PM['nah'][0], PM['nah'][1]), (PM['fern'][0], PM['fern'][1])
-    if hinten: nah = (-PM['fern'][0] - 1, PM['fern'][1])
-    if haende and hinten: h(nah, .92, True)
-    if haende: h(fern, .92)
+    if hinten: nah, fern = (-PM['nah'][0], PM['nah'][1]), (-PM['fern'][0], PM['fern'][1])
+    if haende: h(fern, .92, hinten)
     f.alpha_composite(lade(name, 1.0))
-    if haende and not hinten: h(nah, 1.0)
+    if haende: h(nah, 1.0, hinten)
     return f.resize((int(320 * mass), int(384 * mass)), Image.LANCZOS)
 kz = PV['unten'] - PV['oben']; ks = .6 * math.sin(math.radians(76)) / kz * 256 * math.sqrt(2)      # Pixel der Zeichnung in Bildpixel
 vx0 = sum((q[1] + q[2]) / 2 for q in PV['umriss'][-12:-2]) / 10

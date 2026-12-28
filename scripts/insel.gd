@@ -770,9 +770,9 @@ func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) ->
 	var pendel := sin(t * TAU / (.5 if trag else .46)) * 2.5 * schwung
 	var nah := (Vector2(m.nah[0], m.nah[1]) + Vector2(pendel, schweb)) * k - Vector2(0, nach)
 	var fern := (Vector2(m.fern[0], m.fern[1]) + Vector2(-pendel, -schweb)) * k - Vector2(0, nach)
-	if hinten:      # von hinten liegen beide Hände hinter dem Körper und schauen links und rechts heraus
-		nah = Vector2(-m.fern[0] - 1.0, m.fern[1] + schweb) * k - Vector2(0, nach)
-		fern = Vector2(m.fern[0], m.fern[1] - schweb) * k - Vector2(0, nach)
+	if hinten:      # von hinten sind die Seiten vertauscht: Die rechte Hand liegt rechts vorn am Körper zum Betrachter, die linke links dahinter
+		nah = (Vector2(-m.nah[0], m.nah[1]) + Vector2(-pendel, schweb)) * k - Vector2(0, nach)
+		fern = (Vector2(-m.fern[0], m.fern[1]) + Vector2(pendel, -schweb)) * k - Vector2(0, nach)
 	var kopf := float(m.kopf) * s * k + sprung
 	if trag:                       # stützen den Turm auf dem Kopf
 		nah = Vector2(-13 * k, -kopf - 5)
@@ -783,8 +783,7 @@ func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) ->
 		fern = Vector2(23, -46 - sin(t * 9.0) * 5) * k
 	var hand := Mal.bild("pidi_hand_h" if hinten else "pidi_hand_v")
 	var hg := float(m.hand)
-	if hinten: _male_hand(c, hand, fuss, nah, dreh, -ri, k * .92, hg)      # gespiegelt: das runde Ende schaut nach außen
-	_male_hand(c, hand, fuss, fern, dreh, ri, k * .92, hg)
+	_male_hand(c, hand, fuss, fern, dreh, -ri if hinten else ri, k * .92, hg)
 	var breit := ri * (.6 + .4 * absf(dreh)) / sqrt(s)      # beim Umdrehen kurz schmal, nie ein Strich
 	c.draw_set_transform(fuss - Vector2(0, sprung), neig, Vector2(breit, s) * k)
 	c.draw_texture_rect(Mal.bild(n), feld, false)
@@ -794,7 +793,7 @@ func _male_pidi_k4(c: CanvasItem, p: Dorf.Pidi, fuss: Vector2, werkelt: bool) ->
 		for i in p.zahl:
 			var wack := sin(t * 9.0 - i * .7) * .9 * (i + 1) * schwung           # der Turm schwankt, oben mehr als unten
 			c.draw_texture_rect(b, Rect2(fuss + Vector2(-11 + wack, -kopf - 19 - i * 13), Vector2(22, 22)), false)
-	if not hinten: _male_hand(c, hand, fuss, nah, dreh, ri, k, hg)
+	_male_hand(c, hand, fuss, nah, dreh, -ri if hinten else ri, k, hg)
 	if p.tat == "baue": Mal.mitte(c, "z_hammer", fuss + Vector2(nah.x * dreh, nah.y - 12), 30, Color.WHITE, Vector2(ri, 1), sin(zeit * 14) * .6)
 
 func _male_hand(c: CanvasItem, bild_: Texture2D, fuss: Vector2, ort: Vector2, dreh: float, ri: float, gr: float, hg: float) -> void:

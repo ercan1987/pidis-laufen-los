@@ -70,21 +70,9 @@ def ersetze(seite, y0, y1):
             ziel = danach[seite] if danach else (zeilen[-1][1] + zeilen[-1][2]) / 2
             aussen = (-1 if seite == 1 else 1) * 14 * np.sin(k * np.pi)            # der Bauch wölbt sich dort noch etwas nach außen
             z[seite] = int(davor[seite] + (ziel - davor[seite]) * k ** 2.2 + aussen)
+# Der Umriss bleibt genau so, wie Ercan die Augenpartie „perfekt“ nannte (Stand bd4518a). Den runden Bauch rechts unten
+# formt das Modell selbst (knete3d.py, _rechts_rund), nicht diese Messung.
 ersetze(1, hl_['y'] - 4, hl_['y'] + hl_['h'] + 4); ersetze(2, hr_['y'] - 4, hr_['y'] + hr_['h'] + 4)
-# Die Spitze der rechten Braue ragt in der Zeichnung über den Kopf hinaus: Sie gehört nicht zum Umriss des Körpers
-by = [q[1] for q in M['brauen'][1]]; bd = max(q[2] for q in M['brauen'][1])
-y0, y1 = min(by) - bd / 2 - 6, max(by) + bd / 2 + 6
-davor = [z for z in zeilen if z[0] < y0][-1]; danach = [z for z in zeilen if z[0] > y1][0]
-for z in zeilen:
-    if y0 <= z[0] <= y1: z[2] = int(round(davor[2] + (danach[2] - davor[2]) * (z[0] - davor[0]) / (danach[0] - davor[0])))
-# Rechter Rand ab Augenhöhe: keine Delle nach innen (Ercan, 28.12.2026: „Hier bitte abrunden“). In der Zeichnung setzt dort die hintere Hand an
-punkte = [(z[0], z[2]) for z in zeilen if z[0] >= 230] + [(unten, (zeilen[-1][1] + zeilen[-1][2]) / 2)]
-huelle = []
-for q in punkte:
-    while len(huelle) >= 2 and (huelle[-1][0] - huelle[-2][0]) * (q[1] - huelle[-2][1]) - (huelle[-1][1] - huelle[-2][1]) * (q[0] - huelle[-2][0]) >= 0: huelle.pop()
-    huelle.append(q)
-for z in zeilen:
-    if z[0] >= 230: z[2] = int(round(np.interp(z[0], [q[0] for q in huelle], [q[1] for q in huelle])))
 # Faust genau wie gezeichnet: Umriss der vorderen Hand (mit ihrem Strich) und die Falte am rechten Ende
 hm = (hl == hd[0]['i']).astype(np.uint8)
 hm = cv2.morphologyEx(cv2.dilate(hm, np.ones((9, 9), np.uint8)), cv2.MORPH_CLOSE, np.ones((9, 9), np.uint8))
