@@ -19,6 +19,27 @@ func _init() -> void:
 			["!", 5, 120], ["s", 10, 55], ["c:2", 6, 15], ["c:3", 7, 35], ["a:12", 5, 7], ["a:12", 20, 8], ["m:5", 17, 2], ["m:5", 15, 0], ["d:3", 4, 48], ["d:2", 9, 18],
 			["i:3", 4, 64], ["i:2", 7, 49], ["W:9", 4, 5], ["W:144", 5, 13], ["W:9", 5, 0], ["x100", 100, 0]]:
 		pruef(Level.wende(e[0], e[1]) == e[2], "%s mit %d ergibt %d statt %d" % [Level.schoen(e[0]), e[1], Level.wende(e[0], e[1]), e[2]])
+	# Erklärung nach dem Flug (28.12.2026): Für jede Maschine aus allen Leveln und jede Zahl bis 150 gibt es einen Satz und eine Rechnung.
+	# Geht die Maschine auf, endet die Rechnung mit genau dem Ergebnis. Geht sie nicht auf, steht kein „= Zahl“ am Ende: nie falsche Mathe
+	var letzte_zahl := RegEx.new()
+	letzte_zahl.compile("(\\d+)\\D*$")
+	var endet_mit_ergebnis := RegEx.new()
+	endet_mit_ergebnis.compile("= −?\\d+\\.?$")
+	var arten := {}
+	var erklaert := 0
+	for lv: Dictionary in Level.ALLE:
+		for teil: String in (lv.weg as Array) + (lv.teile as Array):
+			if teil == "" or arten.has(teil): continue
+			arten[teil] = true
+			for x in range(1, 151):
+				var y := Level.wende(teil, x)
+				var e := Level.erklaere(teil, x)
+				erklaert += 1
+				var m := letzte_zahl.search(e[1])
+				if e[0] == "" or e[1] == "": pruef(false, "Erklärung fehlt: %s mit %d" % [Level.schoen(teil), x])
+				elif y > 0 and (m == null or m.get_string(1).to_int() != y): pruef(false, "Erklärung endet nicht mit %d: %s mit %d: %s" % [y, Level.schoen(teil), x, e[1]])
+				elif y == 0 and endet_mit_ergebnis.search(e[1]) != null: pruef(false, "Panne mit Ergebnis erklärt: %s mit %d: %s" % [Level.schoen(teil), x, e[1]])
+	pruef(arten.size() > 100 and erklaert > 15000, "Erklärungen geprüft: %d Maschinen, %d Rechnungen" % [arten.size(), erklaert])
 	pruef(Level.rechne(4, ["", "x2", "-6", "+5", "x3"]) == 21 and Level.rechne(4, ["+5", "", "-6", "x2", "x3"]) == 18, "Altes Level 5 rechnet wie früher")
 	# Die fünf Level des ersten Prototyps sind noch da
 	pruef(Level.ALLE[0].start == 3 and Level.ALLE[0].teile == ["+2", "+5"] and _zahlen(0) == [5, 8, 10], "Klasse 1 Level 1 ist das alte Level 1")

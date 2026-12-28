@@ -105,6 +105,10 @@ Ercan hat den Entwurf (`konzept/bedienung/entwurf_*.jpg`) mit „ok“ freigegeb
 - Geprüft im Testbrowser: 1280 x 720 (alle Kartenarten, Baumenü, Versetzen, Sternenliste), 390 x 844, Android-Handy mit echtem Tippen (Karte öffnen, Bauen), altes Aussehen, Planetenkarte, Levelwahl, ein Level. Nicht geprüft: echtes Gerät
 - Offen: Karte und Sprechblase können sich auf kleinen Bildschirmen überdecken; die Baukarte (Platzieren) ist noch die Leiste unten
 
+## Minispiel: Erklärung nach dem Flug (28.12.2026)
+
+Auf Ercans Wunsch („Ich habe keine Ahnung, was bei Klasse 13 abgeht“): Nach Landung oder Absturz zeigt die Tafel den Rechenweg, das Fragezeichen öffnet „So wurde gerechnet“ mit einem Satz und der Rechnung je Maschine. Einzelheiten in `konzept/MINISPIEL.md`, Abschnitt „Erklärung nach dem Flug“. Sein Urteil steht aus.
+
 ## Nächste Schritte
 
 1. **Pidi ist freigegeben** (28.12.2026, nach der letzten Korrektur an der Rückansicht: „ok wir können weitermachen“). Nicht mehr anfassen, Einzelheiten in `konzept/MESSLATTE.md`

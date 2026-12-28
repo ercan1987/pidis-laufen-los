@@ -17,6 +17,7 @@ var treffer := -1
 var neu_getroffen := false
 var ente := false
 var tafel := 0.0
+var erklaert := false            # Tafel „So wurde gerechnet“ ist offen
 var _u := 110.0                  # Pixel je Zahl
 var _nh := 0.0                   # Flughöhe als Zahl. Weit über dem höchsten Planeten wird gekappt, sonst dauert der Flug ewig
 var _kam := 0.0
@@ -166,15 +167,53 @@ func _zeige_tafel() -> void:
 
 func _alle() -> bool: return Stand.sterne(wiese.nr) >= ziele.size()
 
+## Der Rechenweg dieses Laufs: je belegter Maschine [Teil, Zahl davor, Zahl danach]
+func kette() -> Array:
+	var l: Array = []
+	var x: int = wiese.level.start
+	for teil: String in wiese.stationen():
+		if teil == "": continue
+		var y := Level.wende(teil, x)
+		l.append([teil, x, y])
+		if y == 0: break
+		x = y
+	return l
+
+func _erklaer_um() -> void:
+	erklaert = not erklaert
+	_tafel_knoepfe()
+
+## Maße der Erklärtafel: [Fläche, Zeilenhöhen, Breite des Textes, Verkleinerung]. Passt nicht alles auf den Bildschirm, wird der Inhalt kleiner
+func _erklaer_mass() -> Array:
+	var b := minf(800, g.x - 24)
+	var tb := b - 48 - 176 - 16
+	var hoch: Array[float] = []
+	var summe := 0.0
+	for e: Array in kette():
+		var s := Level.erklaere(e[0], e[1])
+		var h := maxf(70, Mal.text_.get_multiline_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, tb, 20).y + 42) + 14
+		hoch.append(h)
+		summe += h
+	var platz := g.y - r.y - r.w - 24 - 132 - 96
+	var k := minf(1, platz / maxf(summe, 1))
+	var h := 132 + summe * k + 96
+	return [Rect2(g.x / 2 - b / 2, r.y + maxf(12, (g.y - r.y - r.w - h) / 2), b, h), hoch, tb, k]
+
 func _kiste() -> Rect2:
 	var b := minf(640, g.x - 40)
-	var h := 300.0 if treffer >= 0 else 268.0
+	var h := 360.0 if treffer >= 0 else 328.0
 	if treffer < 0: return Rect2(g.x / 2 - b / 2, r.y + (g.y * .12 if g.y > g.x else 26.0), b, h)   # oben, damit man die Bruchlandung sieht
 	return Rect2(g.x / 2 - b / 2, g.y - h - 30 - r.w if g.y > g.x else g.y - h - 24, b, h)
 
 func _tafel_knoepfe() -> void:
 	wiese.knoepfe.clear()
+	if erklaert:
+		var f: Rect2 = _erklaer_mass()[0]
+		wiese.knopf("klar", Rect2(f.get_center().x - 150, f.end.y - 88, 300, 70), _erklaer_um)
+		return
 	var k := _kiste()
+	# Fragezeichen neben dem Rechenweg: Was haben die Maschinen gemacht?
+	wiese.knopf("wie", Rect2(k.end.x - 24 - 60, k.end.y - 112 - 66, 60, 56), _erklaer_um)
 	var letzte := wiese.nr % Level.JE_KLASSE == Level.JE_KLASSE - 1
 	var weiter := treffer >= 0
 	var y := k.end.y - 112
@@ -325,7 +364,74 @@ func _pidis() -> void:
 			var w := zeit * 3 + i * TAU / 4
 			Mal.mitte(self, "stern", bild(ort) + Vector2(cos(w) * 90 + 60, -110 + sin(w) * 22), 34)
 
+## Rechenweg in einer Zeile: Zahl, Maschine, Zahl, Maschine, Zahl. Wird so klein gemalt, dass er in die Breite passt
+func _male_kette(m: Vector2, breit: float) -> void:
+	var l := kette()
+	if l.is_empty(): return
+	var gr := 27
+	var gesamt := 0.0
+	while gr >= 12:
+		gesamt = Mal.breite(str(l[0][1]), gr)
+		for e: Array in l: gesamt += Mal.teilbreite(e[0], gr - 3) + Mal.breite(str(e[2]) if int(e[2]) > 0 else "?", gr) + gr * 1.1
+		if gesamt <= breit: break
+		gr -= 1
+	var x := m.x - gesamt / 2
+	var zb := Mal.breite(str(l[0][1]), gr)
+	Mal.schreib(self, str(l[0][1]), Vector2(x + zb / 2, m.y), gr, Mal.TINTE)
+	x += zb + gr * .3
+	for e: Array in l:
+		var tb := Mal.teilbreite(e[0], gr - 3)
+		Mal.teilschild(self, e[0], Vector2(x + tb / 2, m.y), gr - 3)
+		x += tb + gr * .25
+		wiese.male_pfeil(self, Vector2(x + gr * .12, m.y), gr * .22, Mal.TINTE)
+		x += gr * .55
+		var z := str(e[2]) if int(e[2]) > 0 else "?"
+		zb = Mal.breite(z, gr)
+		Mal.schreib(self, z, Vector2(x + zb / 2, m.y), gr, Mal.TINTE if int(e[2]) > 0 else Mal.ROT)
+		x += zb + gr * .3
+
+## „So wurde gerechnet“: je Maschine ihr Schild, ein Satz in einfachen Worten und die Rechnung mit den Zahlen dieses Laufs
+func _male_erklaerung() -> void:
+	var mass := _erklaer_mass()
+	var f: Rect2 = mass[0]
+	var hoch: Array = mass[1]
+	var tb: float = mass[2]
+	var k: float = mass[3]
+	draw_rect(Rect2(Vector2.ZERO, g), Color(.05, .08, .2, .45))
+	Mal.kasten(self, f, Mal.CREME, 34, 6, 8)
+	var l := kette()
+	Mal.schreib(self, "So wurde gerechnet", Vector2(f.get_center().x, f.position.y + 44), 36 if g.x > 700 else 30, Mal.TINTE)
+	Mal.schreib(self, "Am Start: %d %s" % [int(wiese.level.start), "Pidi" if int(wiese.level.start) == 1 else "Pidis"], Vector2(f.get_center().x, f.position.y + 92), 24, Mal.TINTE, 0, Mal.text_)
+	Mal.basis = Transform2D(0.0, Vector2(k, k), 0.0, Vector2(f.get_center().x * (1 - k), (f.position.y + 132) * (1 - k)))
+	draw_set_transform_matrix(Mal.basis)
+	var y := f.position.y + 132
+	for i in l.size():
+		var e: Array = l[i]
+		var s := Level.erklaere(e[0], e[1])
+		var h: float = hoch[i]
+		if i % 2 == 0: Mal.flaeche(self, Rect2(f.position.x + 16, y, f.size.x - 32, h - 8), Color(.95, .88, .72), 18)
+		Mal.teilschild(self, e[0], Vector2(f.position.x + 24 + 88, y + (h - 8) / 2), 24, 168)
+		var x := f.position.x + 24 + 176 + 12
+		var sh := Mal.text_.get_multiline_string_size(s[0], HORIZONTAL_ALIGNMENT_LEFT, tb, 20).y
+		var oben := y + (h - 8 - sh - 34) / 2
+		draw_multiline_string(Mal.text_, Vector2(x, oben + Mal.text_.get_ascent(20)), s[0], HORIZONTAL_ALIGNMENT_LEFT, tb, 20, -1, Mal.TINTE)
+		# Hochzahlen und Wurzeln kann nur die Formelschrift richtig setzen
+		var sf: Font = Mal.titel
+		for z in "²³⁴√":
+			if s[1].contains(z): sf = Mal.formel
+		var rg := 25
+		while rg > 15 and Mal.breite(s[1], rg, sf) > tb: rg -= 1
+		draw_string(sf, Vector2(x, oben + sh + 8 + sf.get_ascent(rg)), s[1], HORIZONTAL_ALIGNMENT_LEFT, -1, rg, Mal.BLAU if int(e[2]) > 0 else Mal.ROT)
+		y += h
+	Mal.basis = Transform2D.IDENTITY
+	draw_set_transform_matrix(Mal.basis)
+	var q := wiese.male_knopf(self, "klar", Mal.GRUEN, 28)
+	Mal.schreib(self, "Alles klar", q, 30, Color.WHITE, 8)
+
 func _male_tafel() -> void:
+	if erklaert:
+		_male_erklaerung()
+		return
 	var k := _kiste()
 	var e := 1 + 2.4 * pow(tafel - 1, 3) + 1.4 * pow(tafel - 1, 2)
 	k.position.y += (1 - e) * (420 if treffer >= 0 else -420)
@@ -341,8 +447,17 @@ func _male_tafel() -> void:
 			Mal.mitte(self, "stern" if da else "stern_leer", p, 92, Color.WHITE, Vector2.ONE * s)
 			var zahl := str(ziele[i][0])
 			Mal.schreib(self, zahl, p + Vector2(0, 4), [30, 30, 26, 20, 16][mini(zahl.length(), 4)], Mal.TINTE if da else Color(1, 1, 1, .9))
-	else: Mal.schreib(self, zeile(), m + Vector2(0, 112), 31 if g.x > 700 else 28, Mal.TINTE, 0, Mal.text_)
+	else:
+		var zg := 31 if g.x > 700 else 28
+		while zg > 18 and Mal.breite(zeile(), zg, Mal.text_) > k.size.x - 40: zg -= 1
+		Mal.schreib(self, zeile(), m + Vector2(0, 112), zg, Mal.TINTE, 0, Mal.text_)
+	# Rechenweg dieses Laufs, daneben das Fragezeichen für die Erklärung
+	var ky := k.end.y - 112 - 38
+	Mal.flaeche(self, Rect2(k.position.x + 20, ky - 30, k.size.x - 40, 60), Color(.95, .88, .72), 20)
+	_male_kette(Vector2(k.position.x + (k.size.x - 76) / 2 + 4, ky), k.size.x - 76 - 44)
 	if wiese.knoepfe.is_empty(): return
+	var wm := wiese.male_knopf(self, "wie", Mal.BLAU, 22)
+	Mal.schreib(self, "?", wm, 34, Color.WHITE, 7)
 	var q := wiese.male_knopf(self, "nochmal", Mal.BLAU if treffer < 0 else Color(.6, .8, 1), 30)
 	var satz := "Umbauen" if treffer < 0 else "Nochmal" if _alle() else "Andere Zahl"
 	Mal.schreib(self, satz, q, 34 if treffer < 0 else 28, Color.WHITE if treffer < 0 else Mal.TINTE, 9 if treffer < 0 else 0)

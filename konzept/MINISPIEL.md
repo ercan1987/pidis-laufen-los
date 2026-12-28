@@ -63,3 +63,14 @@ Innerhalb einer Klasse wachsen die Level: 2 Plätze und 2 Teile am Anfang, 4 Pl�
 ## Prüfung
 
 `godot --headless --path . -s tests/lauf.gd`: Rechenregel an 44 von Hand gerechneten Beispielen, jedes der 260 Level auf drei erreichbare Planeten, jedes Schriftzeichen jeder Aufschrift, und 1040 echte Läufe der Horde, die auf dieselbe Zahl kommen müssen wie die Rechnung.
+
+## Erklärung nach dem Flug (28.12.2026)
+
+Ercan: „Beim Minispiel brauchen wir vielleicht, nachdem die Rakete hochgeflogen ist und es entweder geschafft hat oder abgestürzt ist, noch die genaue Erklärung. Ich habe keine Ahnung, was bei Klasse 13 abgeht.“
+
+- Auf der Ergebnistafel steht jetzt immer der **Rechenweg dieses Laufs** in einer Zeile: Zahl, Maschine, Zahl, Maschine, Zahl (`Flug._male_kette`)
+- Das **Fragezeichen** daneben öffnet „So wurde gerechnet“ (`Flug._male_erklaerung`): je Maschine ihr Schild, ein Satz in einfachen Worten und die Rechnung mit den Zahlen dieses Laufs. „Alles klar“ schließt
+- Die Sätze stehen in `Level.erklaere(teil, x)` für alle 23 Maschinenarten, von „2 kommen dazu“ bis Ableitung („Hochzahl nach vorn, um 1 kleiner“) und Integral („Fläche unter der Kurve, Ableitung rückwärts“). Für Pannen gibt es den Grund statt eines Ergebnisses („lässt sich nicht ohne Rest teilen“, „mehr als 9999 passen nicht auf die Wiese“)
+- Regel „nie falsche Mathe“ ist geprüft (`tests/lauf.gd`): Für jede der Maschinen aus allen 260 Leveln und jede Zahl von 1 bis 150 endet die Rechnung genau mit dem Ergebnis, und bei einer Panne steht nie ein Ergebnis da
+- Hochzahlen und Wurzeln der Rechnung stehen in der Formelschrift (die Titelschrift setzt Hochzahlen falsch)
+- Offen: Die Erklärung gibt es nach dem Flug, noch nicht nach einer Panne auf der Wiese (dort steht nur der kurze Spruch). Im Testbrowser geprüft: Klasse 13 Level 1 (Treffer und zu hoch) und Klasse 12 Level 8 (x über 2, Ableitung, Integral), quer 1280 x 720. Hochkant und echtes Gerät nicht geprüft
