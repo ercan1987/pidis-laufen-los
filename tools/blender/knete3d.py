@@ -571,21 +571,23 @@ def _zeile(y, hinten=False):
             links = m - r; rechts = _rechts_hinten(y); r, m = (rechts - links) / 2, (rechts + links) / 2
     return r * VS, (m - VX0) * VS, kuppel
 
-def auf_haut(px, py, vor=0.0):
-    """Punkt der Zeichnung (in ihren Pixeln) auf der Körperoberfläche, gesehen aus der Kamera des Spielbilds. vor: so weit zur Kamera hin"""
+def auf_haut(px, py, vor=0.0, hinten=False):
+    """Punkt der Zeichnung (in ihren Pixeln) auf der Körperoberfläche, gesehen aus der Kamera des Spielbilds. vor: so weit von der Haut weg.
+    hinten: der Punkt auf der abgewandten Seite (für Teile, die in der Rückansicht hinter dem Körper liegen)"""
+    s_ = -1 if hinten else 1
     for versuch in range(12):
-        start = P_RECHTS * ((px - VX0) * VS) + P_AUF * ((V["unten"] - py) * VS) - P_SICHT * 3
-        ort = _koerper_netz.ray_cast(start, P_SICHT)[0]
-        if ort is not None: return ort - P_SICHT * vor
+        start = P_RECHTS * ((px - VX0) * VS) + P_AUF * ((V["unten"] - py) * VS) - P_SICHT * 3 * s_
+        ort = _koerper_netz.ray_cast(start, P_SICHT * s_)[0]
+        if ort is not None: return ort - P_SICHT * vor * s_
         px += 4 if px < VX0 else -4          # knapp neben dem Rand: ein Stück zur Mitte rücken
     return Vector((0, 0, PH / 2))
 
 def zur_kamera(o, dreh=0.0):
     o.rotation_euler = (P_ZUR_KAMERA @ Matrix.Rotation(dreh, 3, 'X')).to_euler(); return o
 
-def pidi(lid=1.0, blick=(0.0, 0.0), hinten=False):
+def pidi(lid=1.0, blick=(0.0, 0.0), hinten=False, merke=False):
     """Pidi schaut nach +x. lid 1 = Augen offen, 0 = zu. blick verschiebt die Pupillen (rechts, oben) in Pixeln der Zeichnung. Ohne Hände"""
-    global _koerper_netz
+    global _koerper_netz, _koerper_roh
     from mathutils.bvhtree import BVHTree
     teile = []
     bm = bmesh.new(); bmesh.ops.create_icosphere(bm, subdivisions=5, radius=1)
@@ -604,6 +606,7 @@ def pidi(lid=1.0, blick=(0.0, 0.0), hinten=False):
         v.co = Vector((ort.x, ort.y, (V["unten"] - y) * VS / math.sin(_n)))
     for lauf in range(2): bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     _koerper_netz = BVHTree.FromBMesh(bm)
+    if merke: _koerper_roh = bm.copy()                # für die Kleidung: sie wird aus derselben Haut geschnitten
     koerper = _objekt("koerper", bm, HAUT, rau=.55, huckel=.2, sss=.3)
     weich(koerper, 0, 1, .003, .22); teile.append(koerper)
     if hinten:
@@ -657,10 +660,11 @@ def pidi(lid=1.0, blick=(0.0, 0.0), hinten=False):
     einlage([(mx + math.cos(w) * mb * .6, my + mh * .7 + math.sin(w) * mh * .24) for w in (k * math.tau / 14 for k in range(14))], ZUNGE, .004)
     return gruppe("pidi", teile), PH
 
-def faust(hinten=False):
+def faust(hinten=False, farbe=None):
     """Pidis Hand genau wie in Ercans Zeichnung: Der gemessene Umriss der Faust wird zum runden Kissen aus Knete, am rechten Ende die Falte.
     Im Bild hat sie damit Form und Größe der Zeichnung. Gebaut in Bildachsen: x zur Kamera, y im Bild nach rechts, z nach oben.
     hinten: ohne Falte, für die Rückansicht"""
+    hf = farbe or HANDFARBE                           # Handschuhe: dieselbe Faust in anderer Farbe
     cx, cy = V["hand"][2], V["hand"][3]; dick = V["hand"][1] * VS * .74
     bm = bmesh.new()
     rand = [((q[0] - cx) * VS, (cy - q[1]) * VS) for q in V["hand_umriss"]]
@@ -668,7 +672,7 @@ def faust(hinten=False):
     bm.faces.new(vorn); bm.faces.new(list(reversed(hint)))
     for i in range(len(rand)): bm.faces.new([vorn[i], hint[i], hint[(i + 1) % len(rand)], vorn[(i + 1) % len(rand)]])
     bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
-    o = _objekt("faust", bm, HANDFARBE, rau=.55, huckel=.22, sss=.25)
+    o = _objekt("faust", bm, hf, rau=.55, huckel=.22, sss=.25)
     kante = o.modifiers.new("kante", 'BEVEL'); kante.width = dick * .46; kante.segments = 8; kante.limit_method = 'ANGLE'; kante.angle_limit = math.radians(50)
     neu_ = o.modifiers.new("verschmelzen", 'REMESH'); neu_.mode = 'VOXEL'; neu_.voxel_size = .003; neu_.use_smooth_shade = True
     glatt = o.modifiers.new("glatt", 'SMOOTH'); glatt.factor = .5; glatt.iterations = 5
@@ -677,11 +681,158 @@ def faust(hinten=False):
         f = V["hand_falte"]; oben_, unten_ = f[0], f[-1]
         pfad = [(oben_[0] - .5, oben_[1] - 7)] + [tuple(q) for q in f] + [(unten_[0] + 1.5, unten_[1] + 7), (unten_[0] + 3.5, unten_[1] + 13)]
         # Die Falte liegt knapp vor der Faust: Aus Sicht der Kamera sitzt sie damit genau dort, wo sie gezeichnet ist
-        teile += bogen([(dick / 2 + .003, (q[0] - cx) * VS, (cy - q[1]) * VS) for q in pfad], .0042, tuple(c * .4 for c in HANDFARBE))
+        teile += bogen([(dick / 2 + .003, (q[0] - cx) * VS, (cy - q[1]) * VS) for q in pfad], .0042, tuple(c * .4 for c in hf))
     return gruppe("faust", teile)
 
 # Bilder für das Spiel. Hüpfen, Stauchen, Strecken, Atmen und die schwebenden Hände bewegt das Spiel stufenlos selbst (Insel._male_pidi_k4),
 # gerendert wird nur, was sich in 3D ändert: Lider, Blick, Vorder- und Rückseite, dazu die Faust und der Schatten.
+# ---------- Kleidung und Jobs (Ercan, 28.12.2026: „Wir müssen sie anziehen“, verschiedene Jobs und Aussehen, auch weiblich) ----------
+# Jede Tracht ist ein eigenes Bild, das im Spiel über dem Körper liegt: so bleiben Blinzeln, Blick und Bewegung für alle gleich.
+# Stoff entsteht aus derselben Haut wie der Körper, eine Spur dicker, und wird zugeschnitten. Darum sitzt er überall wie angegossen.
+_koerper_roh = None
+_ZUR_KAM_H = Vector((P_RECHTS.y, -P_RECHTS.x, 0))      # waagerecht zur Kamera hin
+def _zh(y): return (V["unten"] - y) * VS / math.sin(_n)
+
+def _halbraum(y, senke=0.0, oben=False, quer=0.0):
+    """Schnittform: alles unter (oder über) der Zeile y der Zeichnung. Die Kamera schaut leicht von oben: Damit die Kante im Bild
+    gerade in Zeile y liegt, steigt die Schnittebene zur Kamera hin an. senke > 0: die Kante hängt in der Bildmitte etwas durch
+    (wie ein runder Ausschnitt), quer > 0: im Bild rechts tiefer"""
+    n = (Vector((0, 0, 1)) + _ZUR_KAM_H * (senke - math.cos(_n) / math.sin(_n)) + P_RECHTS * math.tan(quer)).normalized()
+    o = kasten((3, 3, 3), Vector((0, 0, _zh(y))) + n * (1.5 if oben else -1.5), None, rund=0, stufen=0, wellig=0)
+    o.rotation_euler = n.to_track_quat('Z', 'Y').to_euler(); o.hide_render = True; o.visible_camera = False
+    return o
+
+def _stoff(dicke, formen, farbe, **stoff):
+    """Stück der Haut, um 'dicke' aufgetragen, nur dort, wo alle Schnittformen es zulassen"""
+    b = _koerper_roh.copy(); bmesh.ops.recalc_face_normals(b, faces=b.faces); b.normal_update()      # der Körper ist gespiegelt gebaut: Flächen erst nach außen drehen
+    for v in b.verts: v.co += v.normal * dicke
+    o = _objekt("stoff", b, farbe, **stoff); weich(o, 0, 1, .003, .22); o.modifiers["delle"].strength = -.003
+    for f in formen:
+        m = o.modifiers.new("schnitt", 'BOOLEAN'); m.operation = 'INTERSECT'; m.object = f; m.solver = 'EXACT'
+    return [o] + list(formen)
+
+def _flicken(umriss_px, farbe, vor=.009, **stoff):
+    """aufgesetztes Stück an der Stelle der Zeichnung: Tasche, Punkt, Abzeichen"""
+    bm = bmesh.new(); ecken = [bm.verts.new(auf_haut(x, y, vor)) for x, y in umriss_px]
+    mitte = bm.verts.new(auf_haut(sum(x for x, y in umriss_px) / len(umriss_px), sum(y for x, y in umriss_px) / len(umriss_px), vor + .003))
+    for k in range(len(ecken)): bm.faces.new([ecken[k], ecken[(k + 1) % len(ecken)], mitte])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    return _objekt("flicken", bm, farbe, rau=.55, huckel=0, **stoff)
+
+def _scheitel(x=247, y=46):
+    """Punkt oben auf dem Kopf, in der Mitte der Tiefe"""
+    return P_RECHTS * ((x - VX0) * VS) + _ZUR_KAM_H * -.03 + Vector((0, 0, _zh(y)))
+
+def _kante(x, y=384, senke=.26):
+    """Zeile, in der die Kante der Kleidung im Bild an der Stelle x liegt (Schätzung aus der Wölbung des Bauchs)"""
+    return y + senke * .19 * math.sqrt(max(1 - ((x - 285) / 215) ** 2, 0)) * math.sin(_n) / VS
+
+def _kleid(farbe, band, y=384, senke=.26, dick=.005):
+    """Kleidung für den Rumpf mit rundem Ausschnitt: an den Seiten bis zur Wange, vorn im Bogen unter dem Mund entlang (wie bei
+    Ercans früheren Figuren), hinten höher. Oben ein Bund in zweiter Farbe"""
+    return (_stoff(dick, [_halbraum(y, senke)], farbe, rau=.75, huckel=.45) +
+            _stoff(dick + .005, [_halbraum(y, senke), _halbraum(y + 17, senke, oben=True)], band, rau=.7, huckel=.3))
+
+def ton_(farbe, f): return tuple(min(c * f, 1.0) for c in farbe)
+
+def _gesicht(phi=.6, hinten=False):
+    """Richtung, in die Pidi schaut: aus dem Bild heraus und etwas nach rechts. In der Rückansicht zeigt sie vom Betrachter weg"""
+    return ((_ZUR_KAM_H * (-1 if hinten else 1)) * math.cos(phi) + P_RECHTS * math.sin(phi)).normalized()
+
+def _hemd(farbe, vorn, taschen=True, kragen=True, y=384, senke=.26):
+    """Hemd nach Ercans Arbeiter-Figur: reicht im Bogen bis unter den Mund, vorn ein Kragen mit zwei Spitzen, dazwischen ein Stück Haut,
+    darunter zwei Brusttaschen mit Klappe"""
+    t = _stoff(.005, [_halbraum(y, senke)], farbe, rau=.75, huckel=.45)
+    if not vorn: return t
+    k = _kante(373, y, senke); hell, dunkel = ton_(farbe, 1.5), ton_(farbe, .72)
+    if kragen:
+        t.append(_flicken([(352, k - 6), (394, k - 6), (373, k + 46)], HAUT, vor=.009))                                    # Ausschnitt: Haut
+        t.append(_flicken([(306, k - 16), (350, k - 8), (372, k + 44), (332, k + 30)], hell, vor=.014))                    # linke Kragenspitze
+        t.append(_flicken([(440, k - 22), (396, k - 8), (374, k + 44), (414, k + 28)], hell, vor=.014))                    # rechte Kragenspitze
+    if taschen:
+        for x, y_, b, h in ((300, k + 86, 34, 26), (440, k + 58, 24, 20)):
+            t.append(_flicken([(x - b, y_ - h * .5), (x + b, y_ - h * .5), (x + b, y_ + h * .7), (x, y_ + h), (x - b, y_ + h * .7)], dunkel, vor=.010))
+            t.append(_flicken([(x - b - 3, y_ - h * .8), (x + b + 3, y_ - h * .8), (x + b + 3, y_ - h * .2), (x - b - 3, y_ - h * .2)], hell, vor=.014))
+    return t
+
+def _helm(farbe, hinten):
+    """Arbeiterhelm nach Ercans Figur: groß, sitzt wie eine Schale über dem Kopf bis knapp über die Augen, vorn ein breiter, flacher Schirm"""
+    t = _stoff(.05, [_halbraum(202, -.2, oben=True)], farbe, rau=.5, huckel=.2, glanz=.3)
+    f = _gesicht(.6, hinten); z = Vector((0, 0, 1)); w = .22
+    ort = auf_haut(392, 178, .0, hinten) + f * .15 + z * .004
+    schirm = kugel((.2, .19, .016), ort, ton_(farbe, 1.04), teile=4, huckel=.2, glanz=.3)
+    xa, za = (f * math.cos(w) - z * math.sin(w)), (z * math.cos(w) + f * math.sin(w))
+    schirm.rotation_euler = Matrix((xa, za.cross(xa), za)).transposed().to_euler(); t.append(schirm)
+    return t
+
+def _glas():
+    """Glas für den Helm: in der Mitte fast unsichtbar, zum Rand hin milchig, so liest man die Kugel wie in der Zeichnung an ihrem Umriss"""
+    m = bpy.data.materials.new("glas"); m.use_nodes = True; nt = m.node_tree; b = nt.nodes["Principled BSDF"]
+    b.inputs["Base Color"].default_value = (.9, .97, 1, 1); b.inputs["Roughness"].default_value = .04
+    lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs["Blend"].default_value = .3
+    mu = nt.nodes.new("ShaderNodeMath"); mu.operation = 'MULTIPLY_ADD'; mu.inputs[1].default_value = .8; mu.inputs[2].default_value = .05
+    nt.links.new(lw.outputs["Facing"], mu.inputs[0]); nt.links.new(mu.outputs[0], b.inputs["Alpha"])
+    return m
+
+def tracht(name, hinten=False):
+    """alle Teile einer Tracht in Pidis eigenen Achsen. Teile, die nur vorn sitzen (Kragen, Taschen, Schirm), liegen in der Rückansicht auf der abgewandten Seite"""
+    t = []; vorn = not hinten
+    if name == "arbeiter":      # Ercans Figur: großer gelber Helm mit Schirm, dunkelblaues Hemd mit Kragen und zwei Taschen, gelbe Handschuhe
+        t += _hemd((.03, .15, .34), vorn) + _helm((.9, .8, .1), hinten)
+    if name == "astronaut":     # Ercans Figur: weißer Anzug mit grauem Halsring, zwei roten Streifen und rotem Dreieck, Glashelm mit grauem Ohrstück, graue Handschuhe
+        GRAU, R_ = (.6, .6, .64), (.8, .03, .05)
+        t += _stoff(.007, [_halbraum(384, .26)], (.96, .96, .97), rau=.6, huckel=.3)
+        t += _stoff(.02, [_halbraum(384, .26), _halbraum(404, .26, oben=True)], GRAU, rau=.5, huckel=.2)
+        if vorn:
+            k = _kante(373)
+            for x in (322, 428): t.append(_flicken([(x - 9, k + 22), (x + 9, k + 22), (x + 11 + (x - 373) * .12, 545), (x - 11 + (x - 373) * .12, 545)], R_, vor=.011))
+            t.append(_flicken([(373, k + 40), (398, k + 86), (348, k + 86)], R_, vor=.011))
+        m = P_RECHTS * ((290 - VX0) * VS) + _ZUR_KAM_H * -.01 + Vector((0, 0, _zh(225)))
+        glas = kugel(.305, m, None, teile=5); glas.data.materials.append(_glas()); t.append(glas)
+        for th, f0, f1 in ((50, 112, 158), (63, 124, 146)):      # zwei Glanzbögen oben links, wie in der Zeichnung
+            pk = [m + (-P_SICHT * math.cos(math.radians(th)) + (P_RECHTS * math.cos(math.radians(f_)) + P_AUF * math.sin(math.radians(f_))) * math.sin(math.radians(th))) * .307
+                  for f_ in (f0 + (f1 - f0) * i / 6 for i in range(7))]
+            if vorn: t += bogen([tuple(q) for q in pk], .007, (1, 1, 1))
+        t.append(reif(.25, .02, m + Vector((0, 0, _zh(395) - _zh(225))), GRAU))      # Halsring unter dem Glas
+        f = (P_RECHTS * .86 + _ZUR_KAM_H * (-.5 if hinten else .5)).normalized()          # Ohrstück an der Seite des Kopfes
+        ohr = auf_haut(452, 296, .0, hinten)
+        for r, d, fa in ((.075, .05, (.72, .72, .76)), (.05, .065, (.5, .5, .54)), (.028, .078, (.68, .68, .72))):
+            o = walze(r, r, d, ohr - f * .01, fa, ecken=20, rund=.012, wellig=0, glanz=.3); o.rotation_euler = f.to_track_quat('Z', 'Y').to_euler(); t.append(o)
+    if name == "bewohner":      # Vorschlag in derselben Art: Hemd mit Kragen, dazu die Haare aus Ercans Skizze
+        t += _hemd((.1, .42, .2), vorn, taschen=False) + _haare((.1, .06, .04))
+    if name == "bewohnerin":    # Vorschlag: Hemd in Rot, Schleife, Wimpern
+        t += _hemd((.62, .08, .2), vorn, taschen=False)
+        if vorn:
+            for i, a in enumerate(V["augen"]):
+                for w in ((112, 132, 152) if i == 0 else (68, 48, 28)):
+                    wr = math.radians(w); q = auf_haut(a[0] + math.cos(wr) * a[2] * 1.13, a[1] - math.sin(wr) * a[3] * 1.1, .014)
+                    t.append(zur_kamera(kugel((.004, .0065, .024), q, BRAUE, teile=2, huckel=0), wr - math.pi / 2))
+        m = _scheitel(292, 50)
+        for s_ in (-1, 1): t.append(zur_kamera(kugel((.03, .075, .05), m + P_RECHTS * (s_ * .07) + Vector((0, 0, .03)), (1, .38, .6), teile=3, huckel=.2), s_ * -.35))
+        t.append(kugel(.03, m + Vector((0, 0, .03)), (.95, .3, .52), teile=3, huckel=.2))
+    return t
+
+def _haare(farbe):
+    """Haarschopf wie in Ercans Skizze: fünf spitze Strähnen oben auf dem Kopf, die linke lang und nach links geschwungen"""
+    t = []
+    for i, (x, lang, lehn) in enumerate(((222, .14, .5), (240, .11, .28), (258, .12, .08), (276, .1, -.1), (292, .08, -.26))):
+        d = (P_AUF * math.cos(lehn) - P_RECHTS * math.sin(lehn)).normalized(); fuss = _scheitel(x, 56 + abs(x - 250) * .1) - d * .012
+        o = walze(.026, .004, lang, fuss, farbe, ecken=8, rund=0, wellig=0); o.rotation_euler = d.to_track_quat('Z', 'Y').to_euler(); t.append(o)
+        if i == 0:      # die Spitze der langen Strähne biegt sich weiter nach links
+            d2 = (P_AUF * math.cos(1.0) - P_RECHTS * math.sin(1.0)).normalized()
+            o = walze(.011, .002, .07, fuss + d * lang * .82, farbe, ecken=8, rund=0, wellig=0); o.rotation_euler = d2.to_track_quat('Z', 'Y').to_euler(); t.append(o)
+    return t
+
+TRACHTEN = {"arbeiter": (.9, .8, .1), "astronaut": (.42, .42, .47), "bewohner": None, "bewohnerin": None}      # Name: Farbe der Handschuhe (None = bloße Hände)
+
+def tracht_bild(name, hinten):
+    """Bild nur mit der Tracht: Der Körper ist dabei unsichtbar, verdeckt aber alles, was hinter ihm liegt"""
+    raeume(); g, kopf = pidi(hinten=hinten, merke=True)
+    for o in list(g.children): o.is_holdout = True
+    for teil in tracht(name, hinten): teil.parent = g
+    g.rotation_euler = (0, 0, math.radians(PIDI_DREH))
+    kamera(PIDI_B, PIDI_H, PIDI_X, PIDI_Y, neig=PIDI_NEIG); male(ZIEL + "pidi_t_%s_%s.png" % (name, "h" if hinten else "v"))
+
 PIDI_BILDER = [("v", {}), ("v_zu1", dict(lid=.5)), ("v_zu2", dict(lid=0.0)), ("v_l", dict(blick=(-14, 2))), ("v_r", dict(blick=(10, 4))), ("v_hoch", dict(blick=(2, 16))), ("h", dict(hinten=True))]
 HAND_B, HAND_X = 128, 64          # Bild der Faust, Mitte
 
@@ -761,4 +912,19 @@ if __name__ == "__main__":
                    "nah": [round((V["hand"][2] - VX0) * k, 1), round(-(V["unten"] - V["hand"][3]) * k, 1)],
                    # hintere Hand: liegt hinter dem Körper an und schaut so weit heraus wie in der Zeichnung (dort rund 36 Pixel)
                    "fern": [round((sum(_roh(V["hand_fern_rand"][1])) + 36 - V["hand"][0] / 2 * .92 - VX0) * k, 1), round(-(V["unten"] - V["hand_fern_rand"][1]) * k, 1)]}, open("assets/bilder/pidi_k4.json", "w"))
+    if "tracht" in was:      # Kleidung als eigene Bilder, dazu Fäuste in den Handschuhfarben. Einzelne: TRACHT_NUR=arbeiter,baecker
+        nur = os.environ.get("TRACHT_NUR", "").split(",") if os.environ.get("TRACHT_NUR") else list(TRACHTEN)
+        sz = bpy.context.scene; sz.cycles.samples = 24 if PROBE else 128
+        himmel = sz.world.node_tree.nodes["Background"].inputs[1]; himmel.default_value = .62
+        bpy.data.objects["boden"].hide_render = True
+        sz.cycles.film_transparent_glass = True          # das Glas des Astronautenhelms bleibt im Bild durchsichtig
+        for name in nur:
+            for hinten in (False, True): tracht_bild(name, hinten)
+            if TRACHTEN[name]:
+                for seite in ("v", "h"):
+                    raeume(); g = faust(hinten=seite == "h", farbe=TRACHTEN[name])
+                    g.rotation_euler = (Matrix.Rotation(math.radians(PIDI_DREH), 3, 'Z') @ P_ZUR_KAMERA).to_euler()
+                    kamera(HAND_B, HAND_B, HAND_X, HAND_X, neig=PIDI_NEIG); male(ZIEL + "pidi_hand_%s_%s.png" % (name, seite))
+            print("fertig: Tracht", name, flush=True)
+        himmel.default_value = .42; bpy.data.objects["boden"].hide_render = False
     print("fertig:", was)

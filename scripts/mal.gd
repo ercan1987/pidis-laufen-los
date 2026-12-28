@@ -29,14 +29,21 @@ static var _orte_knete: Dictionary = {}
 static var _atlas_k4: Texture2D
 static var _orte_k4: Dictionary = {}
 static var kopf_k4: Dictionary = {}      # Kopfhöhe von Pidi je Bewegung und Bild, für den Turm auf dem Kopf
-const K4 := .25                          # so viel kleiner werden die vierfachen Bilder gezeichnet
+static var K4 := .25                     # so viel kleiner werden die gerenderten Bilder gezeichnet: vierfach .25, zweifach .5
+static var bildsatz := 0                 # 0 = selbst wählen, 1 = zweifach (Handy), 2 = vierfach (großer Bildschirm). Adresse: ?bilder=1 oder 2
 
 static func knetig() -> bool: return stil != ""
 
 static func _lade_k4() -> void:
 	if _atlas_k4: return
-	_atlas_k4 = load("res://assets/bilder/atlas_k4.png")
-	_orte_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/atlas_k4.json"))
+	# Zwei Bildsätze: vierfach für große, scharfe Bildschirme, zweifach für Handys (ein Viertel des Speichers, schneller da)
+	var g := DisplayServer.window_get_size()
+	var gross := maxi(g.x, g.y) >= 2200 and not (OS.has_feature("web_android") or OS.has_feature("web_ios"))
+	if bildsatz > 0: gross = bildsatz == 2
+	var satz := "atlas_k4" if gross else "atlas_k2"
+	K4 = .25 if gross else .5
+	_atlas_k4 = load("res://assets/bilder/%s.png" % satz)
+	_orte_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/%s.json" % satz))
 	kopf_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/pidi_k4.json"))
 
 ## Gibt es das Bild als gerendertes Modell?

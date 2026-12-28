@@ -16,6 +16,7 @@ func _ready() -> void:
 	_passe()
 	Level.lade()
 	if _adresse("knete") > 0: Mal.stil = "k4" if _adresse("knete") == 2 else "knete"
+	Mal.bildsatz = clampi(_adresse("bilder"), 0, 2)
 	nackt = _adresse("nackt") > 0
 	if _adresse("insel") > 0: zeige_insel()
 	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)
