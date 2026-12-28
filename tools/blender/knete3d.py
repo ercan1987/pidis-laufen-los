@@ -504,7 +504,7 @@ VX0 = sum((z[1] + z[2]) / 2 for z in V["umriss"][-12:-2]) / 10      # Mitte des 
 HAUT, HANDFARBE, MUNDFARBE, ZUNGE = (.89, .32, .2), (.6, .215, .13), (.2, .055, .035), (.6, .17, .13)
 BRAUE = (.012, .01, .012)
 _koerper_netz = None
-AUGE_HINTEN_TIEF = 22                                # Rückansicht: so weit reicht die weiße Sichel des Auges in den Körper, in Pixeln der Zeichnung
+AUGE_HINTEN_STRICH = 7                                     # Rückansicht: um so viel ist das Auge größer als gemessen (sein Strich), in Pixeln der Zeichnung
 
 def _umriss_glatt():
     """Gemessener Umriss, geglättet (der Strich der Zeichnung ist nicht ganz ruhig), oben und unten als runde Kuppel statt als Kante"""
@@ -542,7 +542,21 @@ def _rechts_rund(y):
 for _z in _U:
     if _z[0] > _RY0: _z[2] = _rechts_rund(_z[0])
 
-def _zeile(y):
+# Rückansicht (Ercan, 28.12.2026: „Es ging mir um die Beule am Kopf“): In der Zeichnung gehört auf Augenhöhe das hintere Auge zum Umriss,
+# es steht dort über den Kopf hinaus. Der Körper der Vorderseite folgt diesem Umriss, das Auge sitzt darauf. Von hinten ist das Auge
+# abgewandt, dieselbe Wölbung sähe wie eine Beule am Kopf aus. Der Kopf der Rückansicht läuft dort deshalb ruhig durch, vom Hinterkopf
+# bis in die Taille. Die Wölbung im Umriss macht wie in der Zeichnung das Auge selbst, das dahinter hervorschaut.
+_HY0, _HY1 = 172, 334                                 # zwischen diesen Zeilen läuft der rechte Rand von hinten glatt
+_HX0, _HX1 = sum(_roh(_HY0)), sum(_roh(_HY1))
+_HS0, _HS1 = (_HX0 - sum(_roh(_HY0 - 12))) / 12, (sum(_roh(_HY1 + 6)) - _HX1) / 6
+
+def _rechts_hinten(y):
+    """Rechter Rand des Körpers in der Rückansicht, in Pixeln der Zeichnung"""
+    if not _HY0 < y < _HY1: return sum(_roh(y))
+    h = _HY1 - _HY0; t = (y - _HY0) / h
+    return (2 * t ** 3 - 3 * t ** 2 + 1) * _HX0 + (t ** 3 - 2 * t ** 2 + t) * h * _HS0 + (3 * t ** 2 - 2 * t ** 3) * _HX1 + (t ** 3 - t ** 2) * h * _HS1
+
+def _zeile(y, hinten=False):
     """Umriss in Höhe y der Zeichnung: [Halbmesser, Versatz der Mitte, Kuppel], die ersten beiden in Feldern. Kuppel: 1 = volle Tiefe, 0 = Spitze"""
     kuppel = 1.0
     if y < _Y1:
@@ -551,7 +565,10 @@ def _zeile(y):
         k = (y - _Y2) / (V["unten"] - _Y2); kuppel = math.sqrt(max(1 - k * k, 0))
         links = _M_ALT - _R_ALT * kuppel; rechts = max(_rechts_rund(y), links)      # links wie bisher, rechts der runde Bauch
         r, m = (rechts - links) / 2, (rechts + links) / 2
-    else: r, m = _roh(y)
+    else:
+        r, m = _roh(y)
+        if hinten and _HY0 < y < _HY1:
+            links = m - r; rechts = _rechts_hinten(y); r, m = (rechts - links) / 2, (rechts + links) / 2
     return r * VS, (m - VX0) * VS, kuppel
 
 def auf_haut(px, py, vor=0.0):
@@ -579,7 +596,7 @@ def pidi(lid=1.0, blick=(0.0, 0.0), hinten=False):
     for v in bm.verts:
         c = v.co.copy(); rund_ = math.hypot(c.x, c.y)
         y = V["oben"] + (1 - c.z) / 2 * hoehe                              # Zeile der Zeichnung
-        r, versatz, kuppel = _zeile(y)
+        r, versatz, kuppel = _zeile(y, hinten)
         k = (y - V["oben"]) / hoehe                                        # 0 oben, 1 unten
         tief = (.168 + .05 * k) * kuppel                                   # Tiefe: oben schlanker, unten voller, mit derselben Kuppel
         cx, cy = (c.x / rund_, c.y / rund_) if rund_ > 1e-6 else (0, 0)
@@ -587,30 +604,16 @@ def pidi(lid=1.0, blick=(0.0, 0.0), hinten=False):
         v.co = Vector((ort.x, ort.y, (V["unten"] - y) * VS / math.sin(_n)))
     for lauf in range(2): bmesh.ops.smooth_vert(bm, verts=bm.verts, factor=.5, use_axis_x=True, use_axis_y=True, use_axis_z=True)
     _koerper_netz = BVHTree.FromBMesh(bm)
-    haut2 = None
-    if hinten:      # zweite Haut, eine Spur außerhalb der ersten: daraus wird das Auge der Rückansicht geschnitten
-        haut2 = bm.copy(); bmesh.ops.recalc_face_normals(haut2, faces=haut2.faces); haut2.normal_update()     # der Körper ist gespiegelt gebaut: Flächen erst nach außen drehen
-        for v in haut2.verts: v.co += v.normal * .003
     koerper = _objekt("koerper", bm, HAUT, rau=.55, huckel=.2, sss=.3)
     weich(koerper, 0, 1, .003, .22); teile.append(koerper)
     if hinten:
         # Von hinten: derselbe Körper in derselben Stellung, so bleibt die typische Form. Das Gesicht ist auf der abgewandten Seite.
-        # Das Auge dort steht nicht über den Rand hinaus (Ercan, 28.12.2026: „diese Beule am Auge von hinten“ gefällt ihm nicht):
-        # Es liegt als schmale weiße Sichel bündig in der Haut am rechten Rand, der Umriss ist genau der der Vorderseite.
-        # Mit PIDI_AUGE_HINTEN=ohne entsteht die Rückseite ganz ohne Auge und Braue.
-        if os.environ.get("PIDI_AUGE_HINTEN") == "ohne": haut2.free(); return gruppe("pidi", teile), PH
-        a = V["augen"][1]; rx, ry = a[2] * VS, a[3] * VS
-        rand = _roh(a[1]); kante = rand[1] + rand[0]                       # rechter Rand des Körpers in Augenhöhe, in Pixeln
-        # Schnittform: das Auge als langer Zapfen in Blickrichtung, 22 Pixel der Zeichnung in den Körper geschoben. Was davon in der
-        # zweiten Haut liegt, ist die Sichel: innen vom Bogen des Auges begrenzt, außen vom Umriss des Körpers
-        ort = P_RECHTS * ((kante + a[2] - AUGE_HINTEN_TIEF - VX0) * VS) + P_AUF * ((V["unten"] - a[1]) * VS)
-        form = zur_kamera(kugel((1.0, rx, ry), ort, None, teile=4)); form.hide_render = True; form.visible_camera = False; teile.append(form)
-        sichel = _objekt("auge_hinten", haut2, (1, 1, 1), rau=.3, huckel=0, glanz=.5)
-        weich(sichel, 0, 1, .003, .22)                                     # dieselben Dellen wie die Haut, damit sie überall gleich weit davor liegt
-        sichel.modifiers["delle"].strength = -.003                         # ihre Flächen zeigen andersherum als die der Haut
-        schnitt = sichel.modifiers.new("schnitt", 'BOOLEAN'); schnitt.operation = 'INTERSECT'; schnitt.object = form; schnitt.solver = 'EXACT'
-        teile.append(sichel)
-        bq = V["brauen"][1]; by = sum(q[1] for q in bq) / len(bq); rand = _roh(by); kante = rand[1] + rand[0]
+        # Das hintere Auge sitzt genau an seinem gezeichneten Platz und schaut hinter dem glatten Kopf hervor: Mit seinem Strich
+        # (rund 7 Pixel) reicht es bis an den Umriss der Vorderseite. Kopf und Auge zusammen ergeben damit denselben Umriss wie von vorn.
+        a = V["augen"][1]; rx, ry = (a[2] + AUGE_HINTEN_STRICH) * VS, (a[3] + AUGE_HINTEN_STRICH) * VS
+        ort = P_RECHTS * ((a[0] - VX0) * VS) + P_AUF * ((V["unten"] - a[1]) * VS) + P_SICHT * .03
+        teile.append(zur_kamera(kugel((rx * .4, rx, ry), ort, (1, 1, 1), teile=4, rau=.3, huckel=0, glanz=.5)))
+        bq = V["brauen"][1]; by = sum(q[1] for q in bq) / len(bq); kante = _rechts_hinten(by)
         ort = P_RECHTS * ((kante - 4 - VX0) * VS) + P_AUF * ((V["unten"] - by) * VS) + P_SICHT * .02
         teile.append(zur_kamera(kugel((.008, 20 * VS, 9 * VS), ort, BRAUE, teile=3, rau=.4, huckel=0), .5))
         return gruppe("pidi", teile), PH
