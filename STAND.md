@@ -2,6 +2,8 @@
 
 28.12.2026: **Planet 1 „Apfelrund“, Planet 2 „Krümel“ (erste Fassung) und das Minispiel „Pidis laufen los“ (260 Level) sind gebaut und online.** Neuer Chat? Zuerst diese Datei lesen.
 
+**30.12.2026, Ercans Urteil: „Ich finde das Gameplay weiterhin ziemlich langweilig.“** Er will Mathe so eingebaut, dass Kinder nicht merken, dass sie rechnen, und auch Kinder mit Mathe-Angst erreichen. Diagnose, Forschung mit Quellen und Vorschlag für ein neues Spielprinzip (Gebäude als Spielzeug, beibringen, Pidis mit Macken, Notizbuch): **`konzept/SPIELPRINZIP.md`**. Seine Entscheidung dazu steht aus. Bis dahin keine weiteren Planeten und keinen neuen Inhalt auf dem alten Kern bauen.
+
 - Spielbar: https://ercan1987.github.io/pidis-laufen-los/ · direkt auf die Insel: `?insel=1`, auf den Keksplaneten: `?insel=2`
 - Repo `ercan1987/pidis-laufen-los` (öffentlich), GitHub Pages aus `docs/` auf `main`
 - Original (Unity), Vorentwicklung: privates Repo `ercan1987/pidis-world`
