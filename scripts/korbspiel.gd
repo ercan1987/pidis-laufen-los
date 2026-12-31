@@ -9,7 +9,6 @@ var plaetze: Array[Vector2] = []  # Mitte jedes Astes
 var e := 300.0                    # Punkte je Einheit: Äste
 var ek := 400.0                   # Korb
 var korb_ort := Vector2.ZERO
-var igel_ort := Vector2.ZERO
 var wuchs: Array[float] = []      # je Ast: Sekunden, seit er nachgewachsen ist
 var ruck: Array[float] = []       # je Ast: Sekunden seit dem Schütteln
 var _alt: Array[int] = []
@@ -18,11 +17,11 @@ var _wartet := false              # Korb ist voll, die letzten Äpfel fliegen no
 var _voll := -1.0                 # Sekunden, seit alle Äpfel im vollen Korb liegen
 var _zettel := {}
 var _rein := 1.0                  # der neue Korb rutscht herein: 0 bis 1
-var _igel_froh := -9.0
 var gefuellt := 0                 # Körbe in diesem Besuch
 
 func _ready() -> void:
 	super()
+	stelle_aufgabe("korb")
 	k = probe.korb_spiel()
 	for i in Probe.Korb.PLAETZE:
 		wuchs.append(9.0)
@@ -41,14 +40,12 @@ func ordne() -> void:
 		ek = 400
 		korb_ort = Vector2(g.x / 2, g.y - r.w - 270)
 		var weit := clampf((korb_ort.y - C * ek - r.y - 190 - 170) / 2, 180, 260)      # die Äste verteilen sich über den Platz bis zum Korb
-		for i in 6: plaetze.append(Vector2(g.x * (.27 + .46 * (i % 2)), r.y + 190 + (i / 2) * weit))
-		igel_ort = Vector2(g.x - 110, g.y - r.w - 30)
+		for i in 6: plaetze.append(Vector2(g.x * (.27 + .46 * (i % 2)), r.y + 250 + (i / 2) * (weit - 30)))
 	else:
 		e = 290
 		ek = 400
 		korb_ort = Vector2(g.x / 2, g.y - r.w - 150)
-		for i in 6: plaetze.append(Vector2(g.x * (.2 + .3 * (i % 3)), r.y + 146 + (i / 3) * 168.0))
-		igel_ort = Vector2(g.x - 150, g.y - r.w - 26)
+		for i in 6: plaetze.append(Vector2(g.x * (.2 + .3 * (i % 3)), r.y + 162 + (i / 3) * 158.0))
 
 func _mulde(i: int) -> Vector2: return korb_ort + Vector2((i % 5 - 2) * C, (i / 5 - .5) * C) * ek
 
@@ -74,6 +71,7 @@ func schritt(dt: float) -> void:
 			teile.sort()
 			teile.reverse()
 			_zettel = {art = "korb", teile = teile, summe = 10}
+			pruef("FERTIG")
 			Klang.spiele("sieg", -7)
 			funke(korb_ort + Vector2(0, -60), 16)
 		else: Klang.spiele("boing", -4)
@@ -83,23 +81,25 @@ func schritt(dt: float) -> void:
 
 ## Der volle Korb geht ins Lager, ein leerer rutscht herein
 func _weg_damit() -> void:
-	probe.korb_voll(k)
+	var gut := probe.korb_voll(k)
 	gefuellt += 1
 	flieg("s_korb_voll", korb_ort, Vector2(r.x + 60, r.y + 48), .5, 150, 2 * C * ek + 40, Callable(), 0, 44)
 	Klang.spiele("plopp", -3, .8)
-	k.stelle(probe.aufgabe("korb"), false)      # der nächste Korb gehört zur nächsten Aufgabe
-	k.neuer_korb()
+	k.stelle(probe.aufgabe("korb"), false)
 	_neuer_korb()
 	_voll = -1.0
 	_wartet = false
 	_rein = 0.0
+	# geschafft: zuklappen. Sonst steht ein neuer Korb da, für denselben Wunsch noch einmal
+	if gut: fertig_seit = .8
+	else: nochmal_seit = 0.0
 
 func beim_schliessen() -> void:
 	# Ein voller Korb, der noch dasteht, zählt
 	if k.voll(): probe.korb_voll(k)
 
 func beginn(p: Vector2) -> void:
-	if _wartet or _rein < 1: return
+	if not laeuft() or _wartet or _rein < 1: return
 	for i in Probe.Korb.PLAETZE:
 		var n := k.aeste[i]
 		if n <= 0: continue
@@ -137,12 +137,11 @@ func _gelandet(ziel: int) -> void:
 
 func _zum_igel(von: Vector2, nr: int) -> void:
 	Klang.spiele("boing", -10, 1.5)
-	flieg("d_apfel", von, igel_ort + Vector2(-70 + nr * 6, -40), .6, 110, 46, _gefressen, 0, 34)
+	flieg("d_apfel", von, igel_ort() + Vector2(-70 + nr * 6, -40), .6, 110, 46, _gefressen, 0, 34)
 
 func _gefressen() -> void:
 	_fliegen -= 1
-	_igel_froh = zeit
-	Klang.spiele("quiek", -8)
+	igel_freut_sich()
 
 func _draw() -> void:
 	male_grund(Color(.56, .82, .98), Color(.84, .95, .98), .74 if hochkant else .7)
@@ -183,25 +182,28 @@ func _draw() -> void:
 	Spielbild.teil(self, "s_korb", kp - Vector2(0, hupf), ek)
 	for i in 10:
 		if liegt[i]: Spielbild.apfel(self, _mulde(i) + kp - korb_ort - Vector2(0, hupf), C * ek * .86)
+	# so viele Äste sollen es sein
+	if k.regel_teile > 0:
+		for i in maxi(k.regel_teile, k.gelegt()):
+			var f := Rect2(korb_ort.x + (i - k.regel_teile / 2.0) * 44 + 4, korb_ort.y - C * ek - 44, 36, 14)
+			Mal.flaeche(self, f, Color(.5, .32, .14) if i < k.gelegt() and i < k.regel_teile else (Color(1, .6, .5) if i >= k.regel_teile else Color(1, 1, 1, .6)), 6)
 	# Igel und Tüftel
-	var froh := zeit - _igel_froh
-	Mal.schatten(self, igel_ort + Vector2(-6, -4), 150, .2)
-	Mal.stell(self, "s_igel", igel_ort - Vector2(0, absf(sin(froh * 9)) * 12 * maxf(0, 1 - froh)), 132)
-	if froh < 1.4: Spielbild.herz(self, igel_ort + Vector2(-30, -150 - froh * 36), 38 * minf(1, froh * 6), 1 - smoothstep(1, 1.4, froh))
+	male_igel()
 	var jubel := 1.0 if _voll >= 0 and not _zettel.is_empty() else 0.0
 	Spielbild.pidi(self, Vector2(r.x + (92.0 if hochkant else 120.0), g.y - r.w - 34), 1.7, Probe.ton_von("tueftel"), zeit, "hoch" if tipp >= 0 else "", jubel, true, jubel)
 	male_fluege()
 	if _voll >= 0: male_zettel(_zettel, korb_ort + Vector2(0, -C * ek - 130), _voll - .25)
-	if int(probe.statistik.koerbe) < 2 and gefuellt == 0 and zeit < 8 and zeit > .5 and k.mulden == k.vor: male_blase("Schüttle die Äste. Füll den Korb!", korb_ort + Vector2(0, -C * ek - 44))
 	_male_lernen()
+	male_satz()
+	male_ende()
 	male_rahmen()
 
 ## Oben in der Mitte: Die Sammelhütte schaut zu. Drei Körbe, dann kann sie es selbst
 func _male_lernen() -> void:
 	if insel.dorf.zahl_bauten("sammler") == 0: return
 	var gel: Dictionary = probe.gelernt.sammler
-	var m := Vector2(g.x / 2, r.y + 48)
 	var breit := 250.0
+	var m := Vector2(r.x + 16 + breit / 2, r.y + 124) if not hochkant else Vector2(g.x - r.z - 16 - breit / 2, oben() + 40)
 	Mal.kasten(self, Rect2(m - Vector2(breit / 2, 32), Vector2(breit, 64)), Mal.CREME, 26, 4, 5)
 	Mal.mitte(self, Daten.bild("sammler"), m + Vector2(-breit / 2 + 44, -4), 62)
 	if bool(gel.fertig):
@@ -211,3 +213,8 @@ func _male_lernen() -> void:
 		for i in Probe.LERN_RUNDEN:
 			var da := i < int(gel.zahl)
 			Mal.mitte(self, "s_korb_voll" if da else "s_korb", m + Vector2(-14 + i * 50, 0), 26, Color.WHITE if da else Color(1, 1, 1, .55))
+
+func selbst() -> void:
+	if _wartet or _rein < 1 or _fliegen > 0 or _voll >= 0: return
+	var i := k.tipp()
+	if i >= 0: _schuettle(i)

@@ -104,6 +104,51 @@ def igel():
         walze(.026, 0, .11, o, ton(ST, .85 + .3 * ((i * 7) % 5) / 5), dreh=e, ecken=6, rund=0, wellig=0)
     for x, y in ((-.1, -.18), (.14, -.2), (-.12, .22), (.14, .22)): kugel((.05, .06, .035), (x, y, .03), G, teile=2)
 
+# ---------- Weitere Spielzeuge: Blumen, Bretter, Hüpfstein, Seerose ----------
+BLUMEN = ((.9, .16, .14), (1, .76, .1), (.28, .5, .95), (1, .96, .92))      # rot, gelb, blau, weiß
+
+def blume_gross(nr):
+    """Eine große Blume fürs Beet: Stiel, zwei Blätter, fünf runde Blütenblätter, dicke Mitte. Vier Farben"""
+    def bauen():
+        f = BLUMEN[nr]; mitte = (1, .8, .15) if nr != 1 else (.95, .5, .1)
+        walze(.022, .018, .34, (0, 0, 0), (.2, .55, .12), ecken=8, rund=.004, wellig=.003)
+        for s_ in (-1, 1): kugel((.1, .04, .014), (s_ * .085, 0, .12 + .03 * s_), GRUEN_H, dreh=(0, -s_ * .5, 0), teile=2)
+        for i in range(5):
+            a = i * math.tau / 5 + .3
+            kugel((.085, .085, .03), (math.cos(a) * .1, math.sin(a) * .1, .36), f, teile=3, wellig=.004, groesse=.08)
+        kugel((.07, .07, .045), (0, 0, .385), mitte, teile=3, huckel=.4)
+    return bauen
+
+def brett_lang(n):
+    """Brett für die Brücke, n Einheiten lang (eine Einheit = 0,3), flach zur Kamera. Jedes Feld hat einen Nagel: So zählt man die Länge"""
+    def teile():
+        l = n * .3
+        t = [kasten((.06, l - .012, .2), (0, 0, 0), ton(HOLZ, 1.0 + .06 * (n % 2)), rund=.03, wellig=.006)]
+        for k in range(3): t.append(stab((.032, -l / 2 + .05, -.06 + k * .06), (.032, l / 2 - .05, -.058 + k * .06), .005, ton(HOLZ, .8)))
+        for i in range(n): t.append(kugel(.022, (.034, -l / 2 + .15 + i * .3, 0), (.62, .64, .7), teile=2, glanz=.7, huckel=0))
+        for i in range(1, n): t.append(stab((.033, -l / 2 + i * .3, -.085), (.033, -l / 2 + i * .3, .085), .006, HOLZ_D))
+        return t
+    return teile
+
+def huepfstein():
+    """Flacher runder Stein von schräg oben, darauf steht Pidi"""
+    kugel((.3, .3, .1), (0, 0, .04), (.66, .68, .72), teile=4, wellig=.012, groesse=.2, huckel=.3)
+    kugel((.2, .2, .03), (.02, -.02, .125), (.74, .76, .8), teile=3, wellig=.006)
+    for a, r in ((.5, .26), (2.3, .25), (4.1, .27)): kugel((.05, .04, .02), (math.cos(a) * r, math.sin(a) * r, .1), (.4, .62, .3), teile=2)
+
+def seerose(farbe):
+    def bauen():
+        kugel((.3, .3, .03), (0, 0, .02), (.2, .56, .2), teile=4, wellig=.008, groesse=.2)
+        kasten((.1, .2, .08), (.24, -.24, .02), (.2, .56, .2), rund=.02) if False else None
+        for i in range(7):
+            a = i * math.tau / 7
+            kugel((.085, .05, .03), (math.cos(a) * .1, math.sin(a) * .1, .08), farbe, dreh=(0, -.5, a), teile=3)
+        for i in range(5):
+            a = i * math.tau / 5 + .4
+            kugel((.06, .04, .03), (math.cos(a) * .05, math.sin(a) * .05, .12), ton(farbe, 1.08), dreh=(0, -.9, a), teile=2)
+        kugel(.04, (0, 0, .15), (1, .8, .2), teile=2, huckel=.4)
+    return bauen
+
 # ---------- Spielzeug 2: Wippe, Händler ----------
 def brett():
     """Brett der Wippe mit zwei Schalen: 2,2 lang. Das Spiel dreht es um die Bildmitte"""
@@ -203,7 +248,10 @@ def glocke():
 FEST = dict(korb=("s_korb", korb, 5 * C + 2 * RAND + .1, 2 * C + 2 * RAND + .1), korb_voll=("s_korb_voll", korb_voll, 5 * C + 2 * RAND + .1, 2 * C + 2 * RAND + .1), laub=("s_laub", laub, 1.5, .9), brett=("s_brett", brett, 2.3, .34), bock=("s_bock", bock, .74, 1.0),
             tisch=("s_tisch", tisch, 1.6, 1.6), teller=("s_teller", teller, .46, .46), schale=("s_schale", schale, .68, .68))
 for _n in range(1, 6): FEST["zweig%d" % _n] = ("s_zweig%d" % _n, zweig(_n), .16 * _n + .2, .24)
-ZEICHEN = dict(igel=("s_igel", igel, 384, 384), ballon=("s_ballon", ballon, 448, 672), buch=("s_buch", buch, 288, 288), paket=("s_paket", paket, 288, 288), glocke=("s_glocke", glocke, 288, 288))
+for _n in range(1, 6): FEST["planke%d" % _n] = ("s_planke%d" % _n, brett_lang(_n), .3 * _n + .06, .28)
+ZEICHEN = dict(blume0=("s_blume0", blume_gross(0), 288, 288), blume1=("s_blume1", blume_gross(1), 288, 288), blume2=("s_blume2", blume_gross(2), 288, 288), blume3=("s_blume3", blume_gross(3), 288, 288),
+               stein=("s_stein", huepfstein, 288, 288), seerose=("s_seerose", seerose((1, .55, .75)), 288, 288), seerose2=("s_seerose2", seerose((1, .97, .9)), 288, 288),
+               igel=("s_igel", igel, 384, 384), ballon=("s_ballon", ballon, 448, 672), buch=("s_buch", buch, 288, 288), paket=("s_paket", paket, 288, 288), glocke=("s_glocke", glocke, 288, 288))
 FELDER = dict(markt=("b_markt", markt, 1.05))
 
 if __name__ == "__main__":

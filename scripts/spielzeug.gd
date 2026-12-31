@@ -10,6 +10,15 @@ var fluege: Array[Dictionary] = []      # fliegende Teile: {bild, von, nach, t, 
 var funken: Array[Dictionary] = []      # {pos, v, t, farbe, gr}
 var still := 0.0                        # Sekunden ohne Griff (für den Wink von Tüftel)
 var danach := Callable()                # was die Insel tut, wenn das Spielzeug zu ist
+var spiel := ""                         # Schlüssel des Spielzeugs (aufgaben.gd)
+var satz := ""                          # der Satz der Aufgabe, steht oben
+var wer := ""                           # wer sich das wünscht
+var fertig_seit := -1.0                 # Sekunden, seit die Aufgabe geschafft ist. Danach klappt das Spielzeug zu
+var nochmal_seit := -1.0                # Sekunden seit einem Versuch, der nicht so war wie gewünscht
+var zettel := {}                        # Seite fürs Buch, die am Ende gezeigt wird
+var _selbst_t := 0.0
+var _offen_seit := 0.0
+var _igel_froh := -9.0
 
 func _ready() -> void:
 	z_index = 3
@@ -26,7 +35,26 @@ func _process(dt: float) -> void:
 		return
 	knoepfe.clear()
 	knopf("zu", Rect2(g.x - r.z - 86, r.y + 14, 70, 66), schliesse)
+	if fertig_seit >= 0:
+		fertig_seit += dt
+		if fertig_seit > (2.9 if not zettel.is_empty() else 2.0): schliesse()
+	if nochmal_seit >= 0:
+		nochmal_seit += dt
+		if nochmal_seit > 2.2:
+			nochmal_seit = -1.0
+			neuer_versuch()
 	schritt(dt)
+	if Main.selbst > 0:
+		# Prüflauf: alle halbe Sekunde ein hilfreicher Schritt, als hätte ein Kind getippt
+		_offen_seit += dt
+		if _offen_seit > 90:
+			_offen_seit = -1e9
+			print("SELBST HAENGT %s %d" % [spiel, int(probe.stufen.get(spiel, 0))])
+		if laeuft() and blende >= 1:
+			_selbst_t += dt
+			if _selbst_t > .5:
+				_selbst_t = 0
+				selbst()
 	for f in fluege:
 		f.t = float(f.t) + dt
 		if float(f.t) >= float(f.dauer) and (f.dann as Callable).is_valid(): (f.dann as Callable).call()
@@ -40,8 +68,44 @@ func _process(dt: float) -> void:
 
 ## Regeln und Bewegung des Spielzeugs, einmal je Bild
 func schritt(_dt: float) -> void: pass
+## Nur zum Prüfen (?selbst=1): ein hilfreicher Schritt
+func selbst() -> void: pass
 ## Was beim Schließen zurückgeht (angefangener Tisch)
 func beim_schliessen() -> void: pass
+
+## Nach einem Versuch, der nicht so war wie gewünscht: alles wieder auf Anfang
+func neuer_versuch() -> void: pass
+
+## Die nächste Aufgabe dieses Spielzeugs: Satz und wer sie sich wünscht
+func stelle_aufgabe(spiel_: String) -> void:
+	spiel = spiel_
+	satz = str(probe.aufgabe(spiel).satz)
+	wer = ""
+	for w in probe.wuensche:
+		if str(w.art) == "spiel" and str(w.spiel) == spiel: wer = str(w.wer)
+
+func laeuft() -> bool: return fertig_seit < 0 and nochmal_seit < 0 and not schluss
+
+## Das Spielzeug ist fertig gespielt: Die Probe prüft, ob es so war, wie die Aufgabe es wollte. Dann Jubel und Zettel, sonst noch einmal
+func melde(regel: Variant, seite := {}) -> bool:
+	var gut := probe.abschluss(spiel, regel)
+	_ende(gut, seite)
+	return gut
+
+## Prüflauf: sagt dem Prüfskript (tests/kette.py), was gerade geschah
+func pruef(was: String) -> void:
+	if Main.selbst > 0: print("SELBST %s %s %d" % [was, spiel, int(probe.stufen.get(spiel, 0))])
+
+func _ende(gut: bool, seite := {}) -> void:
+	pruef("FERTIG" if gut else "NOCHMAL")
+	if gut:
+		fertig_seit = 0.0
+		zettel = seite
+		Klang.spiele("sieg", -5)
+		funke(g / 2 + Vector2(0, -80), 24)
+	else:
+		nochmal_seit = 0.0
+		Klang.spiele("boing", -4)
 
 func schliesse() -> void:
 	if schluss: return
@@ -83,6 +147,71 @@ func male_grund(himmel_oben: Color, himmel_unten: Color, boden: float, wiese := 
 	draw_set_transform(Vector2(g.x * .9, y + 730), 0, Vector2(1.2, 1))
 	draw_circle(Vector2.ZERO, 720, wiese.lightened(.06))
 	draw_set_transform(Vector2.ZERO)
+
+## Der Satz der Aufgabe, oben in der Mitte (am Handy hochkant unter den Knöpfen), mit dem Kopf dessen, der sie sich wünscht
+func male_satz() -> void:
+	if satz == "": return
+	var kopf := 52.0 if wer != "" else 0.0
+	var platz := (g.x - r.x - r.z - 40 if hochkant else g.x - r.x - r.z - 420) - kopf - 36
+	var zeilen := Probeleiste.umbruch(satz, platz, 23)
+	var breit := 0.0
+	for z in zeilen: breit = maxf(breit, Mal.breite(z, 23, Mal.text_))
+	var f := Rect2(g.x / 2 - (breit + kopf + 36) / 2, r.y + (92.0 if hochkant else 16.0), breit + kopf + 36, maxf(60, zeilen.size() * 28 + 22))
+	Mal.kasten(self, f, Mal.CREME, 24, 4, 5)
+	if wer != "": Spielbild.kopf(self, f.position + Vector2(38, f.size.y / 2), 42, Probe.ton_von(wer))
+	for i in zeilen.size():
+		var m := Vector2(f.position.x + 18 + kopf + breit / 2, f.get_center().y + (i - (zeilen.size() - 1) / 2.0) * 28)
+		Mal.schreib(self, zeilen[i], m, 23, Mal.TINTE, 0, Mal.text_)
+
+## Wo unter dem Satz das Spielfeld anfangen kann
+func oben() -> float: return r.y + (176.0 if hochkant else 96.0)
+
+## Am Ende: der Zettel fürs Buch. Nach einem Versuch, der nicht passte: der Satz noch einmal groß
+func male_ende() -> void:
+	if fertig_seit >= 0 and not zettel.is_empty(): male_zettel(zettel, zettel_ort(), fertig_seit - .5, 1.2)
+	if nochmal_seit >= 0:
+		var a := minf(1, nochmal_seit * 5)
+		var zeilen := Probeleiste.umbruch(satz, minf(g.x - 80, 560), 28)
+		var hoch := zeilen.size() * 36 + 56.0
+		var f := Rect2(g.x / 2 - minf(g.x - 40, 620) / 2, g.y / 2 - hoch / 2 - 60 + (1 - ease(a, .4)) * 30, minf(g.x - 40, 620), hoch)
+		Mal.kasten(self, f, Color(Mal.GELB, a), 28, 5, 6)
+		Mal.schreib(self, "Noch einmal!", f.position + Vector2(f.size.x / 2, 26), 22, Color(Mal.TINTE, a), 0, Mal.text_)
+		for i in zeilen.size(): Mal.schreib(self, zeilen[i], Vector2(g.x / 2, f.position.y + 62 + i * 36), 28, Color(Mal.TINTE, a), 0, Mal.text_)
+
+## Wo die Meldungen der Leiste stehen, solange das Spielzeug offen ist (Mitte der obersten): unter dem Satz
+func meldung_ort() -> Vector2: return Vector2(g.x / 2, oben() + 4)
+
+## Wo der Zettel am Ende erscheint: unten in der Mitte, wo vorher die Knöpfe waren. So bleibt das fertige Werk frei,
+## und oben ist Platz für die Meldungen der Leiste (Danke, neue Seite im Buch)
+func zettel_ort() -> Vector2: return Vector2(g.x / 2, g.y - r.w - 96)
+
+## Der Igel sitzt in der Ecke: Was daneben geht, landet bei ihm
+func igel_ort() -> Vector2: return Vector2(g.x - r.z - (100.0 if hochkant else 140.0), g.y - r.w - 24)
+func igel_freut_sich() -> void:
+	_igel_froh = zeit
+	Klang.spiele("quiek", -8)
+func male_igel() -> void:
+	var o := igel_ort()
+	var froh := zeit - _igel_froh
+	Mal.schatten(self, o + Vector2(-6, -4), 130, .2)
+	Mal.stell(self, "s_igel", o - Vector2(0, absf(sin(froh * 9)) * 12 * maxf(0, 1 - froh)), 116)
+	if froh < 1.4: Spielbild.herz(self, o + Vector2(-26, -132 - froh * 36), 34 * minf(1, froh * 6), 1 - smoothstep(1, 1.4, froh))
+
+## Wer sich die Aufgabe wünscht, steht unten links und jubelt am Ende
+func male_wuenscher(k := 1.5) -> void:
+	var froh := 1.0 if fertig_seit >= 0 else 0.0
+	Spielbild.pidi(self, Vector2(r.x + (84.0 if hochkant else 116.0), g.y - r.w - 30), k, Probe.ton_von(wer if wer != "" else "tueftel"), zeit, "", froh, true, froh)
+
+## Runder Knopf mit einem Zeichen: "zurueck" (Pfeil im Bogen) oder "weg" (Kreuz)
+func male_rundknopf(name_: String, zeichen: String, farbe := Mal.CREME) -> void:
+	var m := male_knopf(self, name_, farbe, 26)
+	if m == Vector2.ZERO: return
+	if zeichen == "weg":
+		for v: Vector2 in [Vector2(1, 1), Vector2(1, -1)]: draw_line(m - v * 12, m + v * 12, Mal.TINTE, 7, true)
+	else:
+		draw_arc(m, 15, -PI * .1, PI * 1.45, 16, Mal.TINTE, 6, true)
+		var e := m + Vector2.from_angle(-PI * .1) * 15
+		draw_colored_polygon(PackedVector2Array([e + Vector2(-10, -4), e + Vector2(8, -3), e + Vector2(1, 12)]), Mal.TINTE)
 
 ## Knopf zum Schließen und der Vorrat an Äpfeln, auf jedem Spielzeug gleich
 func male_rahmen(vorrat := true) -> void:

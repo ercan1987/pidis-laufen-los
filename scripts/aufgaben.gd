@@ -165,12 +165,17 @@ static func _muster() -> Array:
 		if i == 4 or i == 8 or i == 12:
 			var f: Array = []
 			var zwischen := 1 + (i / 4) % 2
+			var hinten := i == 12        # beim dritten Mal wächst die zweite Blume: A B, A B B, A B B B …
 			for runde in range(1, 5):
-				for k in runde: f.append(0)
-				for k in zwischen: f.append(1)
-			f = f.slice(0, 14 if zwischen == 1 else 16)
+				if hinten:
+					f.append(0)
+					for k in runde: f.append(1)
+				else:
+					for k in runde: f.append(0)
+					for k in zwischen: f.append(1)
+			f = f.slice(0, 14 if zwischen == 1 or hinten else 16)
 			var m := f.size()
-			l.append({art = "wachsend", einheit = [0, 1], folge = _farbwahl(f, i), laenge = m, offen = range(m - 4, m), satz = "Diese Reihe wächst. Wie geht sie weiter?"})
+			l.append({art = "wachsend", einheit = [0, 1], folge = _farbwahl(f, i + (1 if hinten else 0)), laenge = m, offen = range(m - (5 if hinten else 4), m), satz = "Diese Reihe wächst. Wie geht sie weiter?"})
 	return l
 
 ## Dieselbe Folge mit anderen Blumen: Die Farben werden reihum vertauscht
@@ -241,7 +246,7 @@ static func _reihe() -> Array:
 	]
 	# [Folge, fehlende Plätze, falsche Karten]
 	var folgen: Array = [
-		[[1, 2, 3, 4, 5, 6], [3], [6, 7]], [[4, 5, 6, 7, 8, 9], [2, 4], [3]], [[2, 4, 6, 8, 10], [2], [5, 7]], [[10, 9, 8, 7, 6, 5], [3], [6, 4]], [[5, 10, 15, 20], [2], [12, 16]],
+		[[1, 2, 3, 4, 5, 6], [3], [7, 8]], [[4, 5, 6, 7, 8, 9], [2, 4], [3]], [[2, 4, 6, 8, 10], [2], [5, 7]], [[10, 9, 8, 7, 6, 5], [3], [4, 11]], [[5, 10, 15, 20], [2], [12, 16]],
 		[[1, 3, 5, 7, 9], [1, 3], [4, 6]], [[11, 12, 13, 14, 15, 16], [1, 4], [10, 17]], [[20, 18, 16, 14, 12], [2, 4], [15, 13]], [[3, 6, 9, 12, 15], [2, 3], [10, 11]],
 		[[8, 10, 12, 14, 16, 18], [1, 4], [11, 15]], [[20, 15, 10, 5, 0], [1, 3], [12, 4]], [[19, 17, 15, 13, 11], [1, 2], [16, 14]], [[4, 8, 12, 16, 20], [1, 3], [10, 14]],
 		[[14, 15, 16, 17, 18, 19], [0, 5], [13, 20]], [[18, 15, 12, 9, 6, 3], [2, 4], [10, 7]], [[2, 5, 8, 11, 14, 17], [3, 5], [10, 16]],

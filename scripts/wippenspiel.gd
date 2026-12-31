@@ -20,6 +20,15 @@ var _holen := false
 func _ready() -> void:
 	super()
 	w = probe.wippe_spiel()
+	if w.frei: stelle_aufgabe("wippe")      # der Händler wiegt seine Sachen: kostet nichts
+	else: satz = "Tausch: Leg Äpfel auf, bis die Wippe gerade steht."
+
+## Die Stücke, die es heute gibt
+func _werte() -> Array[int]:
+	var l: Array[int] = []
+	for v in Probe.Wippe.WERTE:
+		if w.erlaubt.has(v): l.append(v)
+	return l
 
 func ordne() -> void:
 	e = 270.0 if hochkant else 300.0
@@ -37,24 +46,28 @@ func schritt(dt: float) -> void:
 	_ordne_stuecke()
 	_felder.clear()
 	_holen = false
+	if not laeuft(): return
 	if _fertig >= 0:
 		_fertig += dt
 		if _fertig > (2.6 if not _zettel.is_empty() else 1.7): schliesse()
 		return
 	var hoch := 132.0 if hochkant else 112.0
+	var werte := _werte()
 	var breit := minf(170, (g.x - r.x - r.z - 30) / 4)
-	var x0 := g.x / 2 - breit * 2
+	var x0 := g.x / 2 - breit * werte.size() / 2.0
 	var y := g.y - r.w - hoch - 18
-	for i in 4:
+	for i in werte.size():
 		var f := Rect2(x0 + i * breit + 5, y, breit - 10, hoch)
-		_felder.append([Probe.Wippe.WERTE[i], f])
-		knopf("wert%d" % i, f, _lege.bind(Probe.Wippe.WERTE[i], f.get_center()))
+		_felder.append([werte[i], f])
+		knopf("wert%d" % i, f, _lege.bind(werte[i], f.get_center()))
 	if not w.reicht():
 		_holen = true
 		knopf("holen", Rect2(g.x / 2 - 150, y - 80, 300, 64), _hole_aepfel)
 	if w.gleich() and absf(winkel) < .012 and absf(_dreh) < .05:
 		_gleich += dt
-		if _gleich > .8: _handschlag()
+		if _gleich > .8:
+			if not w.frei: _handschlag()
+			elif w.fertig(): _gewogen()
 	else: _gleich = 0
 
 func _lege(wert: int, von: Vector2) -> void:
@@ -71,6 +84,16 @@ func _lege(wert: int, von: Vector2) -> void:
 func _hole_aepfel() -> void:
 	danach = insel.oeffne_korb
 	schliesse()
+
+## Gewogen: Die Wippe steht gerade, so wie die Aufgabe es will
+func _gewogen() -> void:
+	var seite := {}
+	if w.rechts.size() >= 2:
+		var teile := w.rechts.duplicate()
+		teile.sort()
+		teile.reverse()
+		seite = {art = "wippe", teile = teile, summe = w.liegt()}
+	_ende(probe.gewogen(w), seite)
 
 func _handschlag() -> void:
 	_flink = w.flink() and w.rechts.size() >= 2
@@ -167,13 +190,17 @@ func _draw() -> void:
 	# links die Ware, wer mitfährt, sitzt daneben. Alles auf dem Brett dreht sich mit
 	var ware := 1.0 if _fertig < 0 else maxf(0, 1 - _fertig * 3)
 	Mal.basis = Transform2D(winkel, achse)
-	if ware > 0:
+	if w.frei:
+		# beim Wiegen liegt eine Sache des Händlers auf der Wippe
+		var hoch := (.86 if w.bild.begins_with("n_") else .46) * e
+		Mal.stell(self, w.bild, Vector2(-.72 * e + (.1 * e if w.mit_l > 0 else 0.0), -.05 * e + (hoch * .16 if w.bild.begins_with("n_") else 0.0)), hoch)
+	elif ware > 0:
 		var hoch := (.82 if Daten.gross(w.typ) == 1 else .6) * e * ware
 		Mal.stell(self, Daten.bild(w.typ), Vector2(-.72 * e + (.1 * e if w.mit_l > 0 else 0.0), -.05 * e + hoch * .16), hoch)
 	Mal.basis = Transform2D.IDENTITY
 	draw_set_transform(Vector2.ZERO)
 	if w.mit_l > 0: Spielbild.pidi(self, achse + Vector2(-1.0 * e, -.07 * e).rotated(winkel), 1.0, Probe.ton_von("naschi" if w.mit_r == 0 else "mimi"), zeit, "", 0, false)
-	if w.mit_r > 0: Spielbild.pidi(self, achse + Vector2(1.0 * e, -.07 * e).rotated(winkel), 1.0, Probe.ton_von("momo"), zeit + .4, "", 0, false)
+	if w.mit_r > 0: Spielbild.pidi(self, achse + Vector2(1.0 * e, -.07 * e).rotated(winkel), 1.0, Probe.ton_von("momo" if w.mit_l > 0 else "naschi"), zeit + .4, "", 0, false)
 	# rechts die Äpfel
 	draw_set_transform(achse, winkel)
 	for s: Array in _stuecke:
@@ -184,7 +211,8 @@ func _draw() -> void:
 	# Stern über der Achse: leuchtet, wenn die Wippe gerade steht
 	var gerade := w.gleich() and absf(winkel) < .03
 	var sm := achse + Vector2(0, -.42 * e)
-	if gerade or _fertig >= 0:
+	if gerade and w.frei and not w.fertig() and laeuft(): male_blase("Gerade! Geht es mit weniger Stücken?", sm + Vector2(0, -40))
+	if gerade or _fertig >= 0 or fertig_seit >= 0:
 		Mal.punkt(self, sm, 44 + sin(zeit * 8) * 4, Color(1, .92, .4, .45))
 		Spielbild.stern(self, sm, 30 + 4 * sin(zeit * 8), Mal.GELB, sin(zeit * 2) * .2)
 	else: Spielbild.stern(self, sm, 22, Color(1, 1, 1, .5))
@@ -199,22 +227,22 @@ func _draw() -> void:
 		if _flink and _fertig > .7:
 			var t := _fertig - .7
 			Spielbild.herz(self, Vector2(achse.x - 1.38 * e if not hochkant else r.x + 70, boden - 150 - t * 50), 56 * minf(1, t * 6), 1 - smoothstep(1, 1.5, t))
-	else:
-		# Vorrat unten: vier Sorten Stücke
-		for f: Array in _felder:
+	elif laeuft():
+		# Vorrat unten: die Sorten Stücke, die es heute gibt
+		for nr in _felder.size():
+			var f: Array = _felder[nr]
 			var wert := int(f[0])
 			var feld: Rect2 = f[1]
 			var geht := w.kann(wert)
-			var m := male_knopf(self, "wert%d" % Probe.Wippe.WERTE.find(wert), Mal.CREME if geht else Color(.9, .88, .82), 24)
+			var m := male_knopf(self, "wert%d" % nr, Mal.CREME if geht else Color(.9, .88, .82), 24)
 			var klein := minf(a, (feld.size.x - 26) / (5.2 if wert >= 5 else 2.4))
 			_male_stueck(wert, m + Vector2(0, 2), klein, Color(1, 1, 1, 1.0 if geht else .3))
 		if _holen:
 			var m := male_knopf(self, "holen", Mal.GELB, 26)
 			Mal.mitte(self, "s_korb_voll", m + Vector2(-104, 0), 40)
 			Mal.schreib(self, "Äpfel holen", m + Vector2(24, 0), 27, Mal.TINTE)
-		elif int(probe.statistik.tausch) < 2:
-			# Die ersten Male: ein Satz vom Händler und ein Pfeil auf ein Stück, das gut passt
-			if zeit > .5 and zeit < 8 and w.rechts.is_empty(): male_blase("Leg Äpfel auf, bis die Wippe gerade steht.", Vector2(maxf(r.x + 300, achse.x - 1.38 * e) if not hochkant else g.x / 2, boden - 104 if not hochkant else r.y + 190))
+		elif int(probe.statistik.tausch) + int(probe.gemacht.get("wippe", 0)) < 2:
+			# Die ersten Male: ein Pfeil auf ein Stück, das gut passt
 			var fehlt := w.soll() - w.liegt()
 			if still > 2.5 and fehlt > 0:
 				var best := -1
@@ -222,8 +250,24 @@ func _draw() -> void:
 					if int(_felder[i][0]) <= fehlt and w.kann(int(_felder[i][0])): best = i      # das größte Stück, das noch passt
 				if best >= 0: male_zeiger((_felder[best][1] as Rect2).get_center() + Vector2(0, -62))
 	male_fluege()
-	male_rahmen()
+	male_satz()
+	male_ende()
+	male_rahmen(not w.frei)
 	# Was im Lager übrig bleibt, steht oben links: Dort zieht die Wippe ihre Äpfel ab
-	if _fertig < 0 and w.liegt() > 0:
+	if not w.frei and _fertig < 0 and w.liegt() > 0:
 		var t := "− %d" % w.liegt()
 		Mal.schreib(self, t, Vector2(r.x + 150 + Mal.breite(str(insel.dorf.vorrat("apfel")), 34) + Mal.breite(t, 26) / 2, r.y + 47), 26, Mal.TINTE)
+
+func selbst() -> void:
+	if _fertig >= 0 or not w.frei: return
+	var rest := w.soll() - w.liegt()
+	if rest < 0:
+		w.nimm(w.rechts.size() - 1)
+		return
+	var werte := _werte()
+	werte.sort()
+	werte.reverse()
+	for wert in werte:
+		if wert <= rest and Probe.Wippe.wenigste_mit(rest - wert, w.erlaubt) + 1 == Probe.Wippe.wenigste_mit(rest, w.erlaubt):
+			_lege(wert, achse)
+			return

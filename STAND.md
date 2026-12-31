@@ -130,6 +130,8 @@ Bekannt: Das Spiel ist durch den zweiten Bildsatz von 10,5 auf 13,7 MB gewachsen
 
 ## Die Probe des neuen Spielprinzips (31.12.2026)
 
+Erste Fassung mit drei Spielzeugen. **Was sich danach geändert hat (zehn Spielzeuge, Leitern, Fest bei 26 Herzen), steht im nächsten Abschnitt.**
+
 - Eigener Planet 0: `scripts/planet0.gd` (nur die Abweichungen von Planet 1: kein Essen, Lager bis 200, alles kostet nichts, Wolken kosten Äpfel). `Daten.waehle(0)` legt sie über die Tabellen von Planet 1
 - Regeln ohne Bild: `scripts/probe.gd` (Figuren, Wünsche und Drehbuch, Herzen, Fest, Korb, Wippe, Tisch, Beibringen, Notizbuch, Händler). Die Insel und die Spielzeuge rufen dort nur an und lesen `ereignisse`
 - Bild und Griff: `scripts/spielzeug.gd` (Grundlage: liegt über der Insel und bekommt alle Finger), `korbspiel.gd`, `wippenspiel.gd`, `tischspiel.gd`, `spielbild.gd` (Malhilfen: Pidi als Figur, Zettel, Zehnerkorb), `probeleiste.gd` (Leiste statt `anzeige.gd`: Wünsche, Äpfel, Herzen, Buch, Paket, Meldungen, Fest, „Für Erwachsene“)
@@ -140,9 +142,39 @@ Bekannt: Das Spiel ist durch den zweiten Bildsatz von 10,5 auf 13,7 MB gewachsen
 - Geprüft am 31.12.2026: alle vier Tests ohne Fehler. Im Testbrowser quer mit Maus: erster Korb, Ankunft des Händlers, Tausch an der Wippe, Paket aufstellen, Tisch decken, Wolke wegpusten, Buch, Menü, „Für Erwachsene“, Planet 1 und 2 und die Karte wie vorher. Als nachgestelltes Handy (Pixel 7) hochkant mit Fingertipps: erster Korb, Tausch, Aufstellen, Hinweis bei zu wenig Äpfeln, Tisch mit Tippen und Ziehen, Fest, Buch. **Nicht geprüft: ein echtes Gerät, ein ganzer Durchgang von Hand am Stück, ein Kind**
 - Das Spiel ist damit 14,7 MB groß (vorher 13,7)
 
+## Zehn Spielzeuge, 300 Aufgaben (31.12.2026)
+
+Ercans Urteil zur ersten Probe (31.12.2026): „es ist ok. Aber noch viel zu eintönig. Man muss immer wieder wieder das gleiche machen. Das muss hunderte von unterschiedlichen Tasks beinhalten, dass es spannend bleibt“. Daraufhin gebaut:
+
+- **Zehn Spielzeuge statt drei**, jedes mit einer eigenen **Leiter** aus Aufgaben: `scripts/aufgaben.gd` (`Aufgaben.SPIELE`, `leiter(spiel)`, `hole(spiel, nr)`; nach dem Ende der Leiter geht es mit ihrer oberen Hälfte weiter). Zusammen **300 Aufgaben in 99 Arten**, keine steht zweimal auf einer Leiter (der Test prüft das). Innerhalb einer Art unterscheiden sich die Aufgaben durch Zahlen, Größe und Anordnung, nicht durch eine neue Regel
+
+  | Nr. | Spielzeug (Ort auf der Insel) | Aufgaben | Arten | Was drinsteckt |
+  |---|---|---|---|---|
+  | 1 | Apfelkorb (Apfelbaum, Sammelhütte) | 31 | 9 | Zerlegen der 10: genau zwei, drei, vier, fünf Äste, angefangener Korb, nur kleine Äste |
+  | 2 | Wippe (Händlerplatz) | 28 | 10 | Dinge wiegen mit Stücken zu 1, 2, 5, 10: ohne Einzelne, nur Zweier, nur Fünfer, möglichst wenige Stücke, Mitfahrer links und rechts |
+  | 3 | Tisch decken (Haus, Kapsel) | 30 | 7 | Gerecht teilen für 2, 3, 4 Gäste, mit Rest, eigene Wünsche |
+  | 4 | Blumenbeet (`beet`) | 37 | 12 | Muster fortsetzen, Lücken füllen, Anfang finden, wachsende Reihen |
+  | 5 | Hüpfsteine (`stein`) | 30 | 11 | Zahlenstrahl bis 20: Sprünge zu 1, 2, 5, 10, vor und zurück, Löcher, genau so viele Sprünge |
+  | 6 | Aufstellen (`bank`) | 30 | 13 | Der Größe nach, Zahlen ordnen (auf und ab), Durchzählen in Schritten von 1 bis 5 vor und zurück |
+  | 7 | Brücke (`saege`) | 28 | 9 | Längen, die zusammen passen: gleiche Bretter, genau so viele Bretter, begrenzter Vorrat |
+  | 8 | Vorratslager (`lager`) | 28 | 14 | Mehr, weniger, gleich auf einen Blick, mit Deckel (Blitzblick), zwei Häufchen zusammen |
+  | 9 | Schatzweg (`holz`) | 30 | 6 | Wege aus Pfeilen planen, Äpfel einsammeln, kürzester Weg, ohne Vorschau |
+  | 10 | Spiegelbrunnen (`brunnen`) | 28 | 8 | Spiegeln an senkrechter und waagerechter Achse, zwei Farben, große Teiche |
+
+- **Die Orte 4 bis 10 nutzen vorerst die vorhandenen Gebäudemodelle von Planet 1** (Beet, Steinhütte, Bank, Sägewerk, Lager, Holzhütte, Brunnen), eigene Modelle gibt es dafür noch nicht. Neu gerendert sind nur die Teile im Spielzeug: Blumen, Bretter, Hüpfstein, Seerosen (`tools/blender/spiel3d.py`, Atlas `atlas_p0_k4` jetzt 4096 × 1104 mit 31 Bildern)
+- Regeln ohne Bild: `scripts/regeln.gd` (Klassen `Muster`, `Bruecke`, `Huepfen`, `Reihe`, `Folge`, `Weg`, `Spiegel`, `Blick`), Korb, Wippe und Tisch weiter in `probe.gd`. Bild und Griff: je Spielzeug eine Datei (`musterspiel.gd`, `huepfspiel.gd`, `reihenspiel.gd`, `brueckenspiel.gd`, `blickspiel.gd`, `wegspiel.gd`, `spiegelspiel.gd`), Grundlage `spielzeug.gd`: Satz oben (`male_satz`), Zettel am Ende unten in der Mitte (`zettel_ort`), Meldungen der Leiste unter dem Satz (`meldung_ort`), „Noch einmal!“ wenn es nicht so war wie gewünscht, Igel
+- **Wünsche**: Nach drei festen Wünschen (Korb, Haus tauschen, Tisch) wünschen sich die Pidis reihum das Spielzeug, das am längsten nicht dran war, nie zweimal dasselbe hintereinander; jeder vierte Wunsch ist etwas Besonderes (Beibringen, Tausch, Wolke). Es wünscht, wer gerade nichts offen hat und am längsten nicht dran war (`_wer_wuenscht`). Eine Aufgabe ohne Wunsch gibt 1 Herz
+- **Neue Orte kommen als Geschenk vom Händler**, bei 4, 7, 10, 13, 16, 19 und 22 Herzen (`Probe.ORTE`); aufgestellt bringt jeder gleich einen Wunsch. **Das Fest ist jetzt bei 26 Herzen** (`FEST_HERZEN`, vorher 14). Die Tafel dazu erscheint erst, wenn das Spielzeug zu ist
+- Tisch: Sitzen noch zu wenige Pidis im Dorf für die Aufgabe, gibt es einen einfachen Ersatztisch, und die Aufgabe wartet (`tisch_ersatz`)
+- „Für Erwachsene“ zeigt zusätzlich: Aufgaben geschafft, wie viele ohne Panne, und je Spielzeug
+- **Zum Prüfen:** `?probe=1&spiel=N&stufe=K` öffnet Spielzeug N (1 bis 10, Reihenfolge wie in der Tabelle) mit Aufgabe K (ab 0). `&selbst=1` lässt es sich selbst spielen, `&selbst=2` danach gleich die nächste Aufgabe bis zum Ende der Leiter. `python3 tests/kette.py AUSGABE N quer|hoch [ab] [bis]` macht das im Testbrowser, legt je Aufgabe zwei Bilder ab (Anfang und Ende) und meldet Konsolenfehler, Hänger und Wiederholungen. `tests/probe.gd` löst alle 300 Aufgaben über die Regeln, prüft Doppelte und spielt zweimal bis zum Fest und weiter; `PIDIS_STAND=/tmp/b` schreibt dazu auch `probe_vier_orte.json`
+- **Geprüft am 31.12.2026:** alle vier Tests ohne Fehler. **Alle 300 Aufgaben im Testbrowser vom Spiel selbst durchgespielt, quer (1280 × 720) und hochkant (Pixel 7 nachgestellt): 20 Läufe, 0 Fehler, 0 Hänger**, die Bilder stichprobenweise angesehen (alle zehn Spielzeuge in beiden Lagen, Anfang, Mitte und Ende der Leitern). Von Hand im Testbrowser quer: Geschenk aufstellen, Bank, Beet und Steinhütte antippen (öffnen ihr Spielzeug), Wunsch antippen, Buch mit allen Seitenarten, „Für Erwachsene“, dazu Karte, Planet 1 und 2 wie vorher. **Nicht geprüft: das Tippen und Ziehen von Hand in den sieben neuen Spielzeugen hochkant (dort hat nur das Spiel selbst gespielt), ein echtes Gerät, ein ganzer Durchgang von Hand am Stück, ein Kind.** Ob 300 Aufgaben in 99 Arten sich für ein Kind abwechslungsreich genug anfühlen, weiß erst der Test
+- Bilder: `konzept/probe/zehn_spielzeuge.jpg`, `insel_zehn.jpg`, `bruecke_ende.jpg`, `huepfsteine_handy.jpg`
+- Das Spiel ist damit 15,1 MB groß
+
 ## Nächste Schritte
 
-0. **Probe testen (Ercan, dann Kinder), danach seine Entscheidung zum Spielprinzip.** Offen in der Probe: eigene Stimmen und Geräusche, Kleidung der Figuren, Pläne und Werkzeuge, mehr Waren als Äpfel
+0. **Probe testen (Ercan, dann Kinder), danach seine Entscheidung zum Spielprinzip.** Sein Urteil zur erweiterten Probe (zehn Spielzeuge, 300 Aufgaben) steht aus. Offen in der Probe: eigene Modelle für die sieben neuen Orte, eigene Stimmen und Geräusche, Kleidung der Figuren, Pläne und Werkzeuge, mehr Waren als Äpfel. Reicht ihm die Abwechslung noch nicht: neue Arten je Spielzeug in `aufgaben.gd` ergänzen (wenig Aufwand, die Regeln stehen) oder weitere Spielzeuge bauen (je eine Regelklasse in `regeln.gd`, eine Leiter und eine Bedien-Datei)
 
 1. **Pidi ist freigegeben** (28.12.2026, nach der letzten Korrektur an der Rückansicht: „ok wir können weitermachen“). Nicht mehr anfassen, Einzelheiten in `konzept/MESSLATTE.md`
    - **Gebaut am 28.12.2026: alle Modelle von Planet 1 in der freigegebenen Güte** (`tools/blender/dorf3d.py`): Haus 2 und 3, Holzhütte, Sammelhütte, Steinhütte, Lager, Sägewerk, Saftpresse, Bäckerei, Brunnen, Beet, Bank, Laterne, Baustelle, Tanne, Fels, Beerenbusch, Blumenwiese, Teich, Geschenk, Weg, 14 Waren und Zeichen, dazu Baumhaus 1 bis 3, Startrampe, große Baustelle, Rakete, Wolke. Übersicht: `konzept/stil/messlatte/modelle.jpg`. **Ercans Urteil dazu steht aus**

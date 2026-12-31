@@ -4,6 +4,7 @@ extends RefCounted
 ## Die Bilder s_… kommen aus tools/blender/spiel3d.py und liegen in beiden Bildsätzen (atlas_p0_k4, atlas_p0_k2) in voller Größe.
 
 const PPU := 480.0      # Bildpunkte je Einheit des Modells in den Bildern s_…
+const BLUMEN: Array[Color] = [Color(.9, .2, .18), Color(1, .78, .12), Color(.3, .52, .95), Color(1, .97, .93)]      # rot, gelb, blau, weiß: wie die Bilder s_blume0 bis 3
 const GRUPPE: Array[Color] = [Color(.9, .16, .14), Color(1, .74, .1), Color(.3, .72, .26), Color(.2, .56, .95), Color(.7, .42, .9), Color(1, .5, .7)]
 
 ## Teil eines Spielzeugs um seine Mitte. e = Punkte im Spiel je Einheit des Modells
@@ -98,23 +99,77 @@ static func zettel(c: CanvasItem, s: Dictionary, m: Vector2, k := 1.0, alpha := 
 	Mal.flaeche(c, f, Color(1, .98, .9, alpha), int(12 * k))
 	for i in 5: Mal.punkt(c, f.position + Vector2(13 * k, (16 + i * 24) * k), 4 * k, Color(.72, .74, .8, alpha))      # Löcher für die Ringe
 	var teile: Array = s.teile
-	if str(s.art) == "korb": zehner(c, m + Vector2(-5 * 17 * k / 2 + 6 * k, -46 * k), 17 * k, teile)
+	var art := str(s.art)
+	if art == "korb": zehner(c, m + Vector2(-5 * 17 * k / 2 + 6 * k, -46 * k), 17 * k, teile)
+	elif art == "muster":
+		# die Blumen als Punkte in ihren Farben
+		var z := minf(22.0 * k, (gr.x - 40 * k) / teile.size())
+		for i in teile.size():
+			Mal.punkt(c, m + Vector2(6 * k + (i - (teile.size() - 1) / 2.0) * z, 0), z * .46, Color(.4, .3, .2, alpha))
+			Mal.punkt(c, m + Vector2(6 * k + (i - (teile.size() - 1) / 2.0) * z, 0), z * .4, Color(BLUMEN[int(teile[i]) % 4], alpha))
+	elif art == "weg":
+		var z := minf(30.0 * k, (gr.x - 40 * k) / teile.size())
+		for i in teile.size(): pfeil(c, m + Vector2(6 * k + (i - (teile.size() - 1) / 2.0) * z, 0), z * .36, int(teile[i]), Color(GRUPPE[int(teile[i]) % 4 + 2], alpha))
+	elif art == "bruecke":
+		# die Bretter als Stücke eines Balkens
+		var z := minf(13.0 * k, (gr.x - 44 * k) / maxf(1, float(s.summe)))
+		var x := m.x + 6 * k - float(s.summe) * z / 2
+		for i in teile.size():
+			Mal.flaeche(c, Rect2(x + 1, m.y - 36 * k, int(teile[i]) * z - 2, 18 * k), Color(GRUPPE[i % GRUPPE.size()], alpha), int(5 * k))
+			x += int(teile[i]) * z
+	elif art == "reihe" or art == "folge":
+		# Säulen: so sieht man die Treppe
+		var z := minf(24.0 * k, (gr.x - 44 * k) / teile.size())
+		var hoch := 1
+		for t: int in teile: hoch = maxi(hoch, t)
+		for i in teile.size():
+			var h := maxf(4, 44.0 * k * int(teile[i]) / hoch)
+			Mal.flaeche(c, Rect2(m.x + 6 * k + (i - teile.size() / 2.0) * z + 2, m.y - 6 * k - h, z - 4, h), Color(GRUPPE[3], alpha), int(4 * k))
+	elif art == "huepfen":
+		# Bögen über einem Strich: jeder Sprung so weit, wie er war
+		var weit := 0
+		var hoechst := 1
+		for t: int in teile:
+			weit += t
+			hoechst = maxi(hoechst, weit)
+		var z := (gr.x - 50 * k) / hoechst
+		var x0 := m.x + 6 * k - hoechst * z / 2
+		c.draw_line(Vector2(x0, m.y - 14 * k), Vector2(x0 + hoechst * z, m.y - 14 * k), Color(Mal.TINTE, alpha * .5), 3 * k, true)
+		var ort := 0
+		for i in teile.size():
+			var a := x0 + ort * z
+			var b := x0 + (ort + int(teile[i])) * z
+			c.draw_arc(Vector2((a + b) / 2, m.y - 14 * k), absf(b - a) / 2, PI, TAU, 14, Color(GRUPPE[0 if int(teile[i]) > 0 else 3], alpha), 4 * k, true)
+			ort += int(teile[i])
+	elif art == "blick":
+		gruppen(c, m + Vector2(6 * k, -28 * k), minf(11.0 * k, (gr.x - 60 * k) / 11.0), teile)
 	else:
 		# so groß, dass alle Gruppen nebeneinander auf den Zettel passen
 		var einheiten := -.6
 		for t: int in teile: einheiten += mini(t, 5) + .6
 		gruppen(c, m + Vector2(6 * k, -26 * k), minf(15.0 * k, (gr.x - 44 * k) / maxf(1, einheiten)), teile)
-	# Die Schrift: lange Rechnungen in zwei Zeilen, getrennt vor einem Plus
+	# Die Schrift: Lange Zeilen werden in der Mitte geteilt, vor einem Rechen- oder Vergleichszeichen oder nach einem Komma
+	if Probe.schrift(s) == "": return
 	var zeilen: Array[String] = [Probe.schrift(s)]
 	var platz := gr.x - 34 * k
 	if Mal.breite(zeilen[0], int(19 * k)) > platz:
-		var stuecke := zeilen[0].split(" + ")
-		var halb := ceili(stuecke.size() / 2.0)
-		zeilen = [" + ".join(stuecke.slice(0, halb)), "+ " + " + ".join(stuecke.slice(halb))]
+		var w := zeilen[0].split(" ")
+		var best := -1
+		for i in range(1, w.size()):
+			var trenner := ["+", "−", "<", ">"].has(w[i]) or w[i - 1].ends_with(",")
+			if trenner and (best < 0 or absi(i * 2 - w.size()) < absi(best * 2 - w.size())): best = i
+		if best > 0: zeilen = [" ".join(w.slice(0, best)), " ".join(w.slice(best))]
 	var gross := int(27 * k) if zeilen.size() == 1 else int(21 * k)
 	for z in zeilen:
 		while gross > 9 and Mal.breite(z, gross) > platz: gross -= 1
 	for i in zeilen.size(): Mal.schreib(c, zeilen[i], m + Vector2(6 * k, (34 + (i - (zeilen.size() - 1) / 2.0) * 25) * k), gross, Color(Mal.TINTE, alpha))
+
+## Pfeil in eine der vier Richtungen: 0 rechts, 1 runter, 2 links, 3 hoch
+static func pfeil(c: CanvasItem, m: Vector2, gr: float, richtung: int, farbe := Mal.TINTE) -> void:
+	var v := Vector2.RIGHT.rotated(richtung * PI / 2)
+	var q := v.orthogonal()
+	c.draw_line(m - v * gr, m + v * gr * .3, farbe, gr * .5, true)
+	c.draw_colored_polygon(PackedVector2Array([m + v * gr * 1.1, m + v * gr * .1 + q * gr * .8, m + v * gr * .1 - q * gr * .8]), farbe)
 
 ## Stern mit fünf Zacken (ohne Bild, für Funken und Wertungen)
 static func stern(c: CanvasItem, m: Vector2, r: float, farbe: Color, dreh := 0.0) -> void:
@@ -129,7 +184,7 @@ static func herz(c: CanvasItem, m: Vector2, gr: float, alpha := 1.0) -> void:
 
 ## Bild für einen Wunsch, etwa so groß wie gr. Gebäude und Wolke haben viel Rand um sich: Die werden passend vergrößert
 static func zeichen(c: CanvasItem, n: String, m: Vector2, gr: float) -> void:
-	if n.begins_with("b_") or n.begins_with("k_"): Mal.mitte(c, n, m - Vector2(0, gr * .1), gr * 1.75)
+	if n.begins_with("b_") or n.begins_with("k_") or n.begins_with("n_"): Mal.mitte(c, n, m - Vector2(0, gr * .1), gr * 1.75)
 	elif n == "wolke": Mal.mitte(c, n, m, gr * .56)
 	elif n.begins_with("s_korb"): Mal.mitte(c, n, m, gr * .6)
 	else: Mal.mitte(c, n, m, gr)

@@ -347,7 +347,9 @@ func _male_karte() -> void:
 
 func _male_meldungen() -> void:
 	var g := insel.g
-	var y := _o + 84.0
+	# über einem offenen Spielzeug: dort, wo es Platz dafür hat (meist unter seinem Satz)
+	var ort := Vector2(g.x / 2, _o + 84.0) if not insel.spiel else insel.spiel.meldung_ort()
+	var y := ort.y
 	for d in meldungen:
 		var t := float(d.t)
 		var alpha := minf(1, t * 6) * (1 - smoothstep(3.1, 3.6, t))
@@ -375,8 +377,11 @@ func _male_meldungen() -> void:
 			"einzug":
 				kopf_ton = Probe.ton_von(str(d.figur))
 				text = "%s zieht ein!" % Probe.name_von(str(d.figur))
+			"geschenk":
+				bild = Daten.bild(str(d.typ))
+				text = "Ein Geschenk vom Händler!"
 		var b := Mal.breite(text, 23, Mal.text_) + 40 + (56.0 if bild != "" or kopf_ton != null else 0.0) + (3 * 34.0 if sterne >= 0 else 0.0) + herzen * 34.0
-		var f := Rect2(g.x / 2 - b / 2, y - (1 - ease(minf(1, t * 5), .4)) * 40, b, 58)
+		var f := Rect2(clampf(ort.x - b / 2, _l, maxf(_l, _re - b)), y - (1 - ease(minf(1, t * 5), .4)) * 40, b, 58)
 		Mal.kasten(self, f, Color(Mal.CREME, alpha), 26, 4, 5)
 		var x := f.position.x + 18
 		if kopf_ton != null:
@@ -464,9 +469,9 @@ func _male_eltern() -> void:
 		"",
 		"Spielzeit: %s" % _dauer(float(st.zeit)),
 		"Davon nach dem Fest, also freiwillig: %s" % (_dauer(float(st.nach_fest)) if probe.fest else "noch kein Fest"),
-		"Körbe gefüllt: %d, davon genau: %d" % [int(st.koerbe), int(st.sauber)],
-		"Getauscht an der Wippe: %d" % int(st.tausch),
-		"Tisch gedeckt: %d, davon alle zufrieden: %d" % [int(st.mahl), int(st.perfekt)],
+		"Aufgaben geschafft: %d (es gibt %d verschiedene), ohne Panne: %d" % [int(st.aufgaben), Aufgaben.zahl(), int(st.glatt)],
+		_je_spiel(),
+		"Körbe gefüllt: %d, davon genau: %d. Getauscht: %d" % [int(st.koerbe), int(st.sauber), int(st.tausch)],
 		"Seiten im Buch: %d" % probe.seiten.size(),
 		"Wünsche erfüllt: %d, Herzen: %d" % [probe.erfuellt, probe.herzen],
 		"Äpfel beim Igel: %d" % probe.igel,
@@ -479,6 +484,12 @@ func _male_eltern() -> void:
 		if z == "": y += 8
 	var m := s.male_knopf(self, "neu", Color(1, .5, .45) if _loeschen > 0 else Mal.CREME, 20)
 	Mal.schreib(self, "Wirklich? Noch mal tippen" if _loeschen > 0 else "Probe neu anfangen", m, 21, Mal.TINTE, 0, Mal.text_)
+
+func _je_spiel() -> String:
+	var l: Array[String] = []
+	for sp in Aufgaben.SPIELE:
+		if int(probe.gemacht.get(sp, 0)) > 0: l.append("%s %d" % [Aufgaben.NAME[sp], int(probe.gemacht[sp])])
+	return ", ".join(l) if not l.is_empty() else "Noch keine Aufgabe geschafft."
 
 static func _dauer(sek: float) -> String:
 	var m := int(sek / 60)

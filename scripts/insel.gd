@@ -71,7 +71,8 @@ var _stau_uhr := 0.0
 # Probe des neuen Spielprinzips (planet0.gd, probe.gd): eigene Leiste, Gebäude als Spielzeug
 var probe: Probe
 var leiste: Probeleiste
-var spiel: Spielzeug                # offenes Spielzeug (Korb, Wippe, Tisch) oder null
+var spiel: Spielzeug                # offenes Spielzeug (eines der zehn aus aufgaben.gd) oder null
+var _fest_wartet := false           # das Fest ist erreicht, die Tafel kommt, sobald das Spielzeug zu ist
 var _ballon := 0.0                  # Händlerballon: 0 weg, 1 gelandet
 var _ruhe := 0.0                    # Sekunden ohne Finger
 
@@ -138,11 +139,7 @@ func _ready() -> void:
 		add_child(leiste)
 		probe.ereignisse.clear()
 		_ballon = 1.0 if probe.haendler_da() else 0.0
-		match Main.spiel_start:
-			1: oeffne_korb.call_deferred()
-			2: oeffne_wippe.call_deferred()
-			3: oeffne_tisch.call_deferred(probe.haeuser().back())
-		Main.spiel_start = 0
+		if Main.spiel_start > 0: _pruef_start.call_deferred()
 	dorf.ereignisse.clear()
 	for z in Dorf.ZONEN + 1: _wolkenfelder.append([])
 	for summe in Dorf.G * 2:
@@ -550,9 +547,49 @@ func spiel_zu(s: Spielzeug) -> void:
 	s.queue_free()
 	spiel = null
 	sichere()
+	if _fest_wartet:
+		_fest_wartet = false
+		if Main.selbst == 0 and not danach.is_valid(): leiste.fest_seit = 0.0
 	if danach.is_valid(): danach.call()
+	elif Main.selbst >= 2 and s.spiel != "":
+		# Prüflauf: gleich die nächste Aufgabe desselben Spielzeugs, bis seine Leiter zu Ende ist
+		var nr := int(probe.stufen.get(s.spiel, 0))
+		print("SELBST ZU %s %d Herzen %d" % [s.spiel, nr, probe.herzen])
+		if nr >= Aufgaben.leiter(s.spiel).size() or nr < 1:
+			print("SELBST ENDE %s" % s.spiel)
+			Main.selbst = 0
+		else:
+			Main.spiel_start = Aufgaben.SPIELE.find(s.spiel) + 1
+			Main.stufe_start = nr
+			get_tree().create_timer(.35).timeout.connect(_pruef_start)
 
 func oeffne_korb() -> void: oeffne(Korbspiel.new())
+
+## Ein Spielzeug aus regeln.gd mit seiner nächsten Aufgabe
+func oeffne_spiel(spiel: String) -> void:
+	match spiel:
+		"korb": oeffne_korb()
+		"wippe": oeffne_wippe()
+		"tisch": oeffne_tisch(probe.haeuser().back())
+		"muster": oeffne(Musterspiel.new())
+		"bruecke": oeffne(Brueckenspiel.new())
+		"huepfen": oeffne(Huepfspiel.new())
+		"reihe": oeffne(Reihenspiel.new())
+		"weg": oeffne(Wegspiel.new())
+		"spiegel": oeffne(Spiegelspiel.new())
+		"blick": oeffne(Blickspiel.new())
+
+## Zum Prüfen: ?probe=1&spiel=4&stufe=7 öffnet sofort das vierte Spielzeug (Reihenfolge in aufgaben.gd) mit seiner achten Aufgabe
+func _pruef_start() -> void:
+	var spiel := Aufgaben.SPIELE[clampi(Main.spiel_start, 1, Aufgaben.SPIELE.size()) - 1]
+	Main.spiel_start = 0
+	if Main.stufe_start >= 0: probe.stufen[spiel] = Main.stufe_start
+	if spiel == "tisch": probe.alle_gaeste = true
+	if spiel == "wippe":
+		probe.erfuellt = maxi(probe.erfuellt, 1)
+		probe.haendler_weg = 0
+		if Main.stufe_start >= 0 and not probe.hat_wunsch("wippe"): probe._wuensche({wer = "tueftel", art = "spiel", spiel = "wippe"})
+	oeffne_spiel(spiel)
 
 func oeffne_wippe() -> void:
 	if not probe.haendler_da():
@@ -563,11 +600,7 @@ func oeffne_wippe() -> void:
 func oeffne_tisch(b: Dorf.Bau) -> void:
 	if probe.bewohner(b).is_empty(): return
 	var t := probe.tisch_spiel(b)
-	if not t:
-		leiste.sage("Zu wenig Äpfel für alle. Fülle erst einen Korb!", "s_korb_voll")
-		var baum := _baum_nah()
-		if baum.x >= 0: zeige_feld(baum)
-		return
+	if not t: return
 	var s := Tischspiel.new()
 	s.t = t
 	s.bau = b
@@ -600,18 +633,23 @@ func zeige_wunsch(w: Dictionary) -> void:
 	leiste.sage(probe.satz(w), "", str(w.wer))
 	var ziel := Vector2i(-1, -1)
 	match str(w.art):
-		"korb", "seiten": ziel = _baum_nah()
-		"tausch", "zwei":
+		"spiel":
+			# dorthin, wo dieses Spielzeug steht
+			var spiel := str(w.spiel)
+			if spiel == "korb": ziel = _baum_nah()
+			elif spiel == "tisch": ziel = (probe.haeuser().back() as Dorf.Bau).feld
+			else:
+				for b in dorf.bauten:
+					if str(Probe.SPIEL_VON.get(b.typ, "")) == spiel and ziel.x < 0: ziel = b.feld
+				if ziel.x < 0 and not probe.pakete.is_empty():
+					leiste.sage("Stell erst das Paket auf.", "s_paket")
+					return
+		"tausch":
 			if not probe.pakete.is_empty():
 				leiste.sage("Stell erst das Paket auf.", "s_paket")
 				return
 			if probe.markt(): ziel = probe.markt().feld
-		"lernen":
-			if str(w.typ) == "haus": ziel = dorf.kapsel.feld
-			else: ziel = _baum_nah()
-		"essen":
-			for b in dorf.bauten:
-				if b.id == int(w.bau): ziel = b.feld
+		"lernen": ziel = _baum_nah()
 		"wolke":
 			for z in range(1, Dorf.ZONEN + 1):
 				if not dorf.auf[z]:
@@ -651,9 +689,10 @@ func _probe_tipp(p: Vector2) -> void:
 		return
 	if ziel is Dorf.Bau:
 		var b: Dorf.Bau = ziel
-		if b.typ == "markt": oeffne_wippe()
-		elif dorf.ist_sammler(b): oeffne_korb()
-		elif dorf.ist_haus(b) and b.fertig and not probe.bewohner(b).is_empty(): oeffne_tisch(b)
+		var spiel := str(Probe.SPIEL_VON.get(b.typ, ""))
+		if spiel == "tisch":
+			if b.fertig and not probe.bewohner(b).is_empty(): oeffne_tisch(b)
+		elif spiel != "": oeffne_spiel(spiel)
 		else:
 			gewaehlt = null if gewaehlt == ziel else ziel
 			if gewaehlt != null: Klang.spiele("klick", -4)
@@ -677,7 +716,9 @@ func _probe_ereignisse() -> void:
 				leiste.melde({art = "erfuellt", wunsch = e.wunsch})
 			"herz": leiste.herz(int(e.zahl), e.bei)
 			"fest":
-				leiste.fest_seit = 0.0
+				# nicht über ein offenes Spielzeug legen: erst zuklappen lassen. Im Prüflauf ohne Tafel
+				if spiel: _fest_wartet = true
+				elif Main.selbst == 0: leiste.fest_seit = 0.0
 				sichere()
 			"einzug":
 				schwebe(e.bau, "+1", "", "", "pidi")
@@ -694,7 +735,11 @@ func _probe_ereignisse() -> void:
 			"erster_haendler":
 				Klang.spiele("huepf", -4, .7)
 				leiste.sage("Ein Ballon! Der Händler ist gelandet.", "s_ballon")
-			"tausch", "korb", "mahl": sichere()
+			"geschenk":
+				Klang.spiele("sieg", -5)
+				leiste.melde({art = "geschenk", typ = str(e.typ)})
+				if not spiel: leiste.sage("Der Händler bringt etwas Neues. Stell es auf!", "s_paket")
+			"tausch", "korb", "mahl", "geschafft": sichere()
 	probe.ereignisse.clear()
 
 ## Was liegt unter dem Finger? Erst das Feld, dann die Bilder, die über ihr Feld hinausragen

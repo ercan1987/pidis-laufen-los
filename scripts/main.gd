@@ -7,7 +7,9 @@ var _ziel: Callable
 var _zu := false
 var _decke := Node2D.new()
 static var nackt := false      # ?nackt=1: Insel ohne Bedienung, für Bilder und Entwürfe
-static var spiel_start := 0    # ?probe=1&spiel=1/2/3: öffnet in der Probe sofort Korb, Wippe oder Tisch (zum Prüfen)
+static var spiel_start := 0    # ?probe=1&spiel=1 bis 10: öffnet in der Probe sofort dieses Spielzeug (zum Prüfen), &stufe=7 seine achte Aufgabe
+static var stufe_start := -1
+static var selbst := 0         # ?selbst=1: das Spielzeug spielt sich zum Prüfen selbst, ?selbst=2: danach gleich die nächste Aufgabe, bis die Leiter zu Ende ist
 
 func _ready() -> void:
 	get_window().size_changed.connect(_passe)
@@ -24,6 +26,8 @@ func _ready() -> void:
 	_tast_an = _adresse("tast") > 0
 	nackt = _adresse("nackt") > 0
 	spiel_start = _adresse("spiel")
+	stufe_start = _adresse("stufe") if _hat_adresse("stufe") else -1
+	selbst = _adresse("selbst")
 	if _adresse("probe") > 0: zeige_probe()
 	elif _adresse("insel") > 0: zeige_insel(clampi(_adresse("insel"), 1, Daten.PLANETEN))
 	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)
@@ -38,6 +42,12 @@ func _adresse(name_: String) -> int:
 		var v: Variant = JavaScriptBridge.eval("new URLSearchParams(location.search).get('%s')||''" % name_)
 		return str(v).to_int()
 	return 0
+
+func _hat_adresse(name_: String) -> bool:
+	for a in OS.get_cmdline_user_args():
+		if a.begins_with("--%s=" % name_): return true
+	if OS.has_feature("web"): return str(JavaScriptBridge.eval("new URLSearchParams(location.search).has('%s')?'1':''" % name_)) == "1"
+	return false
 
 func _passe() -> void:
 	var w := get_window()

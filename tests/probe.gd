@@ -94,8 +94,20 @@ func _leitern() -> void:
 	for spiel in Aufgaben.SPIELE:
 		var l := Aufgaben.leiter(spiel)
 		pruef(l.size() >= 20, "%s: nur %d Aufgaben" % [spiel, l.size()])
+		var gesehen := {}
 		for nr in l.size():
 			var a: Dictionary = l[nr]
+			# keine Aufgabe zweimal auf derselben Leiter (der Satz allein zählt nicht als Unterschied)
+			var ohne := a.duplicate()
+			ohne.erase("satz")
+			var kern := JSON.stringify(ohne)
+			pruef(not gesehen.has(kern), "%s %d ist dieselbe Aufgabe wie %d" % [spiel, nr, int(gesehen.get(kern, -1))])
+			gesehen[kern] = nr
+			# Durchzählen: Keine falsche Karte zeigt eine Zahl, die schon in der Reihe steht
+			if a.has("folge") and a.has("karten"):
+				for karte: int in a.karten:
+					var i := (a.folge as Array).find(karte)
+					pruef(i < 0 or (a.offen as Array).has(i), "%s %d: Karte %d steht schon in der Reihe" % [spiel, nr, karte])
 			arten["%s/%s" % [spiel, a.art]] = true
 			pruef(str(a.get("satz", "")) != "" and str(a.satz).length() <= 62, "%s %d: Satz fehlt oder ist zu lang (%s)" % [spiel, nr, a.get("satz", "")])
 			pruef(_loese(spiel, a, 100 + nr), "%s %d (%s) lässt sich nicht lösen: %s" % [spiel, nr, a.art, a])

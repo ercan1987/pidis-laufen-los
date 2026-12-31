@@ -22,13 +22,17 @@ var _froh: Array[bool] = []
 
 func _ready() -> void:
 	super()
+	stelle_aufgabe("tisch")
+	if probe.tisch_ersatz: satz = "Deck den Tisch!" if t.gaeste.size() < 2 else ("Beide wollen gleich viel." if t.gaeste.size() == 2 else "Alle wollen gleich viel.")
 	for i in t.gaeste.size():
 		unterwegs.append(0)
 		_froh.append(false)
 
 func ordne() -> void:
-	e = minf(350.0, (g.x - r.x - r.z) / 2.06) if hochkant else 300.0
-	mitte_ = Vector2(g.x / 2, g.y * (.46 if hochkant else .55))
+	# quer sitzen ab drei Gästen welche oben: Der Tisch rückt tiefer und wird etwas kleiner, damit ihre Namen unter dem Satz bleiben
+	var viele := t.gaeste.size() >= 3
+	e = minf(350.0, (g.x - r.x - r.z) / 2.06) if hochkant else (280.0 if viele else 300.0)
+	mitte_ = Vector2(g.x / 2, g.y * (.5 if hochkant else (.63 if viele else .58)))
 	schale_ort = mitte_ + Vector2(0, .31 * e)
 	teller_ort.clear()
 	gast_ort.clear()
@@ -37,12 +41,16 @@ func ordne() -> void:
 	for i in n:
 		var v := Vector2.RIGHT.rotated(deg_to_rad(winkel[i]))
 		teller_ort.append(mitte_ + v * .47 * e + Vector2(0, .02 * e))
-		gast_ort.append(mitte_ + v * .92 * e + Vector2(0, .2 * e))
+		# am Handy hochkant rücken die Gäste an den Seiten so weit herein, dass sie ganz im Bild sind
+		var weit := Vector2(minf(.92 * e, g.x / 2 - maxf(r.x, r.z) - 84), .92 * e)
+		gast_ort.append(mitte_ + v * weit + Vector2(0, .2 * e))
 
 func schritt(dt: float) -> void:
 	if _glocke >= 0:
 		_glocke += dt
-		if _glocke > (3.0 if _gut else 2.0): schliesse()
+		if _glocke > (3.0 if _gut else 1.9) and laeuft():
+			if _gut: schliesse()
+			else: nochmal_seit = 0.0      # nicht alle zufrieden: derselbe Tisch noch einmal
 		return
 	if _nasch > 0:
 		_nasch -= dt
@@ -57,6 +65,12 @@ func schritt(dt: float) -> void:
 func _glocke_feld() -> Rect2:
 	if hochkant: return Rect2(g.x / 2 - 75, g.y - r.w - 190, 150, 150)
 	return Rect2(g.x - r.z - 200, g.y - r.w - 190, 160, 160)
+
+func neuer_versuch() -> void:
+	t = probe.tisch_spiel(bau)
+	_glocke = -1.0
+	_nasch = .9
+	for i in unterwegs.size(): unterwegs[i] = 0
 
 func _da(i: int) -> void:
 	unterwegs[i] -= 1
@@ -116,6 +130,7 @@ func _laeute() -> void:
 	if _glocke >= 0 or not t.bereit(): return
 	_glocke = 0.0
 	_gut = t.alle_zufrieden()
+	still = 0
 	for i in t.gaeste.size(): _froh[i] = t.zufrieden(i)
 	_zettel = {}
 	if _gut:
@@ -125,6 +140,7 @@ func _laeute() -> void:
 		teile.sort()
 		teile.reverse()
 		_zettel = {art = "tisch", teile = teile, summe = t.anfang}
+	pruef("FERTIG" if _gut else "NOCHMAL")
 	probe.gegessen(t, bau)
 	Klang.spiele("stern", -2)
 	if _gut:
@@ -212,9 +228,8 @@ func _draw() -> void:
 		Mal.mitte(self, "s_glocke", f.get_center() - Vector2(0, hupf), f.size.y * .86, Color.WHITE if bereit else Color(1, 1, 1, .35))
 	else:
 		male_zettel(_zettel, mitte_ + Vector2(0, -.2 * e), _glocke - 1.1, 1.5)
-	if not laeuft and int(probe.statistik.mahl) < 2:
-		# Die ersten Male: ein Satz und ein Pfeil
-		if zeit > .5 and zeit < 8 and _nasch <= 0: male_blase("Verteile die Äpfel. Alle sollen zufrieden sein.", Vector2(g.x / 2, r.y + (150.0 if hochkant else 100.0)))
+	if not laeuft and nochmal_seit < 0 and (int(probe.statistik.mahl) < 2 or still > 12):
+		# Die ersten Male (und wenn lange nichts geschieht): ein Pfeil
 		if still > 2.5 and _nasch <= 0 and _von == -2:
 			if t.bereit() and t.alle_zufrieden(): male_zeiger(_glocke_feld().get_center() + Vector2(0, -70))
 			elif t.schale > 0:
@@ -222,4 +237,34 @@ func _draw() -> void:
 				for i in n:
 					if t.teller[i] < t.teller[wenig]: wenig = i
 				male_zeiger(teller_ort[wenig] + Vector2(0, -.2 * e))
-	male_rahmen()
+	male_satz()
+	male_ende()
+	male_rahmen(false)
+
+## Wie im Test: erst die eigenen Wünsche, dann reihum an den, der am wenigsten hat, dann läuten
+func selbst() -> void:
+	if _glocke >= 0 or _nasch > 0: return
+	var n := t.gaeste.size()
+	var gleiche: Array[int] = []
+	for i in n:
+		if t.will[i] > 0 and t.teller[i] < t.will[i] and t.schale > 0:
+			beginn(teller_ort[i])
+			ende(teller_ort[i])
+			return
+		if t.will[i] == 0: gleiche.append(i)
+	if not gleiche.is_empty() and t.schale > 0:
+		var tief := gleiche[0]
+		var hoch := gleiche[0]
+		for i in gleiche:
+			if t.teller[i] < t.teller[tief]: tief = i
+			if t.teller[i] > t.teller[hoch]: hoch = i
+		if not (t.teller[tief] == t.teller[hoch] and t.schale < gleiche.size()):
+			beginn(teller_ort[tief])
+			ende(teller_ort[tief])
+			return
+	for i in n:
+		if unterwegs[i] > 0: return
+	_laeute()
+
+## Quer sitzen oben Gäste, wo sonst die Meldungen der Leiste stehen: Hier kommen sie links unten aufs Holz
+func meldung_ort() -> Vector2: return super() if hochkant else Vector2(r.x + 200, g.y - r.w - 150)

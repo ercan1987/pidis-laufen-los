@@ -49,6 +49,7 @@ var stufen := {}                       # Spielzeug -> Nummer der nächsten Aufga
 var gemacht := {}                      # Spielzeug -> so viele Aufgaben geschafft
 var geschenkt := 0                     # so viele Orte hat der Händler schon gebracht
 var _reihum: Array[String] = []        # Spielzeuge in der Reihenfolge, in der sie zuletzt gewünscht wurden
+var _zuletzt := {}                     # Figur -> Nummer ihres letzten Wunsches: Wer am längsten nichts wollte, ist als Nächster dran
 var _pause := 1.5                      # Sekunden bis zum nächsten Wunsch
 var _naechster := 1
 var gelernt := {sammler = {zahl = 0, sauber = 0, fertig = false}, haus = {zahl = 0, sauber = 0, fertig = false}}
@@ -60,6 +61,8 @@ var igel := 0                          # Äpfel, die der Igel bekommen hat
 var fest := false
 var korb_unsauber := 0                 # so viele der letzten Körbe sind übergelaufen
 var tisch_daneben := false             # beim letzten Essen war jemand nicht zufrieden
+var tisch_ersatz := false              # der Tisch gerade ist ein Ersatz, weil noch zu wenige Pidis da sind: Er zählt, aber die Aufgabe wartet
+var alle_gaeste := false               # nur zum Prüfen: Alle vier Figuren können am Tisch sitzen, auch wenn sie noch nicht eingezogen sind
 var statistik := {zeit = 0.0, nach_fest = 0.0, koerbe = 0, sauber = 0, tausch = 0, mahl = 0, perfekt = 0, aufgaben = 0, glatt = 0}
 var ereignisse: Array[Dictionary] = []
 var _takt := 0.0
@@ -473,6 +476,7 @@ func _wuensche(e: Dictionary) -> void:
 	if e.is_empty(): return
 	var w := {nr = _naechster, wer = str(e.wer), art = str(e.art), spiel = str(e.get("spiel", "")), typ = str(e.get("typ", "")), n = int(e.get("n", 1)), stand = 0, herzen = int(e.get("herzen", 2)), bau = 0, start = 0}
 	_naechster += 1
+	_zuletzt[str(w.wer)] = int(w.nr)
 	match str(w.art):
 		"spiel":
 			_reihum.erase(str(w.spiel))
@@ -482,10 +486,22 @@ func _wuensche(e: Dictionary) -> void:
 	wuensche.append(w)
 	ereignisse.append({art = "wunsch", wunsch = w})
 
+## Wer sich als Nächstes etwas wünscht: wer gerade nichts offen hat und am längsten nicht dran war. So wünscht nie dieselbe Figur dreimal hintereinander
+func _wer_wuenscht() -> String:
+	var best := "tueftel"
+	var best_rang := 1 << 40
+	for k: String in figur.values():
+		var rang := int(_zuletzt.get(k, -1))
+		for w in wuensche:
+			if str(w.wer) == k: rang += 1000000
+		if rang < best_rang:
+			best_rang = rang
+			best = k
+	return best
+
 ## Nach dem Drehbuch: reihum das Spielzeug, das am längsten nicht dran war. Jeder vierte Wunsch ist etwas Besonderes
 func _freier_wunsch() -> Dictionary:
-	var alle: Array = figur.values()
-	var wer := str(alle[(_naechster * 3 + zufall.randi_range(0, 1)) % alle.size()]) if not alle.is_empty() else "tueftel"
+	var wer := _wer_wuenscht()
 	if _naechster % 4 == 0:
 		var b := _besonderer(wer)
 		if not b.is_empty(): return b
@@ -733,8 +749,7 @@ func aufgestellt(b: Dorf.Bau) -> void:
 	if dorf.ist_sammler(b): _stelle_ein(b)
 	var spiel := str(SPIEL_VON.get(b.typ, ""))
 	if spiel != "" and b.typ != "haus" and dorf.zahl_bauten(b.typ) == 1 and not hat_wunsch(spiel) and _buch.is_empty():
-		var alle: Array = figur.values()
-		_wuensche({wer = str(alle[_naechster % alle.size()]), art = "spiel", spiel = spiel})
+		_wuensche({wer = _wer_wuenscht(), art = "spiel", spiel = spiel})
 		_pause = 4.0
 
 func _stelle_ein(b: Dorf.Bau) -> void:
@@ -750,11 +765,16 @@ func tisch_spiel(b: Dorf.Bau) -> Tisch:
 	var leute := bewohner(b)
 	for k: String in figur.values():
 		if leute.size() < int(a.gaeste) and not leute.has(k): leute.append(k)
+	if alle_gaeste:
+		for k: String in ["tueftel", "naschi", "mimi", "momo"]:
+			if leute.size() < int(a.gaeste) and not leute.has(k): leute.append(k)
 	leute = leute.slice(0, int(a.gaeste))
 	if leute.is_empty(): return null
-	# sitzen weniger am Tisch, als die Aufgabe will, gibt es für jeden zwei
+	# Sitzen weniger am Tisch, als die Aufgabe will: ein einfacher Tisch für die, die da sind (zwei, drei oder vier für jeden).
+	# Die Aufgabe selbst wartet, bis genug Pidis eingezogen sind
 	var t := Tisch.new()
-	if leute.size() < int(a.gaeste): t.setze(leute, leute.size() * 2)
+	tisch_ersatz = leute.size() < int(a.gaeste)
+	if tisch_ersatz: t.setze(leute, leute.size() * (2 + int(gemacht.get("tisch", 0)) % 3))
 	else: t.setze(leute, int(a.aepfel), a.get("will", []))
 	return t
 
@@ -770,6 +790,7 @@ func gegessen(t: Tisch, b: Dorf.Bau) -> bool:
 		if t.schale > 0: auf.append(t.schale)
 		seite("tisch", auf, t.anfang)
 		geschafft("tisch", true)
+		if tisch_ersatz: stufen["tisch"] = int(stufen["tisch"]) - 1
 	zeige("haus", gut)
 	ereignisse.append({art = "mahl", bau = b, gut = gut})
 	return gut
@@ -838,7 +859,7 @@ func sichern() -> Dictionary:
 		if dorf.ist_haus(dorf.bauten[i]): f.append([i, bewohner(dorf.bauten[i])])
 	return {v = 2, herzen = herzen, seiten = seiten, wuensche = wuensche, erfuellt = erfuellt, buch = _buch, naechster = _naechster, gelernt = gelernt, figur = f, gekauft = gekauft,
 		haendler_weg = haendler_weg, pakete = pakete, igel = igel, fest = fest, korb_unsauber = korb_unsauber, tisch_daneben = tisch_daneben, statistik = statistik,
-		stufen = stufen, gemacht = gemacht, geschenkt = geschenkt, reihum = _reihum}
+		stufen = stufen, gemacht = gemacht, geschenkt = geschenkt, reihum = _reihum, zuletzt = _zuletzt}
 
 static func laden(d: Dictionary, dorf_: Dorf) -> Probe:
 	var p := Probe.new(dorf_)
@@ -880,6 +901,7 @@ static func laden(d: Dictionary, dorf_: Dorf) -> Probe:
 	for k: String in d.get("gemacht", {}): p.gemacht[k] = int(d.gemacht[k])
 	p.geschenkt = int(d.get("geschenkt", 0))
 	p._reihum.assign(d.get("reihum", []))
+	for k: String in d.get("zuletzt", {}): p._zuletzt[k] = int(d.zuletzt[k])
 	p.tisch_daneben = bool(d.get("tisch_daneben", false))
 	for k: String in p.statistik: p.statistik[k] = (d.get("statistik", {}) as Dictionary).get(k, p.statistik[k])
 	for b in dorf_.bauten:

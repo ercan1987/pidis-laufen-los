@@ -181,7 +181,7 @@ Was drin ist:
 | **Wippe** (Tipp auf den Händlerplatz oder den Ballon) | Links die Ware des fliegenden Händlers, rechts legt das Kind Äpfel auf: einzeln, als Zweig (2), als Ast (5), als vollen Korb (10). Keine Zahl an der Ware, nur die Neigung. Steht die Wippe gerade, gilt der Tausch, Zettel „7 = 5 + 2“. Mit so wenigen Stücken wie möglich gibt es ein Herz dazu. Ab dem dritten Tausch fährt Naschi beim Händler mit (ein Apfel mehr), später die Zwillinge, einer auf jeder Seite (hebt sich auf) |
 | **Tisch decken** (Tipp auf ein Haus oder die Kapsel) | Äpfel aus der Schale auf die Teller ziehen oder einen Teller antippen. Die Zwillinge Mimi und Momo sind nur zufrieden, wenn keiner mehr hat. Naschi nimmt sich vorher einen. Später bleibt ein Apfel übrig, noch später hat jeder seinen eigenen Wunsch (Blase mit so vielen Äpfeln). Glocke läuten: Alle essen. Alle zufrieden: Herz und Zettel „2 + 2 = 4“ |
 | **Vier Figuren** | Tüftel (schreibt das Buch), Naschi (gelb, nimmt sich immer einen), Mimi und Momo (lila, wollen gleich viel). Tipp auf einen Pidi stellt ihn vor. Weitere Bewohner ziehen mit neuen Häusern ein |
-| **Wünsche und Herzen** | Die Pidis wünschen sich etwas (Blase über dem Kopf, Leiste links oben, Tipp zeigt den Ort). Erfüllt gibt es Herzen. Die ersten neun Wünsche führen der Reihe nach alles ein, danach kommen sie zufällig, höchstens drei zugleich. **Bei 14 Herzen feiern die Pidis ein Fest**: das Ende der ersten Viertelstunde. Danach geht es frei weiter |
+| **Wünsche und Herzen** | Die Pidis wünschen sich etwas (Blase über dem Kopf, Leiste links oben, Tipp zeigt den Ort). Erfüllt gibt es Herzen. Die ersten neun Wünsche führen der Reihe nach alles ein, danach kommen sie zufällig, höchstens drei zugleich. **Bei 14 Herzen feiern die Pidis ein Fest** (seit der Erweiterung auf zehn Spielzeuge: bei 26): das Ende der ersten Viertelstunde. Danach geht es frei weiter |
 | **Beibringen** | Steht eine Sammelhütte, schaut sie beim Körbefüllen zu. Nach drei Körben kann sie es selbst und sammelt von allein, mit ein bis drei Sternen: so sauber, wie es ihr gezeigt wurde (weniger Sterne, kleinere Ladung). Wer es später sauberer zeigt, verbessert sie. Häuser lernen genauso das Tischdecken und essen dann morgens von selbst |
 | **Notizbuch** | Jede neue Zerlegung wird eine Seite in „Tüftels Buch“. Die Schrift kommt immer nach dem Tun, nie davor |
 | **Wolken** | Kosten 10, 20 oder 30 Äpfel, also ein, zwei oder drei volle Körbe |
@@ -194,6 +194,37 @@ Was drin ist:
 So wird getestet: Kind spielen lassen, nichts erklären. Nach dem Fest sagen: „Du kannst aufhören oder weiterspielen.“ Danach im Menü unter „Für Erwachsene“ ablesen, wie lange es von sich aus weitergespielt hat. Für das nächste Kind dort „Probe neu anfangen“.
 
 Was die Probe noch nicht hat: eigene Stimmen und Geräusche für die Spielzeuge (es klingen die vorhandenen), Kleidung der Figuren, Pläne und Werkzeuge (Baustein E), mehr als Äpfel. Geprüft ist sie im Testbrowser (Maus, quer) und als nachgestelltes Handy mit Fingertipps (hochkant), noch nicht auf einem echten Gerät und noch mit keinem Kind.
+
+### Zehn Spielzeuge, 300 Aufgaben (31.12.2026)
+
+Ercans Urteil zur ersten Probe: „es ist ok. Aber noch viel zu eintönig. Man muss immer wieder wieder das gleiche machen. Das muss hunderte von unterschiedlichen Tasks beinhalten, dass es spannend bleibt“.
+
+Die Diagnose dazu: Drei Spielzeuge mit je drei Stufen waren nach wenigen Minuten ausgeschöpft, danach kam immer derselbe Korb. Geändert sind zwei Dinge.
+
+**Mehr Spielzeuge.** Zu Korb, Wippe und Tisch kommen sieben weitere, jedes mit einer anderen Art zu denken und einem anderen Griff:
+
+![Zehn Spielzeuge](probe/zehn_spielzeuge.jpg)
+
+| Spielzeug | Was das Kind tut | Was es dabei übt, ohne dass es draufsteht |
+|---|---|---|
+| Blumenbeet | Blumen in die Lücken einer Reihe pflanzen. Was nicht passt, hüpft zum Igel | Muster erkennen und fortsetzen, auch wachsende |
+| Hüpfsteine | Pidi mit Sprüngen zu 1, 2, 5 oder 10 über den Teich zu den Äpfeln schicken, auch zurück. Ins Loch gehüpft: platsch, zurück ans Ufer | Zahlenstrahl bis 20, Plus und Minus als Weg |
+| Aufstellen | Pidis antippen und tauschen, bis sie der Größe oder ihrer Karte nach stehen. Oder die Karte finden, die beim Durchzählen fehlt | Ordnen, kleiner und größer, Zählen in Schritten |
+| Brücke | Bretter verschiedener Länge über den Bach legen. Zu lang kippt ins Wasser | Längen zusammensetzen, gleiche Teile (Vorstufe von Mal und Geteilt) |
+| Vorratslager | Die Schale antippen, in der mehr (weniger, gleich viel) liegt, manchmal geht gleich der Deckel zu | Mengen auf einen Blick, Vergleichen, zwei Häufchen zusammen |
+| Schatzweg | Pfeile aneinanderreihen, dann läuft Pidi los. Am Busch gibt es einen Rums | Wege planen, Reihenfolgen, erstes Programmieren |
+| Spiegelbrunnen | Seerosen so legen wie auf der anderen Seite des Spiegels | Symmetrie |
+
+**Leitern statt Stufen.** Jedes Spielzeug hat eine Leiter aus 28 bis 37 Aufgaben, zusammen 300 in 99 Arten. Jede Aufgabe hat einen kurzen Satz oben („Nimm genau drei Bretter.“, „Heute nur Zweier-Sprünge.“, „Naschi will immer die vollere Schale.“). Die Pidis wünschen sich reihum das Spielzeug, das am längsten nicht dran war, nie zweimal dasselbe hintereinander. Wer ein Spielzeug von sich aus antippt, bekommt dessen nächste Aufgabe. Gelöst, aber nicht so wie gewünscht (vier Bretter statt drei): „Noch einmal!“, ohne Strafe.
+
+Ehrlich dazu: 300 ist die Zahl der einzelnen Aufgaben. Echte Abwechslung bringen die zehn Spielzeuge und die 99 Arten; innerhalb einer Art ändern sich Zahlen, Größe und Anordnung, nicht die Regel. Ob sich das für ein Kind abwechslungsreich genug anfühlt, zeigt erst der Test.
+
+**Neue Orte als Geschenk.** Die sieben neuen Spielzeuge stehen nicht von Anfang an da. Der Händler bringt sie als Paket, bei 4, 7, 10, 13, 16, 19 und 22 Herzen, das Kind stellt sie selbst auf. So kommt bis zum Fest immer wieder etwas Neues dazu (wie schnell, ist an einem Kind noch nicht gemessen). Das Fest ist deshalb von 14 auf 26 Herzen gerückt. Die Orte sehen vorerst aus wie Gebäude von Planet 1 (Beet, Steinhütte, Bank, Sägewerk, Lager, Holzhütte, Brunnen); eigene Modelle dafür gibt es noch nicht.
+
+**Zahlen ja, Aufgaben nie** gilt weiter: Zahlen stehen dort, wo sie Namen sind (Steine am Teich, Karten der Pidis), Rechenzeichen erst auf dem Zettel am Ende („5 + 3 + 1 = 9“, „10 + 10 − 1 − 2 = 17“, „9 < 11 < 12 < 15“, „8 > 5“).
+
+![Brücke am Ende](probe/bruecke_ende.jpg)
+![Insel mit allen Orten](probe/insel_zehn.jpg)
 
 ## 7. Was bleibt, was sich ändert
 
