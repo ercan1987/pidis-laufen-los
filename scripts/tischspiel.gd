@@ -23,7 +23,7 @@ var _froh: Array[bool] = []
 func _ready() -> void:
 	super()
 	stelle_aufgabe("tisch")
-	if probe.tisch_ersatz: satz = "Deck den Tisch!" if t.gaeste.size() < 2 else ("Beide wollen gleich viel." if t.gaeste.size() == 2 else "Alle wollen gleich viel.")
+	if probe.tisch_ersatz: satz = Sprache.TISCH_ERSATZ[clampi(t.gaeste.size(), 1, 3) - 1]
 	for i in t.gaeste.size():
 		unterwegs.append(0)
 		_froh.append(false)
@@ -45,12 +45,19 @@ func ordne() -> void:
 		var weit := Vector2(minf(.92 * e, g.x / 2 - maxf(r.x, r.z) - 84), .92 * e)
 		gast_ort.append(mitte_ + v * weit + Vector2(0, .2 * e))
 
+func sprech_art() -> String:
+	for n: int in t.will:
+		if n > 0: return "wuensche"
+	return ""
+
 func schritt(dt: float) -> void:
 	if _glocke >= 0:
 		_glocke += dt
 		if _glocke > (3.0 if _gut else 1.9) and laeuft():
 			if _gut: schliesse()
-			else: nochmal_seit = 0.0      # nicht alle zufrieden: derselbe Tisch noch einmal
+			else:
+				nochmal_seit = 0.0      # nicht alle zufrieden: derselbe Tisch noch einmal
+				sprich_ende(false)
 		return
 	if _nasch > 0:
 		_nasch -= dt
@@ -144,6 +151,7 @@ func _laeute() -> void:
 	probe.gegessen(t, bau)
 	Klang.spiele("stern", -2)
 	if _gut:
+		sprich_ende(true)
 		Klang.spiele("sieg", -6)
 		funke(mitte_ + Vector2(0, -.5 * e), 20)
 

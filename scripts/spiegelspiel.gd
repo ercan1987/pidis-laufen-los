@@ -28,6 +28,8 @@ func feld(f: Vector2i, eigen: bool) -> Vector2:
 
 func _knopf(i: int) -> Rect2: return Rect2(g.x / 2 + (i - 1) * 150 + 10, g.y - r.w - 128, 130, 112)
 
+func sprech_art() -> String: return "bunt" if s.farben > 1 else ""
+
 func schritt(dt: float) -> void:
 	for k: Vector2i in _seit.keys(): _seit[k] += dt
 	if _fertig_warten >= 0:

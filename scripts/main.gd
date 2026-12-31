@@ -9,6 +9,7 @@ var _decke := Node2D.new()
 static var nackt := false      # ?nackt=1: Insel ohne Bedienung, für Bilder und Entwürfe
 static var spiel_start := 0    # ?probe=1&spiel=1 bis 10: öffnet in der Probe sofort dieses Spielzeug (zum Prüfen), &stufe=7 seine achte Aufgabe
 static var stufe_start := -1
+static var hoer := 0           # ?hoer=1: schreibt jeden Satz, den die Stimme spricht, in die Konsole (zum Prüfen). ?hoer=2: dazu eine Hörprobe (alle Lobworte) nach dem ersten Griff
 static var selbst := 0         # ?selbst=1: das Spielzeug spielt sich zum Prüfen selbst, ?selbst=2: danach gleich die nächste Aufgabe, bis die Leiter zu Ende ist
 
 func _ready() -> void:
@@ -28,6 +29,7 @@ func _ready() -> void:
 	spiel_start = _adresse("spiel")
 	stufe_start = _adresse("stufe") if _hat_adresse("stufe") else -1
 	selbst = _adresse("selbst")
+	hoer = _adresse("hoer")
 	if _adresse("probe") > 0: zeige_probe()
 	elif _adresse("insel") > 0: zeige_insel(clampi(_adresse("insel"), 1, Daten.PLANETEN))
 	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)

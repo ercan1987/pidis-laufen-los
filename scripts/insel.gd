@@ -75,6 +75,10 @@ var spiel: Spielzeug                # offenes Spielzeug (eines der zehn aus aufg
 var _fest_wartet := false           # das Fest ist erreicht, die Tafel kommt, sobald das Spielzeug zu ist
 var _ballon := 0.0                  # Händlerballon: 0 weg, 1 gelandet
 var _ruhe := 0.0                    # Sekunden ohne Finger
+var _ruhe_mal := 0                  # so oft hat die Insel seitdem von selbst auf den ersten Wunsch gezeigt (die Stimme nur die ersten beiden Male)
+var _hallo := false                 # neue Insel: Die Stimme begrüßt das Kind, sobald der Browser Ton freigibt
+var _war_wach := false              # der erste Griff war da (vorher gibt der Browser keinen Ton frei)
+var _zeig_spaeter := {}             # dieser Wunsch wird gezeigt, sobald die Stimme ausgeredet hat
 
 
 static func neu(m: Main, planet := 1) -> Insel:
@@ -139,6 +143,7 @@ func _ready() -> void:
 		add_child(leiste)
 		probe.ereignisse.clear()
 		_ballon = 1.0 if probe.haendler_da() else 0.0
+		_hallo = probe.herzen == 0 and probe.erfuellt == 0 and probe.gemacht.is_empty() and Main.selbst == 0 and Main.spiel_start <= 0
 		if Main.spiel_start > 0: _pruef_start.call_deferred()
 	dorf.ereignisse.clear()
 	for z in Dorf.ZONEN + 1: _wolkenfelder.append([])
@@ -187,7 +192,19 @@ func _process(dt: float) -> void:
 		_ruhe += dt
 		if _ruhe > 25 and not spiel and modus == "" and not probe.wuensche.is_empty() and leiste.frei():
 			_ruhe = 0
-			zeige_wunsch(probe.wuensche[0])
+			_ruhe_mal += 1
+			zeige_wunsch(probe.wuensche[0], Probeleiste.STUMM if _ruhe_mal > 2 else Probeleiste.JETZT)
+		# Der Ton ist da (im Browser erst nach dem ersten Griff): Auf einer neuen Insel begrüßt die Stimme das Kind.
+		# Danach, und auch beim Wiederkommen, zeigt die Insel den ersten Wunsch
+		if not _war_wach and Klang.wach and zeit > .8 and not spiel and leiste.frei():
+			_war_wach = true
+			if Main.selbst == 0 and Main.spiel_start <= 0 and modus == "" and not Klang.spricht():
+				if _hallo: Klang.sprich(Sprache.HALLO, true)
+				if not probe.wuensche.is_empty(): _zeig_spaeter = probe.wuensche[0]
+		if not _zeig_spaeter.is_empty() and not Klang.spricht() and not spiel and modus == "" and leiste.frei():
+			var w := _zeig_spaeter
+			_zeig_spaeter = {}
+			if probe.wuensche.has(w): zeige_wunsch(w, Probeleiste.DANACH)
 	_ereignisse()
 	for s in schweben: s.t += dt
 	schweben = schweben.filter(func(s: Dictionary) -> bool: return s.t < 1.7)
@@ -335,7 +352,7 @@ func zeige_ziel(nur_wolke := false) -> void:
 ## Kamera zu einem Feld, ein Pfeil zeigt ein paar Sekunden darauf
 func zeige_feld(f: Vector2i) -> void:
 	zeiger = f
-	_zeiger_uhr = 6.0
+	_zeiger_uhr = 9.0      # so lange, dass der Pfeil noch steht, wenn die Stimme „wo der Pfeil zeigt“ gesagt hat
 	_fahre_zu(welt(Vector2(f) + Vector2(.5, .5)) + Vector2(0, -40), clampf(zoom, .6, .9))
 
 func _fahre_zu(ziel: Vector2, zoom_: float) -> void:
@@ -360,6 +377,7 @@ func _begrenze() -> void:
 
 func gedrueckt(p: Vector2) -> void:
 	_ruhe = 0
+	_ruhe_mal = 0
 	if spiel: spiel.gedrueckt(p)
 	else: super(p)
 
@@ -549,7 +567,7 @@ func spiel_zu(s: Spielzeug) -> void:
 	sichere()
 	if _fest_wartet:
 		_fest_wartet = false
-		if Main.selbst == 0 and not danach.is_valid(): leiste.fest_seit = 0.0
+		if Main.selbst < 2 and not danach.is_valid(): leiste.fest_seit = 0.0      # nicht im Kettenlauf (?selbst=2), dort ginge es nicht weiter
 	if danach.is_valid(): danach.call()
 	elif Main.selbst >= 2 and s.spiel != "":
 		# Prüflauf: gleich die nächste Aufgabe desselben Spielzeugs, bis seine Leiter zu Ende ist
@@ -609,7 +627,7 @@ func _pruef_start() -> void:
 
 func oeffne_wippe() -> void:
 	if not probe.haendler_da():
-		leiste.sage("Der Händler ist unterwegs. Gleich landet er wieder.", "s_ballon")
+		leiste.sage(Sprache.HAENDLER_WEG, "s_ballon")
 		return
 	oeffne(Wippenspiel.new())
 
@@ -630,7 +648,7 @@ func stelle_auf(typ: String) -> void:
 	kam = welt(dorf.mitte(dorf.kapsel)) + Vector2(0, -30)
 	_begrenze()
 	waehle_bau(typ)
-	leiste.sage("Wohin damit? Schieb es an seinen Platz.", "s_paket")
+	leiste.sage(Sprache.WOHIN, "s_paket", "", Sprache.HAKEN)
 
 ## Der sichtbare Apfelbaum, der dem Landeplatz am nächsten steht
 func _baum_nah() -> Vector2i:
@@ -645,8 +663,10 @@ func _baum_nah() -> Vector2i:
 	return best
 
 ## Wo ein Wunsch spielt: das Feld, auf das der Pfeil zeigt (oder -1), bei einer Wolke die Kamerafahrt dorthin
-func zeige_wunsch(w: Dictionary) -> void:
-	leiste.sage(probe.satz(w), "", str(w.wer))
+func zeige_wunsch(w: Dictionary, ton := Probeleiste.JETZT) -> void:
+	var stumm := ton == Probeleiste.STUMM
+	_zeig_spaeter = {}
+	leiste.sage(probe.satz(w), "", str(w.wer), "", ton)
 	var ziel := Vector2i(-1, -1)
 	match str(w.art):
 		"spiel":
@@ -658,11 +678,11 @@ func zeige_wunsch(w: Dictionary) -> void:
 				for b in dorf.bauten:
 					if str(Probe.SPIEL_VON.get(b.typ, "")) == spiel and ziel.x < 0: ziel = b.feld
 				if ziel.x < 0 and not probe.pakete.is_empty():
-					leiste.sage("Stell erst das Paket auf.", "s_paket")
+					leiste.sage(Sprache.ERST_PAKET, "s_paket", "", Sprache.PAKET_TIPP)
 					return
 		"tausch":
 			if not probe.pakete.is_empty():
-				leiste.sage("Stell erst das Paket auf.", "s_paket")
+				leiste.sage(Sprache.ERST_PAKET, "s_paket", "", Sprache.PAKET_TIPP)
 				return
 			if probe.markt(): ziel = probe.markt().feld
 		"lernen": ziel = _baum_nah()
@@ -670,8 +690,11 @@ func zeige_wunsch(w: Dictionary) -> void:
 			for z in range(1, Dorf.ZONEN + 1):
 				if not dorf.auf[z]:
 					_fahre_zu(_schild_ort(z) + Vector2(0, 60), clampf(zoom, .5, .8))
+					if not stumm: Klang.sprich(Sprache.WOLKE_TIPP)
 					return
-	if ziel.x >= 0: zeige_feld(ziel)
+	if ziel.x >= 0:
+		zeige_feld(ziel)
+		if not stumm: Klang.sprich(Sprache.PFEIL)
 
 ## Tipp auf die Insel in der Probe: Bäume, Hütten, Häuser und der Händlerplatz sind Spielzeuge
 func _probe_tipp(p: Vector2) -> void:
@@ -726,7 +749,7 @@ func _probe_ereignisse() -> void:
 				Klang.spiele("stern", -3)
 				leiste.neuer_wunsch(e.wunsch)
 				# Die ersten Wünsche zeigen von selbst, wo es langgeht
-				if not spiel and modus == "" and probe.erfuellt < 5: zeige_wunsch(e.wunsch)
+				if not spiel and modus == "" and probe.erfuellt < 5: _zeig_spaeter = e.wunsch      # sobald die Stimme ausgeredet hat
 			"erfuellt":
 				Klang.spiele("sieg", -6)
 				leiste.melde({art = "erfuellt", wunsch = e.wunsch})
@@ -750,11 +773,11 @@ func _probe_ereignisse() -> void:
 			"haendler": Klang.spiele("huepf", -6, .7)
 			"erster_haendler":
 				Klang.spiele("huepf", -4, .7)
-				leiste.sage("Ein Ballon! Der Händler ist gelandet.", "s_ballon")
+				leiste.sage(Sprache.BALLON, "s_ballon", "", "", Probeleiste.DANACH)
 			"geschenk":
 				Klang.spiele("sieg", -5)
-				leiste.melde({art = "geschenk", typ = str(e.typ)})
-				if not spiel: leiste.sage("Der Händler bringt etwas Neues. Stell es auf!", "s_paket")
+				leiste.melde({art = "geschenk", typ = str(e.typ)}, not spiel)
+				if not spiel: leiste.sage(Sprache.PAKET_DA, "s_paket", "", Sprache.PAKET_TIPP, Probeleiste.DANACH)
 			"tausch", "korb", "mahl", "geschafft": sichere()
 	probe.ereignisse.clear()
 

@@ -15,6 +15,7 @@ func _init() -> void:
 	_wippe()
 	_tisch()
 	_leitern()
+	_stimme()
 	_spiele(1, true)
 	_spiele(7, false)
 	Daten.waehle(1)
@@ -22,6 +23,28 @@ func _init() -> void:
 	pruef(d.pidis.size() == 3 and Daten.ESSEN and Daten.KAPSELKISTE == 10 and Daten.GRENZE == 20, "Zurück auf Planet 1 gelten wieder seine Tabellen")
 	print("FEHLER: %d" % fehler)
 	quit(1 if fehler else 0)
+
+## Die Stimme: Jedes Spielzeug hat eine Erklärung, jeder Satz lässt sich sprechen, und zu jedem Satz gibt es eine Aufnahme (tools/stimme.py)
+func _stimme() -> void:
+	for sp in Aufgaben.SPIELE: pruef(Sprache.ERKLAER.has(sp) and str(Sprache.ERKLAER[sp]).length() > 20, "Erklärung für %s fehlt" % sp)
+	for k: String in Sprache.ERKLAER_ART: pruef(Aufgaben.SPIELE.has(k.split("/")[0]), "Erklärung %s gehört zu keinem Spielzeug" % k)
+	pruef(Sprache.saetze("Der Wecker zeigt 7:30. Eine Stunde später gibt es Essen.").size() == 2, "Sätze teilen: Uhrzeit")
+	pruef(Sprache.saetze("Zwei Äpfel, aber nur ein Tipp! Und dann?").size() == 2, "Sätze teilen: Ausruf und Frage")
+	var saetze := {}
+	for t in Sprache.alle():
+		pruef(not t.contains("%"), "Platzhalter im Sprechtext: " + t)
+		for s in Sprache.saetze(t): saetze[s] = true
+	var ohne: Array[String] = []
+	for s: String in saetze:
+		pruef(s.length() <= 80, "Satz zu lang zum Sprechen: " + s)
+		if not FileAccess.file_exists("res://assets/stimme/%s.ogg" % s.md5_text().left(12)): ohne.append(s)
+	pruef(ohne.is_empty(), "%d Sätze ohne Aufnahme (tools/stimme.py noch einmal starten), z. B.: %s" % [ohne.size(), " | ".join(ohne.slice(0, 4))])
+	# keine verwaisten Aufnahmen
+	var da := 0
+	for f in DirAccess.get_files_at("res://assets/stimme"):
+		if f.ends_with(".ogg"): da += 1
+	pruef(da <= saetze.size(), "%d Aufnahmen, aber nur %d Sätze" % [da, saetze.size()])
+	print("Stimme: %d Sätze, %d Aufnahmen" % [saetze.size(), da])
 
 func _korb() -> void:
 	pruef(Probe.Korb.geht(10, [5, 5]) and Probe.Korb.geht(7, [4, 2, 1, 5]) and not Probe.Korb.geht(1, [2, 3, 5]) and Probe.Korb.geht(0, []), "Teilsummen")

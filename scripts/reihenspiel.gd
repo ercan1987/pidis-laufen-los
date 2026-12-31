@@ -34,6 +34,8 @@ func _warte(i: int) -> Rect2:
 	var breit := minf(170, (g.x - r.x - r.z - 60) / maxi(n, 1))
 	return Rect2(g.x / 2 + (i - n / 2.0) * breit + 6, g.y - r.w - 190, breit - 12, 176)
 
+func sprech_art() -> String: return "folge" if f else ""
+
 func schritt(dt: float) -> void:
 	for k: int in _nein.keys(): _nein[k] += dt
 	if _welle >= 0:

@@ -16,12 +16,16 @@ var _felder: Array = []            # Vorrat unten: [Wert, Rect2]
 var _stuecke: Array = []           # was rechts liegt: [Nummer in w.rechts, Mitte auf dem Brett, Wert]
 var _neu := {}                     # Nummer in w.rechts -> Sekunden, seit es aufgelegt wurde
 var _holen := false
+var _holen_gesagt := false
+var _gerade_gesagt := false
 
 func _ready() -> void:
 	super()
 	w = probe.wippe_spiel()
 	if w.frei: stelle_aufgabe("wippe")      # der Händler wiegt seine Sachen: kostet nichts
-	else: satz = "Tausch: Leg Äpfel auf, bis die Wippe gerade steht."
+	else: satz = Sprache.TAUSCH
+
+func _erklaer_schluessel() -> String: return "wippe/tausch" if not w.frei else super()
 
 ## Die Stücke, die es heute gibt
 func _werte() -> Array[int]:
@@ -61,8 +65,14 @@ func schritt(dt: float) -> void:
 		_felder.append([werte[i], f])
 		knopf("wert%d" % i, f, _lege.bind(werte[i], f.get_center()))
 	if not w.reicht():
+		if not _holen_gesagt and blende >= 1: Klang.sprich(Sprache.AEPFEL_HOLEN)
+		_holen_gesagt = _holen_gesagt or blende >= 1
 		_holen = true
 		knopf("holen", Rect2(g.x / 2 - 150, y - 80, 300, 64), _hole_aepfel)
+	# Steht die Wippe gerade, aber es ginge mit weniger Stücken: Das sagt die Blase, und die Stimme
+	var gerade := w.gleich() and absf(winkel) < .03 and w.frei and not w.fertig()
+	if gerade and not _gerade_gesagt: Klang.sprich(Sprache.GERADE, true)
+	_gerade_gesagt = gerade
 	if w.gleich() and absf(winkel) < .012 and absf(_dreh) < .05:
 		_gleich += dt
 		if _gleich > .8:
@@ -106,6 +116,7 @@ func _handschlag() -> void:
 	if not probe.getauscht(w): return
 	_fertig = 0.0
 	Klang.spiele("sieg", -5)
+	Klang.sprich(Sprache.ABGEMACHT, true, true)
 	funke(achse + Vector2(0, -80), 22)
 	var typ := w.typ
 	danach = func() -> void: insel.stelle_auf(typ)
@@ -211,7 +222,7 @@ func _draw() -> void:
 	# Stern über der Achse: leuchtet, wenn die Wippe gerade steht
 	var gerade := w.gleich() and absf(winkel) < .03
 	var sm := achse + Vector2(0, -.42 * e)
-	if gerade and w.frei and not w.fertig() and laeuft(): male_blase("Gerade! Geht es mit weniger Stücken?", sm + Vector2(0, -40))
+	if gerade and w.frei and not w.fertig() and laeuft(): male_blase(Sprache.GERADE, sm + Vector2(0, -40))
 	if gerade or _fertig >= 0 or fertig_seit >= 0:
 		Mal.punkt(self, sm, 44 + sin(zeit * 8) * 4, Color(1, .92, .4, .45))
 		Spielbild.stern(self, sm, 30 + 4 * sin(zeit * 8), Mal.GELB, sin(zeit * 2) * .2)

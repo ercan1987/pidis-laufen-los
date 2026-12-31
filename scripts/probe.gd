@@ -59,6 +59,7 @@ var stufen := {}                       # Spielzeug -> Nummer der nächsten Aufga
 var gemacht := {}                      # Spielzeug -> so viele Aufgaben geschafft
 var geschenkt := 0                     # so viele Orte hat der Händler schon gebracht
 var _reihum: Array[String] = []        # Spielzeuge in der Reihenfolge, in der sie zuletzt gewünscht wurden
+var gehoert := {}                      # Erklärung (Spielzeug oder Spielzeug/Art) -> wie oft sie schon von selbst gesprochen wurde
 var _zuletzt := {}                     # Figur -> Nummer ihres letzten Wunsches: Wer am längsten nichts wollte, ist als Nächster dran
 var _pause := 1.5                      # Sekunden bis zum nächsten Wunsch
 var _naechster := 1
@@ -561,13 +562,13 @@ func satz(w: Dictionary) -> String:
 	var wer := name_von(str(w.wer))
 	match str(w.art):
 		"spiel": return str(aufgabe(str(w.spiel)).satz)
-		"tausch": return "%s wünscht sich: %s. Tausche beim Händler!" % [wer, _mit_artikel(str(w.typ))]
-		"wolke": return "%s ist neugierig: Was ist unter der Wolke?" % wer
-		"lernen": return "Zeig der Hütte, wie man Körbe füllt!"
+		"tausch": return Sprache.WUNSCH_TAUSCH % [wer, _mit_artikel(str(w.typ))]
+		"wolke": return Sprache.WUNSCH_WOLKE % wer
+		"lernen": return Sprache.LERNEN
 	return ""
 
 static func _mit_artikel(typ: String) -> String:
-	return {haus = "ein Haus", sammler = "eine Sammelhütte", beet = "ein Blumenbeet", laterne = "eine Laterne", bank = "eine Bank"}.get(typ, "etwas Neues")
+	return Sprache.ARTIKEL.get(typ, "ein Haus")
 
 ## Bild für die Wunschblase
 func zeichen(w: Dictionary) -> String:
@@ -926,7 +927,7 @@ func sichern() -> Dictionary:
 		if dorf.ist_haus(dorf.bauten[i]): f.append([i, bewohner(dorf.bauten[i])])
 	return {v = 2, herzen = herzen, seiten = seiten, wuensche = wuensche, erfuellt = erfuellt, buch = _buch, naechster = _naechster, gelernt = gelernt, figur = f, gekauft = gekauft,
 		haendler_weg = haendler_weg, pakete = pakete, igel = igel, fest = fest, korb_unsauber = korb_unsauber, tisch_daneben = tisch_daneben, statistik = statistik,
-		stufen = stufen, gemacht = gemacht, geschenkt = geschenkt, reihum = _reihum, zuletzt = _zuletzt}
+		stufen = stufen, gemacht = gemacht, geschenkt = geschenkt, reihum = _reihum, zuletzt = _zuletzt, gehoert = gehoert}
 
 static func laden(d: Dictionary, dorf_: Dorf) -> Probe:
 	var p := Probe.new(dorf_)
@@ -969,6 +970,7 @@ static func laden(d: Dictionary, dorf_: Dorf) -> Probe:
 	p.geschenkt = int(d.get("geschenkt", 0))
 	p._reihum.assign(d.get("reihum", []))
 	for k: String in d.get("zuletzt", {}): p._zuletzt[k] = int(d.zuletzt[k])
+	for k: String in d.get("gehoert", {}): p.gehoert[k] = int(d.gehoert[k])
 	p.tisch_daneben = bool(d.get("tisch_daneben", false))
 	for k: String in p.statistik: p.statistik[k] = (d.get("statistik", {}) as Dictionary).get(k, p.statistik[k])
 	for b in dorf_.bauten:

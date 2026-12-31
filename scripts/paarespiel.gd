@@ -31,6 +31,8 @@ func _ort(i: int) -> Vector2:
 	var mitte_y := oben() + (g.y - r.w - oben() - (200.0 if hochkant else 184.0)) / 2 + 20
 	return Vector2(g.x / 2 + (i % spalten - (in_zeile - 1) / 2.0) * kb, mitte_y + (i / spalten - (zeilen - 1) / 2.0) * kb * 1.22)
 
+func sprech_art() -> String: return "verdeckt" if q.verdeckt else ""
+
 func schritt(dt: float) -> void:
 	for i in _auf.size():
 		var offen := not q.verdeckt or q.gefunden[i] or q.auf.has(i)

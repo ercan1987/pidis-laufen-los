@@ -21,6 +21,9 @@ var _buch_neu := 9.0
 var _blatt := 0
 var _loeschen := 0.0
 var _zeit := 0.0
+var _fest_gesagt := false
+var _wolke_gesagt := -1                # die Wolke, deren Karte die Stimme schon erklärt hat
+var _bau_gesagt: Variant = null        # das Gebäude, dessen Karte die Stimme schon erklärt hat
 var _l := 0.0
 var _o := 0.0
 var _re := 0.0
@@ -32,7 +35,24 @@ func _process(dt: float) -> void:
 	_herz_hupf += dt
 	_buch_neu += dt
 	_loeschen = maxf(0, _loeschen - dt)
-	if fest_seit >= 0: fest_seit += dt
+	if fest_seit >= 0:
+		fest_seit += dt
+		if not _fest_gesagt and fest_seit > .5:
+			_fest_gesagt = true
+			Klang.sprich(Sprache.FEST, true)
+			Klang.sprich(Sprache.FEST_WEITER)
+	# Die Karte einer Wolke geht auf: Die Stimme sagt, was der Knopf tut
+	if insel.gewaehlt is int and not insel.spiel:
+		if _wolke_gesagt != int(insel.gewaehlt):
+			_wolke_gesagt = int(insel.gewaehlt)
+			Klang.sprich(Sprache.WOLKE, true)
+	else: _wolke_gesagt = -1
+	# Die Karte eines Gebäudes ohne Spielzeug: Der gelbe Knopf versetzt es
+	if insel.gewaehlt is Dorf.Bau and not insel.spiel and insel.modus == "":
+		if _bau_gesagt != insel.gewaehlt:
+			_bau_gesagt = insel.gewaehlt
+			Klang.sprich(Sprache.VERSETZEN, true)
+	else: _bau_gesagt = null
 	for nr: int in _blitz.keys(): _blitz[nr] += dt
 	for m in meldungen: m.t = float(m.t) + dt
 	meldungen = meldungen.filter(func(m: Dictionary) -> bool: return float(m.t) < 3.6)
@@ -45,19 +65,38 @@ func _process(dt: float) -> void:
 	_herzen = _herzen.filter(func(h: Dictionary) -> bool: return float(h.t) < .8)
 
 # ---------- Was die Insel meldet ----------
-func sage(text: String, bild := "", wer := "") -> void:
+## Ein Satz in der Blase, und die Stimme spricht ihn. dazu: was die Stimme noch anhängt, ohne dass es dasteht
+## ton: JETZT (das Kind hat getippt: Was gerade gesprochen wird, bricht ab), DANACH (die Insel meldet etwas: hinten anstellen), STUMM
+const JETZT := 0
+const DANACH := 1
+const STUMM := 2
+func sage(text: String, bild := "", wer := "", dazu := "", ton := JETZT) -> void:
 	_satz = text
 	_satz_bild = bild
 	_satz_wer = wer
 	_satz_uhr = 7.0
+	if ton == STUMM: return
+	Klang.sprich(text, ton == JETZT)
+	if dazu != "": Klang.sprich(dazu)
 
 func neuer_wunsch(w: Dictionary) -> void: _blitz[int(w.nr)] = 0.0
 
-func melde(d: Dictionary) -> void:
+func melde(d: Dictionary, stumm := false) -> void:
 	d.t = 0.0
+	if not stumm: Klang.sprich(_melde_text(d))
 	if str(d.art) == "seite": _buch_neu = 0.0
 	meldungen.append(d)
 	if meldungen.size() > 3: meldungen.pop_front()
+
+func _melde_text(d: Dictionary) -> String:
+	match str(d.art):
+		"erfuellt": return Sprache.DANKE
+		"seite": return Sprache.NEUE_SEITE
+		"gelernt": return Sprache.HUETTE_KANN if str(d.typ) == "sammler" else Sprache.HAUS_KANN
+		"besser": return Sprache.BESSER
+		"einzug": return Sprache.EINZUG % Probe.name_von(str(d.figur))
+		"geschenk": return Sprache.GESCHENK
+	return ""
 
 ## Herzen fliegen von dort, wo sie verdient wurden, in die Leiste
 func herz(n: int, bei: Variant) -> void:
@@ -94,11 +133,15 @@ func _buch_auf() -> void:
 	buch = true
 	menue = false
 	_blatt = maxi(0, _blaetter() - 1)
+	Klang.sprich(Sprache.BUCH_LEER if probe.seiten.is_empty() else Sprache.BUCH, true)
 func _eltern_auf() -> void:
 	eltern = true
 	menue = false
 	_loeschen = 0
-func _fest_zu() -> void: fest_seit = -1.0
+func _fest_zu() -> void:
+	fest_seit = -1.0
+	_fest_gesagt = false
+	Klang.schweig()
 func _zeig(i: int) -> void:
 	if i < probe.wuensche.size(): insel.zeige_wunsch(probe.wuensche[i])
 func _paket() -> void:
@@ -111,7 +154,7 @@ func _puste() -> void:
 	var z := int(insel.gewaehlt)
 	if insel.dorf.entdecke(z): insel.gewaehlt = null
 	else:
-		sage("Dafür brauchst du mehr Äpfel. Fülle Körbe!", "s_korb_voll")
+		sage(Sprache.MEHR_AEPFEL, "s_korb_voll")
 		Klang.spiele("pfft", -6)
 
 func _neu_anfangen() -> void:
@@ -177,8 +220,9 @@ func ordne() -> void:
 	s.knopf("menue", Rect2(_re - 66, _o, 66, 62), _menue_um)
 	if menue:
 		s.knopf("ton", Rect2(_re - 66, _o + 72, 66, 62), Klang.umschalten)
-		s.knopf("karte", Rect2(_re - 66, _o + 144, 66, 62), s.zur_karte)
-		s.knopf("eltern", Rect2(_re - 250, _o + 216, 250, 56), _eltern_auf)
+		s.knopf("stimme", Rect2(_re - 66, _o + 144, 66, 62), Klang.stimme_umschalten)
+		s.knopf("karte", Rect2(_re - 66, _o + 216, 66, 62), s.zur_karte)
+		s.knopf("eltern", Rect2(_re - 250, _o + 288, 250, 56), _eltern_auf)
 	for i in probe.wuensche.size(): s.knopf("wunsch%d" % i, _chip(i), _zeig.bind(i))
 	if s.modus != "":
 		s.knopf("nein", Rect2(g.x / 2 - 170, _un - 94, 150, 90), s.schluss)
@@ -286,6 +330,14 @@ func _male_leiste() -> void:
 	for i in 3: draw_line(m + Vector2(-15, -11 + i * 11), m + Vector2(15, -11 + i * 11), Mal.TINTE, 5, true)
 	if menue:
 		s.male_ton(self)
+		# die Stimme an oder aus (ohne Ton schweigt sie ohnehin)
+		m = s.male_knopf(self, "stimme", Mal.CREME, 20)
+		var an := Stand.stimme and Stand.ton
+		var blau := Mal.BLAU if an else Color(.62, .6, .56)
+		Mal.flaeche(self, Rect2(m + Vector2(-20, -17), Vector2(40, 28)), blau, 11)
+		draw_colored_polygon(PackedVector2Array([m + Vector2(-10, 9), m + Vector2(-13, 21), m + Vector2(2, 10)]), blau)
+		for i in 3: Mal.punkt(self, m + Vector2(-10 + i * 10, -3 - (3 * maxf(0, sin(_zeit * 8 - i * .9)) if an and Klang.spricht() else 0.0)), 3.2, Color.WHITE)
+		if not an: draw_line(m + Vector2(-21, 19), m + Vector2(21, -19), Mal.ROT, 5, true)
 		m = s.male_knopf(self, "karte", Mal.CREME, 20)
 		Mal.mitte(self, "rakete", m, 44, Color.WHITE, Vector2.ONE, .5)
 		m = s.male_knopf(self, "eltern", Mal.CREME, 18)
@@ -386,6 +438,8 @@ func _male_meldungen() -> void:
 	var g := insel.g
 	# über einem offenen Spielzeug: dort, wo es Platz dafür hat (meist unter seinem Satz)
 	var ort := Vector2(g.x / 2, _o + 84.0) if not insel.spiel else insel.spiel.meldung_ort()
+	# auf der Insel unter der Sprechblase, solange eine dasteht (sonst liegen beide übereinander)
+	if not insel.spiel and insel.modus == "" and _satz_uhr > 0 and _satz != "": ort.y = _o + 78.0 + 96.0
 	var y := ort.y
 	for d in meldungen:
 		var t := float(d.t)
@@ -399,24 +453,13 @@ func _male_meldungen() -> void:
 			"erfuellt":
 				kopf_ton = Probe.ton_von(str(d.wunsch.wer))
 				herzen = int(d.wunsch.herzen)
-				text = "Danke!"
-			"seite":
-				bild = "s_buch"
-				text = "Neue Seite im Buch!"
-			"gelernt":
+			"seite": bild = "s_buch"
+			"gelernt", "besser":
 				bild = Daten.bild(str(d.typ))
-				text = "Die Hütte kann es jetzt selbst!" if str(d.typ) == "sammler" else "Das Haus kann es jetzt selbst!"
 				sterne = int(d.sterne)
-			"besser":
-				bild = Daten.bild(str(d.typ))
-				text = "Noch besser gezeigt!"
-				sterne = int(d.sterne)
-			"einzug":
-				kopf_ton = Probe.ton_von(str(d.figur))
-				text = "%s zieht ein!" % Probe.name_von(str(d.figur))
-			"geschenk":
-				bild = Daten.bild(str(d.typ))
-				text = "Ein Geschenk vom Händler!"
+			"einzug": kopf_ton = Probe.ton_von(str(d.figur))
+			"geschenk": bild = Daten.bild(str(d.typ))
+		text = _melde_text(d)
 		var b := Mal.breite(text, 23, Mal.text_) + 40 + (56.0 if bild != "" or kopf_ton != null else 0.0) + (3 * 34.0 if sterne >= 0 else 0.0) + herzen * 34.0
 		var f := Rect2(clampf(ort.x - b / 2, _l, maxf(_l, _re - b)), y - (1 - ease(minf(1, t * 5), .4)) * 40, b, 58)
 		Mal.kasten(self, f, Color(Mal.CREME, alpha), 26, 4, 5)

@@ -172,6 +172,13 @@ static func pfeil(c: CanvasItem, m: Vector2, gr: float, richtung: int, farbe := 
 	c.draw_colored_polygon(PackedVector2Array([m + v * gr * 1.1, m + v * gr * .1 + q * gr * .8, m + v * gr * .1 - q * gr * .8]), farbe)
 
 ## Stern mit fünf Zacken (ohne Bild, für Funken und Wertungen)
+## Ein kleiner Lautsprecher: Hier liest die Stimme vor. t >= 0: Es wird gerade gesprochen, die Wellen laufen
+static func lautsprecher(c: CanvasItem, m: Vector2, gr: float, farbe: Color, t := -1.0) -> void:
+	c.draw_colored_polygon(PackedVector2Array([m + Vector2(-gr, -gr * .34), m + Vector2(-gr * .5, -gr * .34), m + Vector2(0, -gr * .8), m + Vector2(0, gr * .8), m + Vector2(-gr * .5, gr * .34), m + Vector2(-gr, gr * .34)]), farbe)
+	for i in 2:
+		var a := 1.0 if t < 0 else .35 + .65 * (.5 + .5 * sin(t * 9 - i * 1.6))
+		c.draw_arc(m + Vector2(gr * .1, 0), gr * (.5 + i * .42), -.75, .75, 10, Color(farbe, a), maxf(2.5, gr * .2), true)
+
 static func stern(c: CanvasItem, m: Vector2, r: float, farbe: Color, dreh := 0.0) -> void:
 	if r < 1.0: return
 	var p := PackedVector2Array()

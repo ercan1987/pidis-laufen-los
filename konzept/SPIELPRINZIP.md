@@ -248,7 +248,24 @@ Die neuen Orte bringt der Händler rund um das Fest und danach (bei 25, 28, 31, 
 
 Zum Testen ohne langes Vorspielen: Menü oben rechts, „Für Erwachsene“, „Alle Minispiele“. Dort lässt sich jedes der 17 direkt starten.
 
-Zwei Dinge sind Abstriche: Die Turmuhr braucht ihren Satz zum Verstehen („Es ist 3 Uhr. In 2 Stunden gibt es Kuchen.“), für Kinder, die noch nicht lesen, muss ihn jemand vorlesen. Und von den neuen Orten hat nur die Turmuhr ein eigenes Modell, die anderen nutzen Bilder von Planet 1 (Saftpresse, Bäckerei, Beerenbusch, Baustelle, Teich, Blumenwiese).
+Zwei Dinge sind Abstriche (der erste ist seit der Stimme behoben, siehe unten): Die Turmuhr braucht ihren Satz zum Verstehen („Es ist 3 Uhr. In 2 Stunden gibt es Kuchen.“), für Kinder, die noch nicht lesen, muss ihn jemand vorlesen. Und von den neuen Orten hat nur die Turmuhr ein eigenes Modell, die anderen nutzen Bilder von Planet 1 (Saftpresse, Bäckerei, Beerenbusch, Baustelle, Teich, Blumenwiese).
+
+### Die Stimme: ohne Lesen spielbar (31.12.2026)
+
+Ercan: „Das spiel muss auch ohne text funktionieren, d.h. eine sprachausgabe, wie wir sie bei Kunterpark nutzen sollte verbaut sein und das gesamt spiel und alle games und aufgaben erklärt“.
+
+Das passt zum Kern des Konzepts: Kinder, die vor Mathe Angst haben, sind oft auch die, die ungern lesen. Jetzt spricht eine Stimme alles, was vorher nur als Text dastand, und sie erklärt mehr, als auf dem Bildschirm Platz hätte:
+
+- **Jede Aufgabe:** Der Satz oben im Minispiel wird beim Öffnen gesprochen. Der Abstrich von oben (die Turmuhr braucht ihren Satz) ist damit weg
+- **Jedes Minispiel:** Die ersten beiden Male sagt die Stimme danach, wie es geht („Tipp auf einen Ast. Dann fallen seine Äpfel in den Korb. …“). Wer lange zögert, hört es noch einmal. Ein Tipp auf den Satz (Lautsprecher) liest alles wieder vor, so oft das Kind will
+- **Die Insel:** Begrüßung, jeder Wunsch, wohin tippen, Händler und Paket, Wolken, Buch, Fest
+- **Rückmeldung:** ein Lob am Ende, oder „Fast! Probier es noch einmal.“ und noch einmal, was gewünscht war. Kein „Falsch“, wie in den Regeln gegen die Angst
+
+Der Text bleibt stehen, die Stimme kommt dazu. Wer schon liest, liest mit.
+
+Die Stimme ist dieselbe wie in Kunterpark (Theo): vorab erzeugte Aufnahmen, ein Sprachmodell auf dem eigenen Rechner, kein Dienst, keine echte Person. Ob dieses Spiel eine eigene Stimme bekommt (zum Beispiel Tüftel), ist offen. Einzelheiten in `STAND.md`, Abschnitt „Die Stimme“.
+
+Nicht gesprochen werden: die Seiten im Buch (Zahlenbilder), die Tafel „Für Erwachsene“, und alles außerhalb der Probe (Karte, die beiden alten Dörfer, „Pidis laufen los“).
 
 ## 7. Was bleibt, was sich ändert
 

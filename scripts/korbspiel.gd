@@ -91,6 +91,7 @@ func _weg_damit() -> void:
 	_wartet = false
 	_rein = 0.0
 	# geschafft: zuklappen. Sonst steht ein neuer Korb da, für denselben Wunsch noch einmal
+	sprich_ende(gut)
 	if gut: fertig_seit = .8
 	else: nochmal_seit = 0.0
 

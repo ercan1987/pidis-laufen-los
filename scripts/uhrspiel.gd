@@ -32,6 +32,8 @@ func _knopf(i: int) -> Rect2:
 	var breit := minf(170, (g.x - r.x - r.z - (40.0 if hochkant else 420.0)) / n)
 	return Rect2(g.x / 2 + (i - n / 2.0) * breit + 5, g.y - r.w - 128, breit - 10, 112)
 
+func sprech_art() -> String: return "halb" if u.halb else ""
+
 func schritt(dt: float) -> void:
 	_klein = lerp_angle(_klein, _winkel_klein(u.zeit), minf(1, dt * 9))
 	_gross = lerp_angle(_gross, _winkel_gross(u.zeit), minf(1, dt * 9))

@@ -1,0 +1,4602 @@
+{
+"8456f6301ac9": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 275,
+"long": 0.69,
+"hoert": "Abgemacht!",
+"note": 2.665,
+"satz": "Abgemacht!",
+"runden": 0
+},
+"8ed564471f81": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 314,
+"long": 0.82,
+"hoert": "8 Äpfel, 8 Schalen",
+"note": 2.633,
+"satz": "Acht Äpfel, acht Schalen.",
+"runden": 0
+},
+"e99f9688792c": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 215,
+"long": 0.63,
+"hoert": "Alle Bretter sollen gleich lang sein.",
+"note": 2.767,
+"satz": "Alle Bretter sollen gleich lang sein.",
+"runden": 0
+},
+"71621cdacb41": {
+"ok": 0.94,
+"mos": 3.43,
+"hz": 217,
+"long": 0.71,
+"hoert": "Alle Pädis sind froh.",
+"note": 2.839,
+"satz": "Alle Pidis sind froh.",
+"runden": 0
+},
+"016ecc135dc5": {
+"ok": 1.0,
+"mos": 3.53,
+"hz": 207,
+"long": 0.66,
+"hoert": "Alle weichen Kippen.",
+"note": 2.822,
+"satz": "Alle Weichen kippen.",
+"runden": 0
+},
+"d0068242c8bd": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 258,
+"long": 0.58,
+"hoert": "Alle wollen gleich viel.",
+"note": 2.669,
+"satz": "Alle wollen gleich viel.",
+"runden": 0
+},
+"e7f78e66cd2c": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 272,
+"long": 0.75,
+"hoert": "Alles andere ist egal.",
+"note": 2.774,
+"satz": "Alles andere ist egal.",
+"runden": 0
+},
+"1d1a5c0c61b3": {
+"ok": 1.0,
+"mos": 3.4,
+"hz": 285,
+"long": 0.64,
+"hoert": "Alles durcheinander!",
+"note": 2.645,
+"satz": "Alles durcheinander.",
+"runden": 0
+},
+"1ab0ea561258": {
+"ok": 1.0,
+"mos": 2.91,
+"hz": 322,
+"long": 0.67,
+"hoert": "Alles kippt!",
+"note": 2.429,
+"satz": "Alles kippt!",
+"runden": 0
+},
+"941483676073": {
+"ok": 1.0,
+"mos": 2.94,
+"hz": 177,
+"long": 0.56,
+"hoert": "Alles kippt!",
+"note": 2.395,
+"satz": "Alles kippt.",
+"runden": 0
+},
+"1b444e7ddf09": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 216,
+"long": 0.64,
+"hoert": "Alles liegt durcheinander.",
+"note": 2.754,
+"satz": "Alles liegt durcheinander.",
+"runden": 0
+},
+"42c433f8e10f": {
+"ok": 1.0,
+"mos": 3.21,
+"hz": 269,
+"long": 0.78,
+"hoert": "Auch in jedem Viertel, jede Blume nur einmal.",
+"note": 2.74,
+"satz": "Auch in jedem Viertel: jede Blume nur einmal.",
+"runden": 0
+},
+"926bec01404c": {
+"ok": 1.0,
+"mos": 3.14,
+"hz": 186,
+"long": 0.68,
+"hoert": "Auf einer Seite liegen Seerosen.",
+"note": 2.635,
+"satz": "Auf einer Seite liegen Seerosen.",
+"runden": 0
+},
+"7b4fea97b6d3": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 239,
+"long": 0.61,
+"hoert": "Bau die Treppe weiter.",
+"note": 2.738,
+"satz": "Bau die Treppe weiter.",
+"runden": 0
+},
+"22b6004f35fd": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 267,
+"long": 0.64,
+"hoert": "Bau eine Brücke über den Bach!",
+"note": 2.691,
+"satz": "Bau eine Brücke über den Bach.",
+"runden": 0
+},
+"d226fe9869ee": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 220,
+"long": 0.77,
+"hoert": "Bau einen Turm genauso hoch wie der rote.",
+"note": 2.88,
+"satz": "Bau einen Turm, genauso hoch wie der rote.",
+"runden": 0
+},
+"1a1006d6e681": {
+"ok": 1.0,
+"mos": 3.05,
+"hz": 295,
+"long": 0.61,
+"hoert": "Bau weiter!",
+"note": 2.486,
+"satz": "Bau weiter.",
+"runden": 0
+},
+"94c4e1dedb3c": {
+"ok": 1.0,
+"mos": 3.49,
+"hz": 252,
+"long": 0.57,
+"hoert": "Beide wollen gleich viel.",
+"note": 2.695,
+"satz": "Beide wollen gleich viel.",
+"runden": 0
+},
+"9ddc7a84287d": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 234,
+"long": 0.71,
+"hoert": "Beide Äpfel sollen nach links.",
+"note": 2.904,
+"satz": "Beide Äpfel sollen nach links.",
+"runden": 0
+},
+"b411b2e7a7e7": {
+"ok": 1.0,
+"mos": 3.45,
+"hz": 226,
+"long": 0.84,
+"hoert": "Bo ist neugierig? Was ist unter der Wolke?",
+"note": 2.948,
+"satz": "Bo ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"215b90b1a9f1": {
+"ok": 0.95,
+"mos": 3.14,
+"hz": 305,
+"long": 0.68,
+"hoert": "Wo wünscht sich ein Haus?",
+"note": 2.533,
+"satz": "Bo wünscht sich: ein Haus.",
+"runden": 0
+},
+"de6aefb55ec5": {
+"ok": 1.0,
+"mos": 3.12,
+"hz": 241,
+"long": 0.75,
+"hoert": "Bo wünscht sich eine Laterne.",
+"note": 2.807,
+"satz": "Bo wünscht sich: eine Laterne.",
+"runden": 0
+},
+"fc41af413810": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 300,
+"long": 0.72,
+"hoert": "Bo wünscht sich eine Sammelhütte.",
+"note": 2.699,
+"satz": "Bo wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"7f4774c770b6": {
+"ok": 0.91,
+"mos": 3.03,
+"hz": 296,
+"long": 0.68,
+"hoert": "Boot zieht ein.",
+"note": 2.449,
+"satz": "Bo zieht ein!",
+"runden": 0
+},
+"f4af8c3bd3ae": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 247,
+"long": 0.69,
+"hoert": "Da fehlen Blumen.",
+"note": 2.789,
+"satz": "Da fehlen Blumen.",
+"runden": 0
+},
+"863a09d5db7e": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 213,
+"long": 0.66,
+"hoert": "Da fehlen zwei Steine.",
+"note": 2.777,
+"satz": "Da fehlen zwei Steine!",
+"runden": 0
+},
+"bf76ebee14d9": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 270,
+"long": 0.62,
+"hoert": "Dafür brauchst du mehr Äpfel.",
+"note": 2.653,
+"satz": "Dafür brauchst du mehr Äpfel.",
+"runden": 0
+},
+"f2018214473d": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 254,
+"long": 0.6,
+"hoert": "Danke!",
+"note": 2.625,
+"satz": "Danke!",
+"runden": 0
+},
+"898d54d18c18": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 215,
+"long": 0.69,
+"hoert": "Dann fallen seine Äpfel in den Korb.",
+"note": 2.821,
+"satz": "Dann fallen seine Äpfel in den Korb.",
+"runden": 0
+},
+"730e08d6229a": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 251,
+"long": 0.73,
+"hoert": "Dann lass den Apfel rollen.",
+"note": 2.857,
+"satz": "Dann lass den Apfel rollen.",
+"runden": 0
+},
+"83ad7121e029": {
+"ok": 1.0,
+"mos": 3.17,
+"hz": 274,
+"long": 0.66,
+"hoert": "Dann tipp auf den grünen Haken.",
+"note": 2.64,
+"satz": "Dann tipp auf den grünen Haken.",
+"runden": 0
+},
+"8dcbbeb7c419": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 233,
+"long": 0.7,
+"hoert": "Dann tipp den Apfel an.",
+"note": 2.845,
+"satz": "Dann tipp den Apfel an.",
+"runden": 0
+},
+"4d6da2111bc4": {
+"ok": 1.0,
+"mos": 3.23,
+"hz": 200,
+"long": 0.64,
+"hoert": "Das Buch ist noch leer.",
+"note": 2.681,
+"satz": "Das Buch ist noch leer.",
+"runden": 0
+},
+"98a64fd2afcb": {
+"ok": 1.0,
+"mos": 3.14,
+"hz": 299,
+"long": 0.75,
+"hoert": "Das fest!",
+"note": 2.626,
+"satz": "Das Fest!",
+"runden": 0
+},
+"9f2869f6c324": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 229,
+"long": 0.62,
+"hoert": "Das Haus kann es jetzt selbst.",
+"note": 2.774,
+"satz": "Das Haus kann es jetzt selbst!",
+"runden": 0
+},
+"63d76a1f12a0": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 240,
+"long": 0.6,
+"hoert": "Das hast du geschafft.",
+"note": 2.73,
+"satz": "Das hast du geschafft!",
+"runden": 0
+},
+"3cbc8f29e651": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 241,
+"long": 0.67,
+"hoert": "Das ist Bo.",
+"note": 2.84,
+"satz": "Das ist Bo.",
+"runden": 0
+},
+"b2418eb8ab00": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 307,
+"long": 0.84,
+"hoert": "Das ist Ela.",
+"note": 2.671,
+"satz": "Das ist Ela.",
+"runden": 0
+},
+"4dd8b7b4941a": {
+"ok": 0.94,
+"mos": 3.41,
+"hz": 219,
+"long": 0.7,
+"hoert": "Das ist Lou.",
+"note": 2.838,
+"satz": "Das ist Lu.",
+"runden": 0
+},
+"de420cb50a90": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 280,
+"long": 0.7,
+"hoert": "Das ist Mimi.",
+"note": 2.684,
+"satz": "Das ist Mimi.",
+"runden": 0
+},
+"5f1e10d36271": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 278,
+"long": 0.7,
+"hoert": "Das ist Momo.",
+"note": 2.694,
+"satz": "Das ist Momo.",
+"runden": 0
+},
+"64cc3b0ea3f7": {
+"ok": 0.96,
+"mos": 3.53,
+"hz": 250,
+"long": 0.64,
+"hoert": "Das ist Nashi.",
+"note": 2.796,
+"satz": "Das ist Naschi.",
+"runden": 0
+},
+"04decf3ba766": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 283,
+"long": 0.61,
+"hoert": "Das ist Nuno.",
+"note": 2.582,
+"satz": "Das ist Nuno.",
+"runden": 0
+},
+"04823afab3ec": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 213,
+"long": 0.65,
+"hoert": "Das ist Pip.",
+"note": 2.749,
+"satz": "Das ist Pip.",
+"runden": 0
+},
+"8b3f1a6fea31": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 271,
+"long": 0.64,
+"hoert": "Das ist Tom.",
+"note": 2.677,
+"satz": "Das ist Tom.",
+"runden": 0
+},
+"e2fd48b12082": {
+"ok": 0.96,
+"mos": 3.39,
+"hz": 282,
+"long": 0.65,
+"hoert": "Das ist Tüfte!",
+"note": 2.655,
+"satz": "Das ist Tüftel.",
+"runden": 0
+},
+"e423fba8a2a4": {
+"ok": 1.0,
+"mos": 3.46,
+"hz": 267,
+"long": 0.74,
+"hoert": "Das ist Tüftels Buch.",
+"note": 2.819,
+"satz": "Das ist Tüftels Buch.",
+"runden": 0
+},
+"2aff393d5af4": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 199,
+"long": 0.7,
+"hoert": "Das kostet Äpfel.",
+"note": 2.775,
+"satz": "Das kostet Äpfel.",
+"runden": 0
+},
+"ebac0137b02e": {
+"ok": 1.0,
+"mos": 3.46,
+"hz": 280,
+"long": 0.67,
+"hoert": "Das war Spitze.",
+"note": 2.717,
+"satz": "Das war spitze!",
+"runden": 0
+},
+"c5bad45124e1": {
+"ok": 1.0,
+"mos": 3.01,
+"hz": 278,
+"long": 0.64,
+"hoert": "Deck den Tisch!",
+"note": 2.551,
+"satz": "Deck den Tisch!",
+"runden": 0
+},
+"056cf53d6cbb": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 269,
+"long": 0.68,
+"hoert": "Dein Turm soll drei Klötze niedriger sein.",
+"note": 2.718,
+"satz": "Dein Turm soll drei Klötze niedriger sein.",
+"runden": 0
+},
+"76d93d6e1dbc": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 213,
+"long": 0.72,
+"hoert": "Dein Turm soll vier Klötze höher sein als der rote.",
+"note": 2.844,
+"satz": "Dein Turm soll vier Klötze höher sein als der rote.",
+"runden": 0
+},
+"5d358ccaf24f": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 197,
+"long": 0.71,
+"hoert": "Dein Turm soll vier Klötze niedriger sein.",
+"note": 2.777,
+"satz": "Dein Turm soll vier Klötze niedriger sein.",
+"runden": 0
+},
+"af8e79282ca3": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 250,
+"long": 0.78,
+"hoert": "Dein Turm soll zwei Klötze höher sein als der rote.",
+"note": 2.818,
+"satz": "Dein Turm soll zwei Klötze höher sein als der rote.",
+"runden": 0
+},
+"6dfb4be591ec": {
+"ok": 1.0,
+"mos": 2.99,
+"hz": 217,
+"long": 0.75,
+"hoert": "Der Größe nach der kleinste vorn.",
+"note": 2.767,
+"satz": "Der Größe nach, der Kleinste vorn.",
+"runden": 0
+},
+"9cfe36bc0bce": {
+"ok": 1.0,
+"mos": 3.4,
+"hz": 244,
+"long": 0.63,
+"hoert": "Der Händler bringt etwas Neues.",
+"note": 2.777,
+"satz": "Der Händler bringt etwas Neues.",
+"runden": 0
+},
+"1db0ade15b1e": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 211,
+"long": 0.75,
+"hoert": "Der Händler ist gelandet.",
+"note": 2.807,
+"satz": "Der Händler ist gelandet.",
+"runden": 0
+},
+"1b96c84a4ccf": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 251,
+"long": 0.65,
+"hoert": "Der Händler ist unterwegs.",
+"note": 2.787,
+"satz": "Der Händler ist unterwegs.",
+"runden": 0
+},
+"aac31573ab77": {
+"ok": 1.0,
+"mos": 3.48,
+"hz": 257,
+"long": 0.66,
+"hoert": "Der Händler tauscht.",
+"note": 2.79,
+"satz": "Der Händler tauscht.",
+"runden": 0
+},
+"ddce29073d10": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 259,
+"long": 0.69,
+"hoert": "der kleinste vorn.",
+"note": 2.739,
+"satz": "Der Kleinste vorn.",
+"runden": 0
+},
+"b3ee9ba8c6f8": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 247,
+"long": 0.78,
+"hoert": "Der Korb hat 10 Plätze.",
+"note": 2.849,
+"satz": "Der Korb hat zehn Plätze.",
+"runden": 0
+},
+"f6e446444a6a": {
+"ok": 1.0,
+"mos": 3.06,
+"hz": 241,
+"long": 0.72,
+"hoert": "Der Spiegel liegt quer.",
+"note": 2.773,
+"satz": "Der Spiegel liegt quer.",
+"runden": 0
+},
+"50403f7ef142": {
+"ok": 0.9,
+"mos": 3.42,
+"hz": 213,
+"long": 0.7,
+"hoert": "Der Wecker zeigt 7.30 Uhr.",
+"note": 2.733,
+"satz": "Der Wecker zeigt 7:30.",
+"runden": 0
+},
+"6e3fdeb72329": {
+"ok": 1.0,
+"mos": 3.45,
+"hz": 189,
+"long": 0.68,
+"hoert": "Der dritte Knopf dreht eine halbe Stunde weiter.",
+"note": 2.744,
+"satz": "Der dritte Knopf dreht eine halbe Stunde weiter.",
+"runden": 0
+},
+"946d044e303e": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 171,
+"long": 0.74,
+"hoert": "Der grüne Knopf pustet sie weg.",
+"note": 2.671,
+"satz": "Der grüne Knopf pustet sie weg.",
+"runden": 0
+},
+"86b2c8ce9b17": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 184,
+"long": 0.74,
+"hoert": "Der rote Turm bleibt wie er ist.",
+"note": 2.763,
+"satz": "Der rote Turm bleibt, wie er ist.",
+"runden": 0
+},
+"65c5e3109274": {
+"ok": 0.96,
+"mos": 3.29,
+"hz": 231,
+"long": 0.65,
+"hoert": "Die Bären sind unter den Blättern versteckt.",
+"note": 2.809,
+"satz": "Die Beeren sind unter den Blättern versteckt.",
+"runden": 0
+},
+"5d0172c18773": {
+"ok": 1.0,
+"mos": 3.1,
+"hz": 224,
+"long": 0.65,
+"hoert": "Die Brücke muss genau bis zum anderen Ufer reichen.",
+"note": 2.75,
+"satz": "Die Brücke muss genau bis zum anderen Ufer reichen.",
+"runden": 0
+},
+"bd71357f6d40": {
+"ok": 1.0,
+"mos": 3.14,
+"hz": 245,
+"long": 0.69,
+"hoert": "Die Farbe ist egal.",
+"note": 2.758,
+"satz": "Die Farbe ist egal.",
+"runden": 0
+},
+"679f9157d150": {
+"ok": 1.0,
+"mos": 3.35,
+"hz": 267,
+"long": 0.61,
+"hoert": "Die Fische schwimmen hin und her.",
+"note": 2.654,
+"satz": "Die Fische schwimmen hin und her.",
+"runden": 0
+},
+"f2c5fb4ed9e7": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 297,
+"long": 0.67,
+"hoert": "Die Form ist egal.",
+"note": 2.597,
+"satz": "Die Form ist egal.",
+"runden": 0
+},
+"3f39f3688e32": {
+"ok": 1.0,
+"mos": 3.35,
+"hz": 258,
+"long": 0.7,
+"hoert": "Die Größe ist egal.",
+"note": 2.784,
+"satz": "Die Größe ist egal.",
+"runden": 0
+},
+"543c15087c2a": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 243,
+"long": 0.6,
+"hoert": "Die Hütte kann es jetzt selbst.",
+"note": 2.739,
+"satz": "Die Hütte kann es jetzt selbst!",
+"runden": 0
+},
+"c174f4dbb2de": {
+"ok": 1.0,
+"mos": 3.03,
+"hz": 220,
+"long": 0.7,
+"hoert": "Die Pfeile drehen eine Stunde vor oder zurück.",
+"note": 2.767,
+"satz": "Die Pfeile drehen eine Stunde vor oder zurück.",
+"runden": 0
+},
+"18a4ccfe04d7": {
+"ok": 0.94,
+"mos": 3.37,
+"hz": 166,
+"long": 0.72,
+"hoert": "Die Piedeshaltenkarten hoch.",
+"note": 2.603,
+"satz": "Die Pidis halten Karten hoch.",
+"runden": 0
+},
+"7e16ecc204f8": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 187,
+"long": 0.64,
+"hoert": "Die Pidis sind auf einer neuen Insel gelandet.",
+"note": 2.625,
+"satz": "Die Pidis sind auf einer neuen Insel gelandet.",
+"runden": 0
+},
+"f2165a3e08c4": {
+"ok": 0.95,
+"mos": 3.32,
+"hz": 208,
+"long": 0.8,
+"hoert": "Die Pides zählen durch.",
+"note": 2.811,
+"satz": "Die Pidis zählen durch.",
+"runden": 0
+},
+"bd8847dbd4c8": {
+"ok": 1.0,
+"mos": 3.19,
+"hz": 219,
+"long": 0.62,
+"hoert": "Die Stufen sind hoch.",
+"note": 2.728,
+"satz": "Die Stufen sind hoch.",
+"runden": 0
+},
+"7775409599a6": {
+"ok": 1.0,
+"mos": 3.19,
+"hz": 196,
+"long": 0.57,
+"hoert": "Die Weiche kippt.",
+"note": 2.564,
+"satz": "Die Weiche kippt.",
+"runden": 0
+},
+"ab9c1d5902e0": {
+"ok": 1.0,
+"mos": 3.1,
+"hz": 225,
+"long": 0.83,
+"hoert": "Die Zwillinge fahren mit.",
+"note": 2.838,
+"satz": "Die Zwillinge fahren mit.",
+"runden": 0
+},
+"149d89fdfa16": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 212,
+"long": 0.64,
+"hoert": "Die Zwillinge suchen zwei gleiche Schalen.",
+"note": 2.73,
+"satz": "Die Zwillinge suchen zwei gleiche Schalen.",
+"runden": 0
+},
+"b559699d9485": {
+"ok": 1.0,
+"mos": 3.19,
+"hz": 224,
+"long": 0.64,
+"hoert": "Die Zwillinge wollen immer gleich viel.",
+"note": 2.763,
+"satz": "Die Zwillinge wollen immer gleich viel.",
+"runden": 0
+},
+"d48f96e4f784": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 188,
+"long": 0.6,
+"hoert": "Die oberste klemmt, aber sie kippt von selbst.",
+"note": 2.641,
+"satz": "Die oberste klemmt, aber sie kippt von selbst.",
+"runden": 0
+},
+"5bdfca8bb43c": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 178,
+"long": 0.7,
+"hoert": "Die rote Weiche klemmt.",
+"note": 2.667,
+"satz": "Die rote Weiche klemmt.",
+"runden": 0
+},
+"90b3deecfc58": {
+"ok": 1.0,
+"mos": 3.05,
+"hz": 205,
+"long": 0.63,
+"hoert": "Diese Reihe wächst.",
+"note": 2.639,
+"satz": "Diese Reihe wächst.",
+"runden": 0
+},
+"b296f9074cfd": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 215,
+"long": 0.61,
+"hoert": "Diese Treppe geht nach unten.",
+"note": 2.752,
+"satz": "Diese Treppe geht nach unten.",
+"runden": 0
+},
+"11e7522c31ae": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 220,
+"long": 0.7,
+"hoert": "Diese Weiche kippt nach jedem Apfel um.",
+"note": 2.886,
+"satz": "Diese Weiche kippt nach jedem Apfel um.",
+"runden": 0
+},
+"5d4daa8c4651": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 254,
+"long": 0.63,
+"hoert": "Diesmal siehst du die Spur erst beim Laufen.",
+"note": 2.752,
+"satz": "Diesmal siehst du die Spur erst beim Laufen.",
+"runden": 0
+},
+"db9354054f9d": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 172,
+"long": 0.68,
+"hoert": "Diesmal steht der größte vorn.",
+"note": 2.636,
+"satz": "Diesmal steht der Größte vorn.",
+"runden": 0
+},
+"36cab9b98558": {
+"ok": 0.98,
+"mos": 3.36,
+"hz": 250,
+"long": 0.68,
+"hoert": "Diesmal steht vor, wer am meisten hat.",
+"note": 2.791,
+"satz": "Diesmal steht vorn, wer am meisten hat.",
+"runden": 0
+},
+"2d9537eec1e9": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 224,
+"long": 0.68,
+"hoert": "Doppelt so hoch wie der rote Turm.",
+"note": 2.875,
+"satz": "Doppelt so hoch wie der rote Turm!",
+"runden": 0
+},
+"ae558d9eb56f": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 218,
+"long": 0.78,
+"hoert": "Drei Schalen, manche mit zwei Häufchen.",
+"note": 2.894,
+"satz": "Drei Schalen, manche mit zwei Häufchen.",
+"runden": 0
+},
+"8563f6b60dca": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 233,
+"long": 0.61,
+"hoert": "Drei Schalen und gleich gehen die Deckel zu.",
+"note": 2.762,
+"satz": "Drei Schalen, und gleich gehen die Deckel zu.",
+"runden": 0
+},
+"5b295da4b50a": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 277,
+"long": 0.72,
+"hoert": "Drei Stockwerke.",
+"note": 2.769,
+"satz": "Drei Stockwerke!",
+"runden": 0
+},
+"a9455a9615f3": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 200,
+"long": 0.71,
+"hoert": "Drei Türme zusammen so hoch wie der rote.",
+"note": 2.795,
+"satz": "Drei Türme, zusammen so hoch wie der rote.",
+"runden": 0
+},
+"9c06beb76b51": {
+"ok": 1.0,
+"mos": 3.21,
+"hz": 209,
+"long": 0.84,
+"hoert": "3 Äpfel, 3 Schalen.",
+"note": 2.805,
+"satz": "Drei Äpfel, drei Schalen.",
+"runden": 0
+},
+"e32ce2a01742": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 210,
+"long": 0.77,
+"hoert": "3 Äpfel, 2 Löcher",
+"note": 2.835,
+"satz": "Drei Äpfel, zwei Löcher.",
+"runden": 0
+},
+"b787ddc07db4": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 192,
+"long": 0.69,
+"hoert": "Du hast zu wenig Äpfel.",
+"note": 2.74,
+"satz": "Du hast zu wenig Äpfel.",
+"runden": 0
+},
+"82160258ae7f": {
+"ok": 1.0,
+"mos": 3.5,
+"hz": 214,
+"long": 0.73,
+"hoert": "Durcheinander und gleich gehen die Deckel zu.",
+"note": 2.914,
+"satz": "Durcheinander, und gleich gehen die Deckel zu.",
+"runden": 0
+},
+"65bfd2f566ed": {
+"ok": 1.0,
+"mos": 3.39,
+"hz": 197,
+"long": 0.74,
+"hoert": "Ein Apfel liegt hinten, einer vorn.",
+"note": 2.808,
+"satz": "Ein Apfel liegt hinten, einer vorn.",
+"runden": 0
+},
+"869387d12ee1": {
+"ok": 1.0,
+"mos": 3.0,
+"hz": 319,
+"long": 0.74,
+"hoert": "Ein Ballon!",
+"note": 2.53,
+"satz": "Ein Ballon!",
+"runden": 0
+},
+"a9d0c9720282": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 231,
+"long": 0.63,
+"hoert": "Ein Blatt hat doppelt so viele wie das andere.",
+"note": 2.788,
+"satz": "Ein Blatt hat doppelt so viele wie das andere.",
+"runden": 0
+},
+"93733c6e9654": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 234,
+"long": 0.64,
+"hoert": "Ein Geschenk vom Händler!",
+"note": 2.801,
+"satz": "Ein Geschenk vom Händler!",
+"runden": 0
+},
+"8aafd9ccf233": {
+"ok": 1.0,
+"mos": 3.19,
+"hz": 272,
+"long": 0.68,
+"hoert": "Ein Keks passt nicht zu den anderen.",
+"note": 2.676,
+"satz": "Ein Keks passt nicht zu den anderen.",
+"runden": 0
+},
+"0c681d582608": {
+"ok": 1.0,
+"mos": 3.18,
+"hz": 244,
+"long": 0.63,
+"hoert": "Ein Teich voller Löcher.",
+"note": 2.72,
+"satz": "Ein Teich voller Löcher.",
+"runden": 0
+},
+"03b050f1e1a8": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 207,
+"long": 0.68,
+"hoert": "Ein Tipp auf die Brücke nimmt das letzte Brett wieder weg.",
+"note": 2.775,
+"satz": "Ein Tipp auf die Brücke nimmt das letzte Brett wieder weg.",
+"runden": 0
+},
+"10657eb45d9f": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 224,
+"long": 0.64,
+"hoert": "Ein Tipp auf die Wippe nimmt etwas wieder herunter.",
+"note": 2.84,
+"satz": "Ein Tipp auf die Wippe nimmt etwas wieder herunter.",
+"runden": 0
+},
+"67b94a3adace": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 190,
+"long": 0.63,
+"hoert": "Ein breiter Bach.",
+"note": 2.654,
+"satz": "Ein breiter Bach.",
+"runden": 0
+},
+"d5f1964dc11e": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 229,
+"long": 0.76,
+"hoert": "Ein großer Sprung!",
+"note": 2.887,
+"satz": "Ein großer Sprung.",
+"runden": 0
+},
+"d1f96c0c03e7": {
+"ok": 1.0,
+"mos": 3.41,
+"hz": 249,
+"long": 0.67,
+"hoert": "Eine Schale will zwei Äpfel.",
+"note": 2.804,
+"satz": "Eine Schale will zwei Äpfel.",
+"runden": 0
+},
+"594667cca680": {
+"ok": 1.0,
+"mos": 3.35,
+"hz": 227,
+"long": 0.79,
+"hoert": "Eine Stunde später gibt es Essen.",
+"note": 2.923,
+"satz": "Eine Stunde später gibt es Essen.",
+"runden": 0
+},
+"7a209b8a377c": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 267,
+"long": 0.76,
+"hoert": "Eine Zahl ist das Doppelte der anderen.",
+"note": 2.792,
+"satz": "Eine Zahl ist das Doppelte der anderen.",
+"runden": 0
+},
+"1be625c1ac3c": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 222,
+"long": 0.71,
+"hoert": "Einer ist anders.",
+"note": 2.899,
+"satz": "Einer ist anders.",
+"runden": 0
+},
+"8bdfce81992d": {
+"ok": 1.0,
+"mos": 2.99,
+"hz": 270,
+"long": 0.59,
+"hoert": "Einer passt nicht.",
+"note": 2.513,
+"satz": "Einer passt nicht.",
+"runden": 0
+},
+"1ca3a81f5180": {
+"ok": 0.99,
+"mos": 3.3,
+"hz": 261,
+"long": 0.94,
+"hoert": "Ella ist neugierig. Was ist unter der Wolke?",
+"note": 2.793,
+"satz": "Ela ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"a81ac51b40ac": {
+"ok": 0.98,
+"mos": 3.13,
+"hz": 267,
+"long": 0.72,
+"hoert": "Ella wünscht sich ein Haus.",
+"note": 2.705,
+"satz": "Ela wünscht sich: ein Haus.",
+"runden": 0
+},
+"66e73aed8eb5": {
+"ok": 0.98,
+"mos": 3.48,
+"hz": 297,
+"long": 0.86,
+"hoert": "Ella wünscht sich eine Laterne.",
+"note": 2.736,
+"satz": "Ela wünscht sich: eine Laterne.",
+"runden": 0
+},
+"36a025cf204c": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 245,
+"long": 0.85,
+"hoert": "Ela wünscht sich eine Sammelhütte.",
+"note": 2.853,
+"satz": "Ela wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"1201069d945c": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 287,
+"long": 0.68,
+"hoert": "Ela zieht ein.",
+"note": 2.654,
+"satz": "Ela zieht ein!",
+"runden": 0
+},
+"cb69fce7d646": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 237,
+"long": 0.63,
+"hoert": "Er möchte die Schale mit weniger.",
+"note": 2.743,
+"satz": "Er möchte die Schale mit weniger.",
+"runden": 0
+},
+"f645f5c3196d": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 208,
+"long": 0.69,
+"hoert": "Er schreibt alles in sein Buch.",
+"note": 2.807,
+"satz": "Er schreibt alles in sein Buch.",
+"runden": 0
+},
+"0815c81aa0f3": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 233,
+"long": 0.79,
+"hoert": "Erst weit, dann ein Stück zurück.",
+"note": 2.892,
+"satz": "Erst weit, dann ein Stück zurück.",
+"runden": 0
+},
+"f2e9ab6146dc": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 292,
+"long": 0.61,
+"hoert": "Es gibt nur lange Bretter.",
+"note": 2.51,
+"satz": "Es gibt nur lange Bretter.",
+"runden": 0
+},
+"7566a3a95022": {
+"ok": 1.0,
+"mos": 3.2,
+"hz": 252,
+"long": 0.66,
+"hoert": "Es ist zehn Uhr.",
+"note": 2.721,
+"satz": "Es ist 10 Uhr.",
+"runden": 0
+},
+"6e18eb862f92": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 231,
+"long": 0.74,
+"hoert": "Es ist elf Uhr.",
+"note": 2.922,
+"satz": "Es ist 11 Uhr.",
+"runden": 0
+},
+"2eb7e7ce6166": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 271,
+"long": 0.65,
+"hoert": "Es ist zwei Uhr.",
+"note": 2.697,
+"satz": "Es ist 2 Uhr.",
+"runden": 0
+},
+"8614ba74acc1": {
+"ok": 1.0,
+"mos": 3.17,
+"hz": 229,
+"long": 0.73,
+"hoert": "Es ist 3 Uhr.",
+"note": 2.868,
+"satz": "Es ist 3 Uhr.",
+"runden": 0
+},
+"32465b5972cd": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 254,
+"long": 0.7,
+"hoert": "Es ist 4 Uhr!",
+"note": 2.771,
+"satz": "Es ist 4 Uhr.",
+"runden": 0
+},
+"cbf420029887": {
+"ok": 1.0,
+"mos": 3.45,
+"hz": 270,
+"long": 0.74,
+"hoert": "Es ist fünf Uhr!",
+"note": 2.808,
+"satz": "Es ist 5 Uhr.",
+"runden": 0
+},
+"d5c394f6a62b": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 237,
+"long": 0.72,
+"hoert": "Es ist 6 Uhr.",
+"note": 2.886,
+"satz": "Es ist 6 Uhr.",
+"runden": 0
+},
+"852ce9914146": {
+"ok": 1.0,
+"mos": 3.15,
+"hz": 248,
+"long": 0.76,
+"hoert": "Es ist acht Uhr.",
+"note": 2.794,
+"satz": "Es ist 8 Uhr.",
+"runden": 0
+},
+"681837204627": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 226,
+"long": 0.75,
+"hoert": "Es ist 9 Uhr.",
+"note": 2.939,
+"satz": "Es ist 9 Uhr.",
+"runden": 0
+},
+"fb7ec29cf982": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 185,
+"long": 0.69,
+"hoert": "Es ist halb drei.",
+"note": 2.686,
+"satz": "Es ist halb 3.",
+"runden": 0
+},
+"600a4ffbff47": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 259,
+"long": 0.63,
+"hoert": "Es ist halb sieben.",
+"note": 2.639,
+"satz": "Es ist halb 7.",
+"runden": 0
+},
+"669eebaf03a8": {
+"ok": 1.0,
+"mos": 3.1,
+"hz": 287,
+"long": 0.75,
+"hoert": "Fang alle Fische mit genau fünf Punkten.",
+"note": 2.652,
+"satz": "Fang alle Fische mit genau 5 Punkten.",
+"runden": 0
+},
+"165379c036aa": {
+"ok": 1.0,
+"mos": 3.07,
+"hz": 217,
+"long": 0.65,
+"hoert": "Fang alle Fische mit genau 7 Punkten.",
+"note": 2.714,
+"satz": "Fang alle Fische mit genau 7 Punkten.",
+"runden": 0
+},
+"c75260765914": {
+"ok": 1.0,
+"mos": 3.04,
+"hz": 258,
+"long": 0.68,
+"hoert": "Fang alle Fische mit mehr als vier Punkten.",
+"note": 2.672,
+"satz": "Fang alle Fische mit mehr als 4 Punkten.",
+"runden": 0
+},
+"42c42b8f5b24": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 226,
+"long": 0.65,
+"hoert": "Fang alle Fische mit mehr als 6 Punkten.",
+"note": 2.837,
+"satz": "Fang alle Fische mit mehr als 6 Punkten.",
+"runden": 0
+},
+"4cfb7147d747": {
+"ok": 1.0,
+"mos": 3.18,
+"hz": 213,
+"long": 0.66,
+"hoert": "Fang alle Fische mit weniger als vier Punkten.",
+"note": 2.744,
+"satz": "Fang alle Fische mit weniger als 4 Punkten.",
+"runden": 0
+},
+"d5438e29d6f7": {
+"ok": 1.0,
+"mos": 2.96,
+"hz": 217,
+"long": 0.7,
+"hoert": "Fang alle Fische mit weniger als sechs Punkten.",
+"note": 2.729,
+"satz": "Fang alle Fische mit weniger als 6 Punkten.",
+"runden": 0
+},
+"d1d3ac2f4816": {
+"ok": 1.0,
+"mos": 3.48,
+"hz": 251,
+"long": 0.68,
+"hoert": "Fang alle Fische unter 10.",
+"note": 2.825,
+"satz": "Fang alle Fische unter 10.",
+"runden": 0
+},
+"67088c356bef": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 214,
+"long": 0.7,
+"hoert": "Fang alle Fische unter 15.",
+"note": 2.837,
+"satz": "Fang alle Fische unter 15.",
+"runden": 0
+},
+"90bcf07c54e1": {
+"ok": 1.0,
+"mos": 3.21,
+"hz": 230,
+"long": 0.75,
+"hoert": "Fang alle Fische zwischen 10 und 15.",
+"note": 2.874,
+"satz": "Fang alle Fische zwischen 10 und 15.",
+"runden": 0
+},
+"0fa924bdfa3c": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 213,
+"long": 0.69,
+"hoert": "Fang alle Fische zwischen 14 und 19.",
+"note": 2.852,
+"satz": "Fang alle Fische zwischen 14 und 19.",
+"runden": 0
+},
+"1c9eb71f1953": {
+"ok": 1.0,
+"mos": 3.05,
+"hz": 251,
+"long": 0.65,
+"hoert": "Fang alle Fische zwischen zwei und sechs.",
+"note": 2.663,
+"satz": "Fang alle Fische zwischen 2 und 6.",
+"runden": 0
+},
+"20b9def2f303": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 233,
+"long": 0.75,
+"hoert": "Fang alle Fische zwischen 5 und 12.",
+"note": 2.889,
+"satz": "Fang alle Fische zwischen 5 und 12.",
+"runden": 0
+},
+"ca4273aefc24": {
+"ok": 1.0,
+"mos": 3.15,
+"hz": 281,
+"long": 0.69,
+"hoert": "Fang alle Fische über 13.",
+"note": 2.636,
+"satz": "Fang alle Fische über 13.",
+"runden": 0
+},
+"b6255247b3c9": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 247,
+"long": 0.68,
+"hoert": "Fang alle Fische über 17.",
+"note": 2.815,
+"satz": "Fang alle Fische über 17.",
+"runden": 0
+},
+"92e7a2253926": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 240,
+"long": 0.67,
+"hoert": "Fang die Fische mit gerader Zahl.",
+"note": 2.8,
+"satz": "Fang die Fische mit gerader Zahl.",
+"runden": 0
+},
+"d99b9f80a83b": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 257,
+"long": 0.7,
+"hoert": "Fang die Fische mit ungerader Zahl.",
+"note": 2.724,
+"satz": "Fang die Fische mit ungerader Zahl.",
+"runden": 0
+},
+"2a6f5b866d02": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 242,
+"long": 0.62,
+"hoert": "Fang die Fische, bei denen ein Punkt allein ist.",
+"note": 2.722,
+"satz": "Fang die Fische, bei denen ein Punkt allein ist.",
+"runden": 0
+},
+"0f6db6bb84c0": {
+"ok": 0.97,
+"mos": 3.14,
+"hz": 245,
+"long": 0.66,
+"hoert": "Fangen die Fische, bei denen kein Punkt allein ist.",
+"note": 2.724,
+"satz": "Fang die Fische, bei denen kein Punkt allein ist.",
+"runden": 0
+},
+"083ef398b419": {
+"ok": 1.0,
+"mos": 2.96,
+"hz": 322,
+"long": 0.79,
+"hoert": "Fast!",
+"note": 2.511,
+"satz": "Fast!",
+"runden": 0
+},
+"6cd35d8566a5": {
+"ok": 1.0,
+"mos": 3.2,
+"hz": 270,
+"long": 0.78,
+"hoert": "Finde den kürzesten Weg.",
+"note": 2.733,
+"satz": "Finde den kürzesten Weg.",
+"runden": 0
+},
+"9a26cb189c74": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 303,
+"long": 0.67,
+"hoert": "Finde gleich viele!",
+"note": 2.587,
+"satz": "Finde gleich viele.",
+"runden": 0
+},
+"92a708ca3fb7": {
+"ok": 1.0,
+"mos": 3.08,
+"hz": 312,
+"long": 0.71,
+"hoert": "Form und Farbe.",
+"note": 2.546,
+"satz": "Form und Farbe.",
+"runden": 0
+},
+"912eb4e4e9bf": {
+"ok": 1.0,
+"mos": 3.35,
+"hz": 200,
+"long": 0.78,
+"hoert": "Form und Farbe. Wo gehört der Keks hin?",
+"note": 2.808,
+"satz": "Form und Farbe: Wo gehört der Keks hin?",
+"runden": 0
+},
+"2341072ce49d": {
+"ok": 0.97,
+"mos": 3.23,
+"hz": 233,
+"long": 0.72,
+"hoert": "Für Pidi zum Geschenk.",
+"note": 2.852,
+"satz": "Führ Pidi zum Geschenk.",
+"runden": 0
+},
+"f7a695d6bbdb": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 260,
+"long": 0.74,
+"hoert": "Füll den Korb genau.",
+"note": 2.794,
+"satz": "Füll den Korb genau.",
+"runden": 0
+},
+"842f372b3a4d": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 365,
+"long": 0.7,
+"hoert": "Füll den Korb!",
+"note": 2.432,
+"satz": "Füll den Korb!",
+"runden": 6
+},
+"ad4eb339601b": {
+"ok": 0.9,
+"mos": 3.26,
+"hz": 307,
+"long": 0.78,
+"hoert": "Fühle Körbe!",
+"note": 2.52,
+"satz": "Fülle Körbe!",
+"runden": 6
+},
+"b9a1be7fe854": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 252,
+"long": 0.73,
+"hoert": "Fünf kleine Äste machen den Korb voll.",
+"note": 2.842,
+"satz": "Fünf kleine Äste machen den Korb voll.",
+"runden": 0
+},
+"1303c368c042": {
+"ok": 1.0,
+"mos": 3.02,
+"hz": 231,
+"long": 0.68,
+"hoert": "Fünf liegen schon drin.",
+"note": 2.763,
+"satz": "Fünf liegen schon drin.",
+"runden": 0
+},
+"12fe5e18f8ee": {
+"ok": 1.0,
+"mos": 3.04,
+"hz": 264,
+"long": 0.63,
+"hoert": "Ganz links und ganz rechts.",
+"note": 2.59,
+"satz": "Ganz links und ganz rechts.",
+"runden": 0
+},
+"dd67fd2f0a9c": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 285,
+"long": 0.57,
+"hoert": "Geht es mit weniger Stücken?",
+"note": 2.538,
+"satz": "Geht es mit weniger Stücken?",
+"runden": 0
+},
+"01713d7d2b54": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 275,
+"long": 0.68,
+"hoert": "Gehören Sie zusammen, bleiben Sie offen!",
+"note": 2.73,
+"satz": "Gehören sie zusammen, bleiben sie offen.",
+"runden": 0
+},
+"8e8a0e5599aa": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 245,
+"long": 0.67,
+"hoert": "Genau drei Äste sollen es sein.",
+"note": 2.819,
+"satz": "Genau drei Äste sollen es sein.",
+"runden": 0
+},
+"1125846d88d1": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 307,
+"long": 0.73,
+"hoert": "Genau so!",
+"note": 2.603,
+"satz": "Genau so!",
+"runden": 1
+},
+"34f94e6eb28c": {
+"ok": 1.0,
+"mos": 3.49,
+"hz": 227,
+"long": 0.72,
+"hoert": "Genau vier Äste sollen es sein.",
+"note": 2.951,
+"satz": "Genau vier Äste sollen es sein.",
+"runden": 0
+},
+"57bf2eac9d68": {
+"ok": 1.0,
+"mos": 3.12,
+"hz": 251,
+"long": 0.73,
+"hoert": "Gerade!",
+"note": 2.774,
+"satz": "Gerade!",
+"runden": 0
+},
+"3d350b60ad32": {
+"ok": 1.0,
+"mos": 3.07,
+"hz": 257,
+"long": 0.53,
+"hoert": "Geschafft!",
+"note": 2.503,
+"satz": "Geschafft!",
+"runden": 6
+},
+"d8de3fe90b75": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 231,
+"long": 0.6,
+"hoert": "Gleich gehen die Deckel zu.",
+"note": 2.762,
+"satz": "Gleich gehen die Deckel zu.",
+"runden": 0
+},
+"5fac9ed4bf5b": {
+"ok": 1.0,
+"mos": 2.95,
+"hz": 207,
+"long": 0.61,
+"hoert": "Gleich landet er wieder.",
+"note": 2.59,
+"satz": "Gleich landet er wieder.",
+"runden": 0
+},
+"bfe61887f248": {
+"ok": 0.95,
+"mos": 3.28,
+"hz": 185,
+"long": 0.67,
+"hoert": "Gleich viele Bären gehören zusammen.",
+"note": 2.642,
+"satz": "Gleich viele Beeren gehören zusammen.",
+"runden": 0
+},
+"3ad4ca1decef": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 311,
+"long": 0.77,
+"hoert": "Groß oder klein?",
+"note": 2.599,
+"satz": "Groß oder klein?",
+"runden": 0
+},
+"09f43298c7a5": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 234,
+"long": 0.77,
+"hoert": "Große hierhin, kleine dorthin.",
+"note": 2.904,
+"satz": "Große hierhin, kleine dorthin.",
+"runden": 0
+},
+"06664d2b628e": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 231,
+"long": 0.71,
+"hoert": "Halb so hoch wie der rote Turm.",
+"note": 2.888,
+"satz": "Halb so hoch wie der rote Turm.",
+"runden": 0
+},
+"1c8a4b25c96f": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 318,
+"long": 0.76,
+"hoert": "Hallo!",
+"note": 2.581,
+"satz": "Hallo!",
+"runden": 0
+},
+"b7226f713564": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 200,
+"long": 0.63,
+"hoert": "Heute gibt es nur Zweige.",
+"note": 2.703,
+"satz": "Heute gibt es nur Zweige.",
+"runden": 0
+},
+"321b179e9604": {
+"ok": 1.0,
+"mos": 3.41,
+"hz": 287,
+"long": 0.64,
+"hoert": "Heute gibt es nur kurze Bretter.",
+"note": 2.653,
+"satz": "Heute gibt es nur kurze Bretter.",
+"runden": 0
+},
+"f75cfd3ab38c": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 270,
+"long": 0.73,
+"hoert": "Heute gibt es nur Äste.",
+"note": 2.782,
+"satz": "Heute gibt es nur Äste.",
+"runden": 0
+},
+"696186740cdb": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 223,
+"long": 0.7,
+"hoert": "Heute hängen nur kleine Äste.",
+"note": 2.841,
+"satz": "Heute hängen nur kleine Äste.",
+"runden": 0
+},
+"2ee73b84ea1c": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 282,
+"long": 0.73,
+"hoert": "Heute nur Dreiersprünge.",
+"note": 2.734,
+"satz": "Heute nur Dreier-Sprünge.",
+"runden": 0
+},
+"df77fc1af92f": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 265,
+"long": 0.65,
+"hoert": "Heute nur Vierersprünge.",
+"note": 2.688,
+"satz": "Heute nur Vierer-Sprünge.",
+"runden": 0
+},
+"de0f8da7b63e": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 262,
+"long": 0.64,
+"hoert": "Heute nur Zweiersprünge!",
+"note": 2.691,
+"satz": "Heute nur Zweier-Sprünge.",
+"runden": 0
+},
+"a844cb2199c8": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 288,
+"long": 0.7,
+"hoert": "Heute ohne Zweige!",
+"note": 2.632,
+"satz": "Heute ohne Zweige.",
+"runden": 0
+},
+"c4a69c6d08fe": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 249,
+"long": 0.84,
+"hoert": "Heute ohne einzelne Äpfel.",
+"note": 2.826,
+"satz": "Heute ohne einzelne Äpfel.",
+"runden": 0
+},
+"3344fea6e318": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 261,
+"long": 0.63,
+"hoert": "Hier steht alles, was du herausgefunden hast.",
+"note": 2.729,
+"satz": "Hier steht alles, was du herausgefunden hast.",
+"runden": 0
+},
+"d8a09aa6ce49": {
+"ok": 0.96,
+"mos": 3.28,
+"hz": 254,
+"long": 0.69,
+"hoert": "Hohl alle Äpfel!",
+"note": 2.773,
+"satz": "Hol alle Äpfel.",
+"runden": 0
+},
+"6a311a216199": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 267,
+"long": 0.78,
+"hoert": "Hol beide Äpfel.",
+"note": 2.771,
+"satz": "Hol beide Äpfel.",
+"runden": 0
+},
+"1dfcdc536ed1": {
+"ok": 0.92,
+"mos": 3.29,
+"hz": 309,
+"long": 0.71,
+"hoert": "Hüft zum Apfel!",
+"note": 2.543,
+"satz": "Hüpf zum Apfel!",
+"runden": 0
+},
+"0260dcc386e9": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 224,
+"long": 0.66,
+"hoert": "Im Korb liegt schon etwas.",
+"note": 2.759,
+"satz": "Im Korb liegt schon etwas.",
+"runden": 0
+},
+"195cc868e281": {
+"ok": 1.0,
+"mos": 3.46,
+"hz": 271,
+"long": 0.69,
+"hoert": "Immer fünf weiter.",
+"note": 2.763,
+"satz": "Immer fünf weiter.",
+"runden": 0
+},
+"21f951f111c1": {
+"ok": 1.0,
+"mos": 3.39,
+"hz": 190,
+"long": 0.64,
+"hoert": "Immer zwei Häufchen.",
+"note": 2.677,
+"satz": "Immer zwei Häufchen.",
+"runden": 0
+},
+"fc1116072c30": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 217,
+"long": 0.68,
+"hoert": "Immer zwei weniger.",
+"note": 2.832,
+"satz": "Immer zwei weniger.",
+"runden": 0
+},
+"26ca620fc5a7": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 218,
+"long": 0.69,
+"hoert": "In zwei Stunden gibt es Kuchen.",
+"note": 2.8,
+"satz": "In 2 Stunden gibt es Kuchen.",
+"runden": 0
+},
+"efbb306bb062": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 221,
+"long": 0.74,
+"hoert": "In zwei Stunden ist Schlafenszeit.",
+"note": 2.876,
+"satz": "In 2 Stunden ist Schlafenszeit.",
+"runden": 0
+},
+"fc73fe8a0953": {
+"ok": 1.0,
+"mos": 3.35,
+"hz": 210,
+"long": 0.69,
+"hoert": "In drei Stunden beginnt das Fest.",
+"note": 2.808,
+"satz": "In 3 Stunden beginnt das Fest.",
+"runden": 0
+},
+"f9e7f83ea6fb": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 213,
+"long": 0.79,
+"hoert": "In drei Stunden gibt es Kuchen.",
+"note": 2.854,
+"satz": "In 3 Stunden gibt es Kuchen.",
+"runden": 0
+},
+"30d92b0e8e87": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 225,
+"long": 0.64,
+"hoert": "In vier Stunden gibt es Mittagessen.",
+"note": 2.8,
+"satz": "In 4 Stunden gibt es Mittagessen.",
+"runden": 0
+},
+"89ea6462bd54": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 254,
+"long": 0.66,
+"hoert": "In fünf Stunden beginnt das Fest.",
+"note": 2.757,
+"satz": "In 5 Stunden beginnt das Fest.",
+"runden": 0
+},
+"7a3ca309cd01": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 225,
+"long": 0.71,
+"hoert": "In anderthalb Stunden gibt es Kuchen.",
+"note": 2.86,
+"satz": "In anderthalb Stunden gibt es Kuchen.",
+"runden": 0
+},
+"fbbecdf0a3a3": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 216,
+"long": 0.58,
+"hoert": "In der Mitte ist ein Spiegel.",
+"note": 2.686,
+"satz": "In der Mitte ist ein Spiegel.",
+"runden": 0
+},
+"6460ad59de7e": {
+"ok": 1.0,
+"mos": 3.05,
+"hz": 253,
+"long": 0.69,
+"hoert": "In einer Stunde kommt der Händler.",
+"note": 2.698,
+"satz": "In einer Stunde kommt der Händler.",
+"runden": 0
+},
+"a17a184a5af8": {
+"ok": 1.0,
+"mos": 3.18,
+"hz": 206,
+"long": 0.61,
+"hoert": "In einer halben Stunde gibt es Saft.",
+"note": 2.654,
+"satz": "In einer halben Stunde gibt es Saft.",
+"runden": 0
+},
+"e8982ac84119": {
+"ok": 1.0,
+"mos": 3.03,
+"hz": 244,
+"long": 0.89,
+"hoert": "In jeder Reihe und Spalte, jede Blume nur einmal.",
+"note": 2.772,
+"satz": "In jeder Reihe und Spalte: jede Blume nur einmal.",
+"runden": 0
+},
+"de796a679fc4": {
+"ok": 1.0,
+"mos": 3.4,
+"hz": 200,
+"long": 0.78,
+"hoert": "In jeder Reihe und in jeder Spalte darf jede Blume nur einmal stehen.",
+"note": 2.824,
+"satz": "In jeder Reihe und in jeder Spalte darf jede Blume nur einmal stehen.",
+"runden": 0
+},
+"058e9921c71d": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 248,
+"long": 0.73,
+"hoert": "Jede Schale bekommt einen.",
+"note": 2.839,
+"satz": "Jede Schale bekommt einen.",
+"runden": 0
+},
+"2ff1b1f89676": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 238,
+"long": 0.75,
+"hoert": "Jede Stufe ist drei Klötze höher.",
+"note": 2.887,
+"satz": "Jede Stufe ist drei Klötze höher.",
+"runden": 0
+},
+"fcd56e19da9b": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 199,
+"long": 0.74,
+"hoert": "Jeder Apfel soll in einer Schale landen.",
+"note": 2.805,
+"satz": "Jeder Apfel soll in einer Schale landen.",
+"runden": 0
+},
+"9dd368df37e3": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 264,
+"long": 0.65,
+"hoert": "Jeder wünscht sich etwas anderes.",
+"note": 2.739,
+"satz": "Jeder wünscht sich etwas anderes.",
+"runden": 0
+},
+"3e98ce8707d8": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 254,
+"long": 0.79,
+"hoert": "Jetzt mit Zahlen. Fang alle über fünf.",
+"note": 2.853,
+"satz": "Jetzt mit Zahlen: Fang alle über 5.",
+"runden": 0
+},
+"0ae34a879e50": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 263,
+"long": 0.57,
+"hoert": "Jetzt sind sie versteckt.",
+"note": 2.58,
+"satz": "Jetzt sind sie versteckt.",
+"runden": 0
+},
+"8fe2e82bb79c": {
+"ok": 1.0,
+"mos": 3.35,
+"hz": 280,
+"long": 0.65,
+"hoert": "Klasse!",
+"note": 2.666,
+"satz": "Klasse!",
+"runden": 0
+},
+"017342ec2f21": {
+"ok": 1.0,
+"mos": 3.35,
+"hz": 269,
+"long": 0.66,
+"hoert": "Kleine Bretter gibt es nicht.",
+"note": 2.708,
+"satz": "Kleine Bretter gibt es nicht.",
+"runden": 0
+},
+"0571bd80c73d": {
+"ok": 1.0,
+"mos": 3.11,
+"hz": 241,
+"long": 0.61,
+"hoert": "Lass dir Zeit, sie kommen immer wieder vorbei.",
+"note": 2.676,
+"satz": "Lass dir Zeit, sie kommen immer wieder vorbei.",
+"runden": 0
+},
+"94b6fdbc8a48": {
+"ok": 0.98,
+"mos": 3.09,
+"hz": 212,
+"long": 0.81,
+"hoert": "Leg die Serosen wie im Spiegel.",
+"note": 2.791,
+"satz": "Leg die Seerosen wie im Spiegel.",
+"runden": 0
+},
+"089ec09a9421": {
+"ok": 1.0,
+"mos": 3.15,
+"hz": 176,
+"long": 0.72,
+"hoert": "Leg sie genauso.",
+"note": 2.631,
+"satz": "Leg sie genauso.",
+"runden": 0
+},
+"473a45bae791": {
+"ok": 1.0,
+"mos": 3.23,
+"hz": 211,
+"long": 0.72,
+"hoert": "Leg sie wie im Spiegel.",
+"note": 2.816,
+"satz": "Leg sie wie im Spiegel.",
+"runden": 0
+},
+"cce5c425b05d": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 237,
+"long": 0.8,
+"hoert": "Leg so viele auf, bis die Wippe gerade steht.",
+"note": 2.876,
+"satz": "Leg so viele auf, bis die Wippe gerade steht.",
+"runden": 0
+},
+"b38a4beed482": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 245,
+"long": 0.68,
+"hoert": "Links liegt etwas Schweres.",
+"note": 2.812,
+"satz": "Links liegt etwas Schweres.",
+"runden": 0
+},
+"01ed2e48af8f": {
+"ok": 1.0,
+"mos": 3.19,
+"hz": 231,
+"long": 0.86,
+"hoert": "Lu ist neugierig, was ist unter der Wolke?",
+"note": 2.864,
+"satz": "Lu ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"a7dc2cf25c29": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 242,
+"long": 0.85,
+"hoert": "Lu wünscht sich ein Haus.",
+"note": 2.845,
+"satz": "Lu wünscht sich: ein Haus.",
+"runden": 0
+},
+"415cb74163ce": {
+"ok": 1.0,
+"mos": 3.4,
+"hz": 200,
+"long": 0.86,
+"hoert": "Lu wünscht sich eine Laterne.",
+"note": 2.829,
+"satz": "Lu wünscht sich: eine Laterne.",
+"runden": 0
+},
+"74894b4ad590": {
+"ok": 1.0,
+"mos": 3.21,
+"hz": 217,
+"long": 0.76,
+"hoert": "Lu wünscht sich eine Sammelhütte.",
+"note": 2.84,
+"satz": "Lu wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"49aa28d5fb0e": {
+"ok": 0.91,
+"mos": 3.1,
+"hz": 243,
+"long": 0.65,
+"hoert": "Lutz sieht ein.",
+"note": 2.606,
+"satz": "Lu zieht ein!",
+"runden": 0
+},
+"2c30ce95ea95": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 240,
+"long": 0.61,
+"hoert": "Mach alle Türme gleich hoch.",
+"note": 2.696,
+"satz": "Mach alle Türme gleich hoch.",
+"runden": 0
+},
+"6636d18bbf22": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 247,
+"long": 0.73,
+"hoert": "Mach beide Türme gleich hoch.",
+"note": 2.861,
+"satz": "Mach beide Türme gleich hoch.",
+"runden": 0
+},
+"108544fa6357": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 247,
+"long": 0.75,
+"hoert": "Mach den Korb genau voll.",
+"note": 2.85,
+"satz": "Mach den Korb genau voll.",
+"runden": 0
+},
+"f480d38f446b": {
+"ok": 1.0,
+"mos": 3.19,
+"hz": 300,
+"long": 0.66,
+"hoert": "Mach ihn genau voll!",
+"note": 2.576,
+"satz": "Mach ihn genau voll.",
+"runden": 0
+},
+"45dae6b88c08": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 231,
+"long": 0.99,
+"hoert": "Mal Farbe, mal Form, mal Größe.",
+"note": 2.944,
+"satz": "Mal Farbe, mal Form, mal Größe.",
+"runden": 0
+},
+"4e4df9a480df": {
+"ok": 1.0,
+"mos": 3.35,
+"hz": 194,
+"long": 0.79,
+"hoert": "Manche Pidis zeigen über ihrem Kopf, wie viele Äpfel sie sich wünschen.",
+"note": 2.784,
+"satz": "Manche Pidis zeigen über ihrem Kopf, wie viele Äpfel sie sich wünschen.",
+"runden": 0
+},
+"915a182a69d7": {
+"ok": 1.0,
+"mos": 3.41,
+"hz": 171,
+"long": 0.61,
+"hoert": "Mehr Bretter gibt es heute nicht.",
+"note": 2.565,
+"satz": "Mehr Bretter gibt es heute nicht.",
+"runden": 0
+},
+"ccdad82459ef": {
+"ok": 0.91,
+"mos": 3.17,
+"hz": 252,
+"long": 0.77,
+"hoert": "Merkt ihr was wo liegt?",
+"note": 2.693,
+"satz": "Merk dir, was wo liegt.",
+"runden": 0
+},
+"101e9affb837": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 254,
+"long": 0.78,
+"hoert": "Mimi ist neugierig. Was ist unter der Wolke?",
+"note": 2.854,
+"satz": "Mimi ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"92e90ebab83b": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 222,
+"long": 0.75,
+"hoert": "Mimi wünscht sich ein Haus.",
+"note": 2.865,
+"satz": "Mimi wünscht sich: ein Haus.",
+"runden": 0
+},
+"5caecea5de6a": {
+"ok": 1.0,
+"mos": 3.54,
+"hz": 212,
+"long": 0.83,
+"hoert": "Mimi wünscht sich eine Laterne.",
+"note": 2.917,
+"satz": "Mimi wünscht sich: eine Laterne.",
+"runden": 0
+},
+"6b37bcbf9ca6": {
+"ok": 1.0,
+"mos": 3.15,
+"hz": 238,
+"long": 0.81,
+"hoert": "Mimi wünscht sich eine Sammelhütte.",
+"note": 2.826,
+"satz": "Mimi wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"af14c097bd0a": {
+"ok": 1.0,
+"mos": 3.07,
+"hz": 283,
+"long": 0.81,
+"hoert": "Mimi zieht ein.",
+"note": 2.653,
+"satz": "Mimi zieht ein!",
+"runden": 0
+},
+"f6d4484fa5a6": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 235,
+"long": 0.65,
+"hoert": "Mit dem gelben Knopf kannst du es an einen anderen Platz stellen.",
+"note": 2.805,
+"satz": "Mit dem gelben Knopf kannst du es an einen anderen Platz stellen.",
+"runden": 0
+},
+"f4ec2f57c5a4": {
+"ok": 0.96,
+"mos": 3.32,
+"hz": 257,
+"long": 0.7,
+"hoert": "Mit dem grünen Knopf läuft PD los.",
+"note": 2.771,
+"satz": "Mit dem grünen Knopf läuft Pidi los.",
+"runden": 0
+},
+"afb2b609d2fc": {
+"ok": 0.94,
+"mos": 3.3,
+"hz": 258,
+"long": 0.65,
+"hoert": "Mit drei Sprünchen zum Apfel.",
+"note": 2.671,
+"satz": "Mit drei Sprüngen zum Apfel.",
+"runden": 0
+},
+"e29bf3d04c8c": {
+"ok": 1.0,
+"mos": 3.01,
+"hz": 275,
+"long": 0.62,
+"hoert": "mit möglichst wenigen Stücken.",
+"note": 2.549,
+"satz": "Mit möglichst wenigen Stücken!",
+"runden": 0
+},
+"096b7eb0e852": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 261,
+"long": 0.72,
+"hoert": "Mit vier Sprüngen zum Apfel.",
+"note": 2.782,
+"satz": "Mit vier Sprüngen zum Apfel.",
+"runden": 0
+},
+"8f1dcbcc2c26": {
+"ok": 1.0,
+"mos": 3.45,
+"hz": 187,
+"long": 0.85,
+"hoert": "Momo ist neugierig. Was ist unter der Wolke?",
+"note": 2.782,
+"satz": "Momo ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"a0e4c25ca40f": {
+"ok": 1.0,
+"mos": 3.41,
+"hz": 197,
+"long": 0.89,
+"hoert": "Momo wünscht sich ein Haus.",
+"note": 2.818,
+"satz": "Momo wünscht sich: ein Haus.",
+"runden": 0
+},
+"11d567197b63": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 270,
+"long": 0.97,
+"hoert": "Momo wünscht sich eine Laterne.",
+"note": 2.772,
+"satz": "Momo wünscht sich: eine Laterne.",
+"runden": 0
+},
+"a6cd96f4ae37": {
+"ok": 1.0,
+"mos": 3.2,
+"hz": 227,
+"long": 0.74,
+"hoert": "Momo wünscht sich eine Sammelhütte.",
+"note": 2.875,
+"satz": "Momo wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"0c8628244925": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 272,
+"long": 0.7,
+"hoert": "Momo zieht ein.",
+"note": 2.703,
+"satz": "Momo zieht ein!",
+"runden": 0
+},
+"6b3238297ac0": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 258,
+"long": 0.58,
+"hoert": "Nach der Farbe.",
+"note": 2.622,
+"satz": "Nach der Farbe.",
+"runden": 0
+},
+"f2347b9208ce": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 275,
+"long": 0.58,
+"hoert": "Nach der Form.",
+"note": 2.621,
+"satz": "Nach der Form.",
+"runden": 0
+},
+"018f1d7def98": {
+"ok": 0.98,
+"mos": 3.43,
+"hz": 223,
+"long": 0.64,
+"hoert": "Nashi hilft auf deiner Seite.",
+"note": 2.83,
+"satz": "Naschi hilft auf deiner Seite.",
+"runden": 0
+},
+"35383cadc1db": {
+"ok": 0.99,
+"mos": 3.48,
+"hz": 181,
+"long": 0.77,
+"hoert": "Nashi ist neugierig. Was ist unter der Wolke?",
+"note": 2.76,
+"satz": "Naschi ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"fc3edc72f2d9": {
+"ok": 0.98,
+"mos": 3.35,
+"hz": 172,
+"long": 0.72,
+"hoert": "Nashi nascht immer zuerst.",
+"note": 2.66,
+"satz": "Naschi nascht immer zuerst.",
+"runden": 0
+},
+"a3ee59f61550": {
+"ok": 0.97,
+"mos": 3.4,
+"hz": 233,
+"long": 0.69,
+"hoert": "Nashi sitzt mit drauf.",
+"note": 2.873,
+"satz": "Naschi sitzt mit drauf!",
+"runden": 0
+},
+"8833bf2370f6": {
+"ok": 0.92,
+"mos": 3.25,
+"hz": 249,
+"long": 0.63,
+"hoert": "Nasi will immer die Folle rechale.",
+"note": 2.625,
+"satz": "Naschi will immer die vollere Schale.",
+"runden": 0
+},
+"bda1118e5165": {
+"ok": 0.98,
+"mos": 3.4,
+"hz": 293,
+"long": 0.74,
+"hoert": "Nashi wünscht sich ein Haus.",
+"note": 2.721,
+"satz": "Naschi wünscht sich: ein Haus.",
+"runden": 0
+},
+"51f20d73f959": {
+"ok": 0.98,
+"mos": 3.3,
+"hz": 278,
+"long": 0.8,
+"hoert": "Nashi wünscht sich eine Laterne.",
+"note": 2.734,
+"satz": "Naschi wünscht sich: eine Laterne.",
+"runden": 0
+},
+"2a8899764f33": {
+"ok": 0.98,
+"mos": 3.41,
+"hz": 244,
+"long": 0.73,
+"hoert": "Nashi wünscht sich eine Sammelhütte.",
+"note": 2.884,
+"satz": "Naschi wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"4aeacf8ace28": {
+"ok": 0.96,
+"mos": 3.3,
+"hz": 277,
+"long": 0.6,
+"hoert": "Nashi zieht ein.",
+"note": 2.602,
+"satz": "Naschi zieht ein!",
+"runden": 0
+},
+"dff4230428c1": {
+"ok": 1.0,
+"mos": 3.1,
+"hz": 236,
+"long": 0.68,
+"hoert": "Neben dem Eimer siehst du wie viele schon drin sind.",
+"note": 2.772,
+"satz": "Neben dem Eimer siehst du, wie viele schon drin sind.",
+"runden": 0
+},
+"2cf7884879b2": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 278,
+"long": 0.77,
+"hoert": "Neue Seite im Buch.",
+"note": 2.741,
+"satz": "Neue Seite im Buch!",
+"runden": 0
+},
+"e4b6a91c24f8": {
+"ok": 1.0,
+"mos": 2.97,
+"hz": 217,
+"long": 0.67,
+"hoert": "Nichts für den Igel!",
+"note": 2.71,
+"satz": "Nichts für den Igel!",
+"runden": 0
+},
+"2c88dae5eef5": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 246,
+"long": 0.66,
+"hoert": "Nimm genau drei Bretter.",
+"note": 2.787,
+"satz": "Nimm genau drei Bretter.",
+"runden": 0
+},
+"897113cfff99": {
+"ok": 1.0,
+"mos": 3.47,
+"hz": 267,
+"long": 0.73,
+"hoert": "Nimm genau fünf Bretter.",
+"note": 2.819,
+"satz": "Nimm genau fünf Bretter.",
+"runden": 0
+},
+"8ebf250f6c06": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 227,
+"long": 0.66,
+"hoert": "Nimm genau vier Bretter.",
+"note": 2.845,
+"satz": "Nimm genau vier Bretter.",
+"runden": 0
+},
+"63abc378b6fa": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 292,
+"long": 0.65,
+"hoert": "Nimm genau zwei Bretter.",
+"note": 2.621,
+"satz": "Nimm genau zwei Bretter.",
+"runden": 0
+},
+"b17e0083491c": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 310,
+"long": 0.65,
+"hoert": "Noch besser gezeigt.",
+"note": 2.583,
+"satz": "Noch besser gezeigt!",
+"runden": 0
+},
+"7fb79f5332f9": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 191,
+"long": 0.84,
+"hoert": "Nuno ist neugierig. Was ist unter der Wolke?",
+"note": 2.802,
+"satz": "Nuno ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"c175b13c1782": {
+"ok": 1.0,
+"mos": 3.17,
+"hz": 204,
+"long": 0.8,
+"hoert": "Nunowünscht sich ein Haus.",
+"note": 2.785,
+"satz": "Nuno wünscht sich: ein Haus.",
+"runden": 0
+},
+"de55291ff2f8": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 255,
+"long": 0.75,
+"hoert": "Nunowünscht sich, eine Laterne!",
+"note": 2.825,
+"satz": "Nuno wünscht sich: eine Laterne.",
+"runden": 0
+},
+"f8e7ff491bf4": {
+"ok": 0.9,
+"mos": 3.27,
+"hz": 217,
+"long": 0.76,
+"hoert": "Nunowünschzig eine Sammelhütte.",
+"note": 2.737,
+"satz": "Nuno wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"2275218654d8": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 320,
+"long": 0.84,
+"hoert": "Nuno zieht ein.",
+"note": 2.615,
+"satz": "Nuno zieht ein!",
+"runden": 0
+},
+"fa62cea5216f": {
+"ok": 1.0,
+"mos": 3.14,
+"hz": 260,
+"long": 0.62,
+"hoert": "Nur 2er Sprünge!",
+"note": 2.634,
+"satz": "Nur Zweier-Sprünge.",
+"runden": 0
+},
+"80bfac19760e": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 235,
+"long": 0.83,
+"hoert": "Nur Zweige und Äste.",
+"note": 2.876,
+"satz": "Nur Zweige und Äste.",
+"runden": 0
+},
+"34d1dae726db": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 227,
+"long": 0.68,
+"hoert": "Nur ein Tipp, dann rollen lassen.",
+"note": 2.846,
+"satz": "Nur ein Tipp, dann rollen lassen!",
+"runden": 0
+},
+"addc3639f82f": {
+"ok": 1.0,
+"mos": 3.21,
+"hz": 307,
+"long": 0.8,
+"hoert": "Nur winzige Äste!",
+"note": 2.624,
+"satz": "Nur winzige Äste.",
+"runden": 0
+},
+"c1251d5c4efb": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 280,
+"long": 0.67,
+"hoert": "Nur zwei Sprünge!",
+"note": 2.663,
+"satz": "Nur zwei Sprünge!",
+"runden": 0
+},
+"6161ac9740ed": {
+"ok": 1.0,
+"mos": 3.39,
+"hz": 240,
+"long": 0.65,
+"hoert": "Nur zwei Tipps dann rollen lassen.",
+"note": 2.814,
+"satz": "Nur zwei Tipps, dann rollen lassen!",
+"runden": 0
+},
+"5c465e2e353f": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 244,
+"long": 0.8,
+"hoert": "Nur zwei Äste!",
+"note": 2.839,
+"satz": "Nur zwei Äste.",
+"runden": 0
+},
+"cb1cf37b50a3": {
+"ok": 0.97,
+"mos": 3.39,
+"hz": 222,
+"long": 0.65,
+"hoert": "Oben links siehst du die Wünsche der Pides.",
+"note": 2.835,
+"satz": "Oben links siehst du die Wünsche der Pidis.",
+"runden": 0
+},
+"408e384c3b42": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 284,
+"long": 0.57,
+"hoert": "Oben links siehst du sie.",
+"note": 2.543,
+"satz": "Oben links siehst du sie.",
+"runden": 0
+},
+"87fc394193c3": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 215,
+"long": 0.67,
+"hoert": "Oben wartet ein Keks.",
+"note": 2.784,
+"satz": "Oben wartet ein Keks.",
+"runden": 0
+},
+"c9aa0561382f": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 235,
+"long": 0.65,
+"hoert": "Oder tipp einen Teller an, dann hüpft ein Apfel hin.",
+"note": 2.834,
+"satz": "Oder tipp einen Teller an, dann hüpft ein Apfel hin.",
+"runden": 0
+},
+"f06af522aea1": {
+"ok": 1.0,
+"mos": 3.39,
+"hz": 251,
+"long": 0.85,
+"hoert": "Pass auf, wo ein Stein fehlt, fällt Pidi ins Wasser.",
+"note": 2.853,
+"satz": "Pass auf: Wo ein Stein fehlt, fällt Pidi ins Wasser.",
+"runden": 0
+},
+"54c4f8415145": {
+"ok": 0.98,
+"mos": 3.21,
+"hz": 225,
+"long": 0.66,
+"hoert": "Pflanze die Reihe weiter.",
+"note": 2.792,
+"satz": "Pflanz die Reihe weiter.",
+"runden": 0
+},
+"2a8aee92de2a": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 258,
+"long": 0.73,
+"hoert": "Pip ist klein!",
+"note": 2.796,
+"satz": "Pip ist klein.",
+"runden": 0
+},
+"a30a3d8f3b79": {
+"ok": 1.0,
+"mos": 3.5,
+"hz": 260,
+"long": 0.83,
+"hoert": "Pip ist neugierig. Was ist unter der Wolke?",
+"note": 2.856,
+"satz": "Pip ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"363722dd328d": {
+"ok": 1.0,
+"mos": 3.21,
+"hz": 213,
+"long": 0.81,
+"hoert": "Pip wünscht sich ein Haus.",
+"note": 2.827,
+"satz": "Pip wünscht sich: ein Haus.",
+"runden": 0
+},
+"3ff5e17088d4": {
+"ok": 1.0,
+"mos": 3.39,
+"hz": 269,
+"long": 0.87,
+"hoert": "Pip wünscht sich eine Laterne.",
+"note": 2.793,
+"satz": "Pip wünscht sich: eine Laterne.",
+"runden": 0
+},
+"727ae50ef968": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 201,
+"long": 0.8,
+"hoert": "Pip wünscht sich eine Sammelhütte.",
+"note": 2.761,
+"satz": "Pip wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"da5481849a1e": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 258,
+"long": 0.68,
+"hoert": "Pip zieht ein.",
+"note": 2.735,
+"satz": "Pip zieht ein!",
+"runden": 0
+},
+"491ebacceb26": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 361,
+"long": 0.75,
+"hoert": "Prima!",
+"note": 2.505,
+"satz": "Prima!",
+"runden": 6
+},
+"86d3ca00e38d": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 221,
+"long": 0.57,
+"hoert": "Probier es noch einmal.",
+"note": 2.704,
+"satz": "Probier es noch einmal.",
+"runden": 0
+},
+"6f7ae922e76e": {
+"ok": 0.98,
+"mos": 3.32,
+"hz": 221,
+"long": 0.73,
+"hoert": "Samme unterwegs den Apfel ein.",
+"note": 2.884,
+"satz": "Sammle unterwegs den Apfel ein.",
+"runden": 0
+},
+"dfeec070941e": {
+"ok": 0.98,
+"mos": 3.38,
+"hz": 201,
+"long": 0.74,
+"hoert": "Samme unterwegs die Äpfel ein.",
+"note": 2.827,
+"satz": "Sammle unterwegs die Äpfel ein.",
+"runden": 0
+},
+"2b38a5986ee2": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 243,
+"long": 0.61,
+"hoert": "Schaffst du es mit drei Sprüngen?",
+"note": 2.728,
+"satz": "Schaffst du es mit drei Sprüngen?",
+"runden": 0
+},
+"7f229e7a2491": {
+"ok": 1.0,
+"mos": 3.17,
+"hz": 167,
+"long": 0.62,
+"hoert": "Schau dir alle Kekse an!",
+"note": 2.473,
+"satz": "Schau dir alle Kekse an.",
+"runden": 0
+},
+"bc22e92cfa0b": {
+"ok": 1.0,
+"mos": 3.15,
+"hz": 246,
+"long": 0.63,
+"hoert": "Schau dir die Blumen genau an.",
+"note": 2.689,
+"satz": "Schau dir die Blumen genau an.",
+"runden": 0
+},
+"e10339bf66cc": {
+"ok": 1.0,
+"mos": 3.21,
+"hz": 261,
+"long": 0.67,
+"hoert": "Schau dir die Schalen an.",
+"note": 2.702,
+"satz": "Schau dir die Schalen an.",
+"runden": 0
+},
+"44a376f7371f": {
+"ok": 1.0,
+"mos": 3.23,
+"hz": 264,
+"long": 0.92,
+"hoert": "Schau genau, ein Keks passt nicht.",
+"note": 2.762,
+"satz": "Schau genau: Ein Keks passt nicht.",
+"runden": 0
+},
+"d99dbd1231c7": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 300,
+"long": 0.61,
+"hoert": "Schau schnell!",
+"note": 2.521,
+"satz": "Schau schnell!",
+"runden": 0
+},
+"1851a170db58": {
+"ok": 1.0,
+"mos": 3.02,
+"hz": 302,
+"long": 0.66,
+"hoert": "Schau, wer wie viele will!",
+"note": 2.507,
+"satz": "Schau, wer wie viele will.",
+"runden": 0
+},
+"49b674887969": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 181,
+"long": 0.57,
+"hoert": "Schieb es an seinen Platz.",
+"note": 2.524,
+"satz": "Schieb es an seinen Platz.",
+"runden": 0
+},
+"cde0d691053f": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 297,
+"long": 0.64,
+"hoert": "Schön, dass du da bist.",
+"note": 2.623,
+"satz": "Schön, dass du da bist.",
+"runden": 0
+},
+"c2b72b9a0932": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 261,
+"long": 0.71,
+"hoert": "Schüttle die Äste.",
+"note": 2.725,
+"satz": "Schüttle die Äste.",
+"runden": 0
+},
+"c18a4ee4b201": {
+"ok": 1.0,
+"mos": 3.17,
+"hz": 294,
+"long": 0.71,
+"hoert": "Sechs Formen.",
+"note": 2.63,
+"satz": "Sechs Formen!",
+"runden": 0
+},
+"88a7a9785d02": {
+"ok": 1.0,
+"mos": 3.05,
+"hz": 280,
+"long": 0.75,
+"hoert": "6 Kekse",
+"note": 2.657,
+"satz": "Sechs Kekse.",
+"runden": 0
+},
+"7c0e84418f21": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 267,
+"long": 0.63,
+"hoert": "Sie haben viele Wünsche.",
+"note": 2.656,
+"satz": "Sie haben viele Wünsche.",
+"runden": 0
+},
+"93ec0ed5d78b": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 249,
+"long": 0.69,
+"hoert": "Sind alle zufrieden, dann läute die Glocke!",
+"note": 2.798,
+"satz": "Sind alle zufrieden, dann läute die Glocke.",
+"runden": 0
+},
+"e16968320a32": {
+"ok": 0.98,
+"mos": 3.41,
+"hz": 215,
+"long": 0.69,
+"hoert": "Sort hier die Kekse nach der Farbe.",
+"note": 2.864,
+"satz": "Sortier die Kekse nach der Farbe.",
+"runden": 0
+},
+"69668c2843dc": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 225,
+"long": 0.68,
+"hoert": "Sortier die Kekse nach der Form.",
+"note": 2.888,
+"satz": "Sortier die Kekse nach der Form.",
+"runden": 0
+},
+"0bd13863f5e0": {
+"ok": 1.0,
+"mos": 3.04,
+"hz": 193,
+"long": 0.65,
+"hoert": "Sortier sie!",
+"note": 2.604,
+"satz": "Sortier sie.",
+"runden": 0
+},
+"2d641b99ee3b": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 269,
+"long": 0.65,
+"hoert": "Steht die Wippe gerade, dann gehört es dir!",
+"note": 2.707,
+"satz": "Steht die Wippe gerade, dann gehört es dir.",
+"runden": 0
+},
+"835776135df7": {
+"ok": 0.98,
+"mos": 2.98,
+"hz": 276,
+"long": 0.78,
+"hoert": "Stell die Turmur genauso.",
+"note": 2.648,
+"satz": "Stell die Turmuhr genauso.",
+"runden": 0
+},
+"c5b95f89840e": {
+"ok": 0.99,
+"mos": 3.38,
+"hz": 231,
+"long": 0.68,
+"hoert": "Stell die Turmur wie Tüftels kleine Uhr.",
+"note": 2.872,
+"satz": "Stell die Turmuhr wie Tüftels kleine Uhr.",
+"runden": 0
+},
+"01909e2f352a": {
+"ok": 1.0,
+"mos": 2.87,
+"hz": 282,
+"long": 0.67,
+"hoert": "Stell die Uhr!",
+"note": 2.527,
+"satz": "Stell die Uhr!",
+"runden": 6
+},
+"23b0c51683d4": {
+"ok": 1.0,
+"mos": 3.07,
+"hz": 295,
+"long": 0.66,
+"hoert": "Stell die Weiche!",
+"note": 2.546,
+"satz": "Stell die Weiche.",
+"runden": 0
+},
+"885903a20b39": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 247,
+"long": 0.6,
+"hoert": "Stell die Weichen!",
+"note": 2.651,
+"satz": "Stell die Weichen.",
+"runden": 0
+},
+"bb10bd638105": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 288,
+"long": 0.68,
+"hoert": "Stell erst das Paket auf!",
+"note": 2.697,
+"satz": "Stell erst das Paket auf.",
+"runden": 0
+},
+"ebc831878a4a": {
+"ok": 1.0,
+"mos": 2.91,
+"hz": 244,
+"long": 0.6,
+"hoert": "Stell es auf!",
+"note": 2.588,
+"satz": "Stell es auf!",
+"runden": 0
+},
+"85c5cbf30800": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 252,
+"long": 0.63,
+"hoert": "Stellt euch der Größe nach auf.",
+"note": 2.725,
+"satz": "Stellt euch der Größe nach auf!",
+"runden": 0
+},
+"4c0a4dc64ce9": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 235,
+"long": 0.71,
+"hoert": "Stimmt die Uhr? Dann läute die Glocke!",
+"note": 2.864,
+"satz": "Stimmt die Uhr, dann läute die Glocke.",
+"runden": 0
+},
+"1d0443d8d9aa": {
+"ok": 1.0,
+"mos": 3.1,
+"hz": 220,
+"long": 0.6,
+"hoert": "Such dir einen Weg!",
+"note": 2.678,
+"satz": "Such dir einen Weg.",
+"runden": 0
+},
+"1261d3cf2e23": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 285,
+"long": 0.75,
+"hoert": "Super!",
+"note": 2.722,
+"satz": "Super!",
+"runden": 0
+},
+"d17f87f02ad0": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 245,
+"long": 0.76,
+"hoert": "Tausch! Leg Äpfel auf bis die Wippe gerade steht.",
+"note": 2.845,
+"satz": "Tausch: Leg Äpfel auf, bis die Wippe gerade steht.",
+"runden": 0
+},
+"0e95069ee18f": {
+"ok": 1.0,
+"mos": 3.2,
+"hz": 284,
+"long": 0.56,
+"hoert": "Tausche beim Händler!",
+"note": 2.492,
+"satz": "Tausche beim Händler!",
+"runden": 0
+},
+"d1e2d6a98175": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 253,
+"long": 0.74,
+"hoert": "Tipp auf den Apfel, dann rollt er los.",
+"note": 2.861,
+"satz": "Tipp auf den Apfel, dann rollt er los.",
+"runden": 0
+},
+"6c745c7b7a93": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 190,
+"long": 0.65,
+"hoert": "Tipp auf den gelben Knopf und füll erst einen Korb.",
+"note": 2.691,
+"satz": "Tipp auf den gelben Knopf und füll erst einen Korb.",
+"runden": 0
+},
+"800705ede761": {
+"ok": 1.0,
+"mos": 3.45,
+"hz": 294,
+"long": 0.69,
+"hoert": "Tipp auf den grünen Knopf, dann geht es weiter.",
+"note": 2.696,
+"satz": "Tipp auf den grünen Knopf, dann geht es weiter.",
+"runden": 0
+},
+"3602bcc6c550": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 227,
+"long": 0.81,
+"hoert": "Tipp auf der anderen Seite die Felder an, bis es aussieht wie im Spiegel.",
+"note": 2.913,
+"satz": "Tipp auf der anderen Seite die Felder an, bis es aussieht wie im Spiegel.",
+"runden": 0
+},
+"8b195b763f35": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 263,
+"long": 0.67,
+"hoert": "Tipp auf eine Weiche, dann klappt sie um.",
+"note": 2.752,
+"satz": "Tipp auf eine Weiche, dann klappt sie um.",
+"runden": 0
+},
+"a225ceff10ec": {
+"ok": 1.0,
+"mos": 3.42,
+"hz": 220,
+"long": 0.66,
+"hoert": "Tipp auf eine Zahl, dann springt der kleine Zeiger dorthin.",
+"note": 2.84,
+"satz": "Tipp auf eine Zahl, dann springt der kleine Zeiger dorthin.",
+"runden": 0
+},
+"f01ac9179d38": {
+"ok": 0.9,
+"mos": 3.19,
+"hz": 260,
+"long": 0.67,
+"hoert": "Tipp auf ein Nass!",
+"note": 2.575,
+"satz": "Tipp auf einen Ast.",
+"runden": 0
+},
+"515a6679af45": {
+"ok": 1.0,
+"mos": 3.23,
+"hz": 194,
+"long": 0.58,
+"hoert": "Tipp auf einen Klotz, dann kommt er wieder herunter.",
+"note": 2.588,
+"satz": "Tipp auf einen Klotz, dann kommt er wieder herunter.",
+"runden": 0
+},
+"edd64db13458": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 181,
+"long": 0.7,
+"hoert": "Tipp das Fach an, in das er gehört.",
+"note": 2.672,
+"satz": "Tipp das Fach an, in das er gehört.",
+"runden": 0
+},
+"da4decefc476": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 224,
+"long": 0.65,
+"hoert": "Tipp den Fisch an, der genau die Fehlenden bringt.",
+"note": 2.807,
+"satz": "Tipp den Fisch an, der genau die fehlenden bringt.",
+"runden": 0
+},
+"b48279d2e015": {
+"ok": 1.0,
+"mos": 3.17,
+"hz": 263,
+"long": 0.67,
+"hoert": "Tipp den an, der dorthin gehört.",
+"note": 2.685,
+"satz": "Tipp den an, der dorthin gehört.",
+"runden": 0
+},
+"bfe668328ad1": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 266,
+"long": 0.6,
+"hoert": "Tipp die Fische an die Passen.",
+"note": 2.636,
+"satz": "Tipp die Fische an, die passen.",
+"runden": 0
+},
+"e7bc5db62a08": {
+"ok": 0.98,
+"mos": 3.07,
+"hz": 195,
+"long": 0.7,
+"hoert": "Tipp die Pfeile an und baue einen Weg.",
+"note": 2.668,
+"satz": "Tipp die Pfeile an und bau einen Weg.",
+"runden": 0
+},
+"530c0463e6bf": {
+"ok": 1.0,
+"mos": 2.94,
+"hz": 225,
+"long": 0.57,
+"hoert": "Tipp die Wolke an.",
+"note": 2.605,
+"satz": "Tipp die Wolke an.",
+"runden": 0
+},
+"459f25eb6c28": {
+"ok": 0.97,
+"mos": 3.18,
+"hz": 195,
+"long": 0.59,
+"hoert": "Tippt die richtige an.",
+"note": 2.579,
+"satz": "Tipp die richtige an.",
+"runden": 0
+},
+"1e9080708b24": {
+"ok": 0.9,
+"mos": 3.33,
+"hz": 210,
+"long": 0.65,
+"hoert": "Tipp dorthin, wo der Fall zeigt.",
+"note": 2.646,
+"satz": "Tipp dorthin, wo der Pfeil zeigt.",
+"runden": 0
+},
+"b0e69fc798df": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 212,
+"long": 0.64,
+"hoert": "Tipp einen Wunsch an, dann zeige ich dir, wo es hingeht.",
+"note": 2.701,
+"satz": "Tipp einen Wunsch an, dann zeige ich dir, wo es hingeht.",
+"runden": 0
+},
+"d98a6a588600": {
+"ok": 1.0,
+"mos": 2.99,
+"hz": 266,
+"long": 0.59,
+"hoert": "Tipp einen an.",
+"note": 2.525,
+"satz": "Tipp einen an!",
+"runden": 0
+},
+"8640dc7be34d": {
+"ok": 0.99,
+"mos": 3.26,
+"hz": 260,
+"long": 0.72,
+"hoert": "Tipp eine an, dann hüpft Pidi so viele Steine weiter.",
+"note": 2.776,
+"satz": "Tipp einen an, dann hüpft Pidi so viele Steine weiter.",
+"runden": 0
+},
+"87c291ef5fe5": {
+"ok": 1.0,
+"mos": 3.15,
+"hz": 269,
+"long": 0.59,
+"hoert": "Tipp ihn an!",
+"note": 2.569,
+"satz": "Tipp ihn an.",
+"runden": 0
+},
+"31985032ee63": {
+"ok": 1.0,
+"mos": 3.13,
+"hz": 207,
+"long": 0.75,
+"hoert": "Tipp unten die Blume an, die dorthin gehört.",
+"note": 2.777,
+"satz": "Tipp unten die Blume an, die dorthin gehört.",
+"runden": 0
+},
+"92c31a210569": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 212,
+"long": 0.75,
+"hoert": "Tipp unten die Äpfel an, dann legen sie sich auf die Wippe.",
+"note": 2.869,
+"satz": "Tipp unten die Äpfel an, dann legen sie sich auf die Wippe.",
+"runden": 0
+},
+"9274df3cd19f": {
+"ok": 1.0,
+"mos": 3.23,
+"hz": 220,
+"long": 0.7,
+"hoert": "Tipp unten ein Brett an, dann legt es sich über den Bach.",
+"note": 2.829,
+"satz": "Tipp unten ein Brett an, dann legt es sich über den Bach.",
+"runden": 0
+},
+"6a5240c15054": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 280,
+"long": 0.69,
+"hoert": "Tipp unten rechts auf das Paket.",
+"note": 2.726,
+"satz": "Tipp unten rechts auf das Paket.",
+"runden": 0
+},
+"0ada6d2ef277": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 249,
+"long": 0.68,
+"hoert": "Tipp 2 Blätter an die zusammengehören.",
+"note": 2.772,
+"satz": "Tipp zwei Blätter an, die zusammengehören.",
+"runden": 0
+},
+"df7590f7a151": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 226,
+"long": 0.56,
+"hoert": "Tipp 2 Blätter an.",
+"note": 2.699,
+"satz": "Tipp zwei Blätter an.",
+"runden": 0
+},
+"b1e61190e6b2": {
+"ok": 0.97,
+"mos": 3.35,
+"hz": 245,
+"long": 0.72,
+"hoert": "Tipp 2 Pides an, dann tauschen Sie die Plätze.",
+"note": 2.85,
+"satz": "Tipp zwei Pidis an, dann tauschen sie die Plätze.",
+"runden": 0
+},
+"c1f088465b20": {
+"ok": 1.0,
+"mos": 3.4,
+"hz": 242,
+"long": 0.65,
+"hoert": "Tipp über einen Turm, dann kommt ein Klotz oben drauf.",
+"note": 2.803,
+"satz": "Tipp über einen Turm, dann kommt ein Klotz obendrauf.",
+"runden": 0
+},
+"f7822763d705": {
+"ok": 1.0,
+"mos": 2.99,
+"hz": 268,
+"long": 0.58,
+"hoert": "Toll gemacht!",
+"note": 2.511,
+"satz": "Toll gemacht!",
+"runden": 0
+},
+"29a0c79b8232": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 210,
+"long": 0.84,
+"hoert": "Tom ist neugierig. Was ist unter der Wolke?",
+"note": 2.878,
+"satz": "Tom ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"c8feafc27b2b": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 314,
+"long": 0.73,
+"hoert": "Tom wünscht sich ein Haus.",
+"note": 2.624,
+"satz": "Tom wünscht sich: ein Haus.",
+"runden": 0
+},
+"298be7847199": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 208,
+"long": 0.73,
+"hoert": "Tom wünscht sich eine Laterne.",
+"note": 2.866,
+"satz": "Tom wünscht sich: eine Laterne.",
+"runden": 0
+},
+"e4844b392343": {
+"ok": 1.0,
+"mos": 3.4,
+"hz": 233,
+"long": 0.75,
+"hoert": "Tom wünscht sich eine Sammelhütte.",
+"note": 2.922,
+"satz": "Tom wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"b85b40651329": {
+"ok": 1.0,
+"mos": 2.95,
+"hz": 258,
+"long": 0.61,
+"hoert": "Tom zieht ein.",
+"note": 2.568,
+"satz": "Tom zieht ein!",
+"runden": 0
+},
+"6aae82b31ea0": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 237,
+"long": 0.79,
+"hoert": "Tüftel ist neugierig. Was ist unter der Wolke?",
+"note": 2.868,
+"satz": "Tüftel ist neugierig: Was ist unter der Wolke?",
+"runden": 0
+},
+"fb9fc2394308": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 193,
+"long": 0.77,
+"hoert": "Tüftel schreibt auf, was du herausfindest.",
+"note": 2.756,
+"satz": "Tüftel schreibt auf, was du herausfindest.",
+"runden": 0
+},
+"3ba120348f91": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 228,
+"long": 0.68,
+"hoert": "Tüftel wünscht sich ein Haus.",
+"note": 2.837,
+"satz": "Tüftel wünscht sich: ein Haus.",
+"runden": 0
+},
+"090fabb93747": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 248,
+"long": 0.96,
+"hoert": "Tüftel wünscht sich eine Laterne.",
+"note": 2.862,
+"satz": "Tüftel wünscht sich: eine Laterne.",
+"runden": 0
+},
+"7e26880f4f66": {
+"ok": 0.98,
+"mos": 3.4,
+"hz": 239,
+"long": 0.78,
+"hoert": "Tüfte wünscht sich eine Sammelhütte.",
+"note": 2.891,
+"satz": "Tüftel wünscht sich: eine Sammelhütte.",
+"runden": 0
+},
+"718c16bbb969": {
+"ok": 1.0,
+"mos": 3.11,
+"hz": 312,
+"long": 0.64,
+"hoert": "Tüftel zieht ein.",
+"note": 2.481,
+"satz": "Tüftel zieht ein!",
+"runden": 0
+},
+"d91f2123e0cd": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 204,
+"long": 0.79,
+"hoert": "Tüftels Uhr zeigt halb fünf.",
+"note": 2.802,
+"satz": "Tüftels Uhr zeigt halb 5.",
+"runden": 0
+},
+"71a1e75421c7": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 224,
+"long": 0.76,
+"hoert": "Tüftelswecker zeigt 4 Uhr.",
+"note": 2.916,
+"satz": "Tüftels Wecker zeigt 4:00.",
+"runden": 0
+},
+"a6b08972ce19": {
+"ok": 0.91,
+"mos": 3.4,
+"hz": 241,
+"long": 0.74,
+"hoert": "Tüftels Wecker zeigt 9.30 Uhr.",
+"note": 2.793,
+"satz": "Tüftels Wecker zeigt 9:30.",
+"runden": 0
+},
+"fa60013938b5": {
+"ok": 1.0,
+"mos": 3.06,
+"hz": 276,
+"long": 0.61,
+"hoert": "Um 10 Uhr kommt der Händler.",
+"note": 2.544,
+"satz": "Um 10 Uhr kommt der Händler.",
+"runden": 0
+},
+"8eb60123b6e6": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 233,
+"long": 0.8,
+"hoert": "Um 12 Uhr gibt es Mittagessen.",
+"note": 2.876,
+"satz": "Um 12 Uhr gibt es Mittagessen.",
+"runden": 0
+},
+"bbfb9aec86cf": {
+"ok": 0.98,
+"mos": 3.15,
+"hz": 179,
+"long": 0.65,
+"hoert": "Um 7 Uhr steht Nashi auf.",
+"note": 2.574,
+"satz": "Um 7 Uhr steht Naschi auf.",
+"runden": 0
+},
+"a91bf6ae21f9": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 175,
+"long": 0.76,
+"hoert": "Um halb drei macht Momo ein Nickerchen.",
+"note": 2.665,
+"satz": "Um halb 3 macht Momo ein Nickerchen.",
+"runden": 0
+},
+"800b607a5d9f": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 272,
+"long": 0.62,
+"hoert": "Um halb acht gibt es Frühstück.",
+"note": 2.639,
+"satz": "Um halb 8 gibt es Frühstück.",
+"runden": 0
+},
+"204d216d122e": {
+"ok": 1.0,
+"mos": 2.62,
+"hz": 222,
+"long": 0.71,
+"hoert": "Und dann...",
+"note": 2.661,
+"satz": "Und dann?",
+"runden": 6
+},
+"9f67e3a746d7": {
+"ok": 1.0,
+"mos": 3.23,
+"hz": 215,
+"long": 0.57,
+"hoert": "Unten sind die Sprünge.",
+"note": 2.656,
+"satz": "Unten sind die Sprünge.",
+"runden": 0
+},
+"ad8d4447bb07": {
+"ok": 0.96,
+"mos": 3.0,
+"hz": 254,
+"long": 0.68,
+"hoert": "Unten warten Pides mit Karten.",
+"note": 2.678,
+"satz": "Unten warten Pidis mit Karten.",
+"runden": 0
+},
+"c63f4c4b13de": {
+"ok": 1.0,
+"mos": 3.09,
+"hz": 240,
+"long": 0.59,
+"hoert": "Unten wählst du die Farbe.",
+"note": 2.655,
+"satz": "Unten wählst du die Farbe.",
+"runden": 0
+},
+"3ed467ad3af9": {
+"ok": 1.0,
+"mos": 3.02,
+"hz": 263,
+"long": 0.58,
+"hoert": "Unter den Blättern sind Beeren.",
+"note": 2.537,
+"satz": "Unter den Blättern sind Beeren.",
+"runden": 0
+},
+"c265183eb91b": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 275,
+"long": 0.65,
+"hoert": "Unter der Wolke ist etwas versteckt.",
+"note": 2.64,
+"satz": "Unter der Wolke ist etwas versteckt.",
+"runden": 0
+},
+"dc7c4aafa8ad": {
+"ok": 1.0,
+"mos": 3.4,
+"hz": 231,
+"long": 0.77,
+"hoert": "Versteckt? Ein Blatt hat doppelt so viele.",
+"note": 2.927,
+"satz": "Versteckt: Ein Blatt hat doppelt so viele.",
+"runden": 0
+},
+"7b74a7d6b77c": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 229,
+"long": 0.93,
+"hoert": "Versteckt zusammen zwölf.",
+"note": 2.866,
+"satz": "Versteckt: Zusammen 12.",
+"runden": 0
+},
+"c2a3853bdcd5": {
+"ok": 1.0,
+"mos": 2.99,
+"hz": 302,
+"long": 0.74,
+"hoert": "Versteckt, zusammen acht!",
+"note": 2.575,
+"satz": "Versteckt: Zusammen 8.",
+"runden": 0
+},
+"a0e11da1516b": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 235,
+"long": 0.8,
+"hoert": "Versteckt, zusammen 9!",
+"note": 2.874,
+"satz": "Versteckt: Zusammen 9.",
+"runden": 0
+},
+"d6052d35773e": {
+"ok": 1.0,
+"mos": 3.48,
+"hz": 207,
+"long": 0.82,
+"hoert": "Versteckt! Zwei Blätter haben zusammen zehn.",
+"note": 2.882,
+"satz": "Versteckt: Zwei Blätter haben zusammen 10.",
+"runden": 0
+},
+"1f56bbfaa0a1": {
+"ok": 1.0,
+"mos": 3.37,
+"hz": 245,
+"long": 0.79,
+"hoert": "Versteckt! Zwei Zahlen machen zusammen 20.",
+"note": 2.867,
+"satz": "Versteckt: Zwei Zahlen machen zusammen 20.",
+"runden": 0
+},
+"f6218ca31147": {
+"ok": 0.91,
+"mos": 3.02,
+"hz": 295,
+"long": 0.63,
+"hoert": "Viele Lächer!",
+"note": 2.396,
+"satz": "Viele Löcher!",
+"runden": 0
+},
+"c7240e8bedb4": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 227,
+"long": 0.69,
+"hoert": "Vier Sprünge, kein einzelner Schritt.",
+"note": 2.871,
+"satz": "Vier Sprünge, kein einzelner Schritt.",
+"runden": 0
+},
+"d642957e8449": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 258,
+"long": 0.69,
+"hoert": "4 Sprünge",
+"note": 2.758,
+"satz": "Vier Sprünge.",
+"runden": 0
+},
+"6f2333d1c41d": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 212,
+"long": 0.7,
+"hoert": "Vier kleine Äste sollen es sein.",
+"note": 2.794,
+"satz": "Vier kleine Äste sollen es sein.",
+"runden": 0
+},
+"c828c250de0e": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 220,
+"long": 0.66,
+"hoert": "Vier Äpfel sollen nach links.",
+"note": 2.799,
+"satz": "Vier Äpfel sollen nach links.",
+"runden": 0
+},
+"30fcf203fbb5": {
+"ok": 1.0,
+"mos": 3.0,
+"hz": 277,
+"long": 0.72,
+"hoert": "Vier Äpfel.",
+"note": 2.643,
+"satz": "Vier Äpfel.",
+"runden": 0
+},
+"a946a296aee2": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 266,
+"long": 0.64,
+"hoert": "Vor zwei Stunden ging die Sonne auf.",
+"note": 2.688,
+"satz": "Vor 2 Stunden ging die Sonne auf.",
+"runden": 0
+},
+"31d053ce0012": {
+"ok": 1.0,
+"mos": 3.34,
+"hz": 184,
+"long": 0.69,
+"hoert": "Vor drei Stunden kam der Händler.",
+"note": 2.693,
+"satz": "Vor 3 Stunden kam der Händler.",
+"runden": 0
+},
+"eee47d05cba5": {
+"ok": 1.0,
+"mos": 3.2,
+"hz": 172,
+"long": 0.76,
+"hoert": "Vor vier Stunden gab es Frühstück.",
+"note": 2.639,
+"satz": "Vor 4 Stunden gab es Frühstück.",
+"runden": 0
+},
+"e215c8af0b18": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 264,
+"long": 0.59,
+"hoert": "Vor einer halben Stunde gab es Essen.",
+"note": 2.632,
+"satz": "Vor einer halben Stunde gab es Essen.",
+"runden": 0
+},
+"1fe8e7595b49": {
+"ok": 1.0,
+"mos": 3.43,
+"hz": 251,
+"long": 0.72,
+"hoert": "Vorsicht, da fehlt ein Stein.",
+"note": 2.846,
+"satz": "Vorsicht, da fehlt ein Stein!",
+"runden": 0
+},
+"08e58145387e": {
+"ok": 1.0,
+"mos": 3.4,
+"hz": 198,
+"long": 0.72,
+"hoert": "Was nicht mehr hineinpasst, schnappt sich der Igel.",
+"note": 2.807,
+"satz": "Was nicht mehr hineinpasst, schnappt sich der Igel.",
+"runden": 0
+},
+"e0d1a25594d3": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 247,
+"long": 0.72,
+"hoert": "Was übrig ist, bleibt in der Schale.",
+"note": 2.83,
+"satz": "Was übrig ist, bleibt in der Schale.",
+"runden": 0
+},
+"84b4b6a3ea33": {
+"ok": 0.96,
+"mos": 2.93,
+"hz": 215,
+"long": 0.68,
+"hoert": "Weit vor und den kleinen Sprüngen zurück.",
+"note": 2.696,
+"satz": "Weit vor und in kleinen Sprüngen zurück.",
+"runden": 0
+},
+"c5fabb508059": {
+"ok": 1.0,
+"mos": 3.1,
+"hz": 287,
+"long": 0.65,
+"hoert": "Welche gehören hin?",
+"note": 2.561,
+"satz": "Welche gehören hin?",
+"runden": 0
+},
+"8152176cb6c3": {
+"ok": 1.0,
+"mos": 3.04,
+"hz": 269,
+"long": 0.6,
+"hoert": "Welche machen den Korb voll?",
+"note": 2.545,
+"satz": "Welche machen den Korb voll?",
+"runden": 0
+},
+"15bf46266fac": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 220,
+"long": 0.66,
+"hoert": "Welche zwei gehören zusammen?",
+"note": 2.809,
+"satz": "Welche zwei gehören zusammen?",
+"runden": 0
+},
+"79d8692e5f57": {
+"ok": 0.77,
+"mos": 2.88,
+"hz": 312,
+"long": 0.73,
+"hoert": "Weische?",
+"note": 2.131,
+"satz": "Welche?",
+"runden": 6
+},
+"cdd2520ba6cc": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 278,
+"long": 0.74,
+"hoert": "Welcher Fisch fehlt im Eimer?",
+"note": 2.762,
+"satz": "Welcher Fisch fehlt im Eimer?",
+"runden": 0
+},
+"a2eda4a652ac": {
+"ok": 1.0,
+"mos": 3.39,
+"hz": 200,
+"long": 0.64,
+"hoert": "Welcher Fisch macht den Eimer voll?",
+"note": 2.715,
+"satz": "Welcher Fisch macht den Eimer voll?",
+"runden": 0
+},
+"c313caccf521": {
+"ok": 1.0,
+"mos": 2.93,
+"hz": 287,
+"long": 0.63,
+"hoert": "Welcher?",
+"note": 2.491,
+"satz": "Welcher?",
+"runden": 0
+},
+"237cb4656792": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 225,
+"long": 0.64,
+"hoert": "Wer am wenigsten hat, steht vorn.",
+"note": 2.804,
+"satz": "Wer am wenigsten hat, steht vorn.",
+"runden": 0
+},
+"93237fb86343": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 299,
+"long": 0.75,
+"hoert": "Wer fehlt?",
+"note": 2.631,
+"satz": "Wer fehlt?",
+"runden": 0
+},
+"0a678acae6b0": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 304,
+"long": 0.61,
+"hoert": "Wer passt nicht?",
+"note": 2.492,
+"satz": "Wer passt nicht?",
+"runden": 0
+},
+"9052f3d173c8": {
+"ok": 1.0,
+"mos": 3.12,
+"hz": 287,
+"long": 0.63,
+"hoert": "Wie fängt die Reihe an?",
+"note": 2.545,
+"satz": "Wie fängt die Reihe an?",
+"runden": 0
+},
+"56b1fc6fc52f": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 275,
+"long": 0.58,
+"hoert": "Wie geht sie weiter?",
+"note": 2.585,
+"satz": "Wie geht sie weiter?",
+"runden": 0
+},
+"86d5e823d12b": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 307,
+"long": 0.59,
+"hoert": "Wie schwer ist das Brett?",
+"note": 2.504,
+"satz": "Wie schwer ist das Brett?",
+"runden": 0
+},
+"e87d9ebf436d": {
+"ok": 1.0,
+"mos": 3.21,
+"hz": 276,
+"long": 0.65,
+"hoert": "Wie schwer ist das Buch?",
+"note": 2.629,
+"satz": "Wie schwer ist das Buch?",
+"runden": 0
+},
+"905d369df876": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 283,
+"long": 0.59,
+"hoert": "Wie schwer ist das Geschenk?",
+"note": 2.57,
+"satz": "Wie schwer ist das Geschenk?",
+"runden": 0
+},
+"d58f5462e13b": {
+"ok": 1.0,
+"mos": 3.33,
+"hz": 288,
+"long": 0.62,
+"hoert": "Wie schwer ist das Paket?",
+"note": 2.597,
+"satz": "Wie schwer ist das Paket?",
+"runden": 0
+},
+"9c4aaf4ce9c5": {
+"ok": 1.0,
+"mos": 3.39,
+"hz": 241,
+"long": 0.58,
+"hoert": "Wie schwer ist das Wasser?",
+"note": 2.72,
+"satz": "Wie schwer ist das Wasser?",
+"runden": 0
+},
+"7561bbb2f905": {
+"ok": 1.0,
+"mos": 3.2,
+"hz": 280,
+"long": 0.64,
+"hoert": "Wie schwer ist der Igel?",
+"note": 2.604,
+"satz": "Wie schwer ist der Igel?",
+"runden": 0
+},
+"5212d6a78c76": {
+"ok": 1.0,
+"mos": 3.41,
+"hz": 280,
+"long": 0.57,
+"hoert": "Wie schwer ist der Kuchen?",
+"note": 2.587,
+"satz": "Wie schwer ist der Kuchen?",
+"runden": 0
+},
+"1dff141bc541": {
+"ok": 1.0,
+"mos": 3.3,
+"hz": 254,
+"long": 0.56,
+"hoert": "Wie schwer ist der Saft?",
+"note": 2.631,
+"satz": "Wie schwer ist der Saft?",
+"runden": 0
+},
+"01bff034a2c8": {
+"ok": 1.0,
+"mos": 3.45,
+"hz": 300,
+"long": 0.57,
+"hoert": "Wie schwer ist der Stamm?",
+"note": 2.539,
+"satz": "Wie schwer ist der Stamm?",
+"runden": 0
+},
+"a4c571904be5": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 285,
+"long": 0.56,
+"hoert": "Wie schwer ist der Stein?",
+"note": 2.514,
+"satz": "Wie schwer ist der Stein?",
+"runden": 0
+},
+"44a6b22286f3": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 243,
+"long": 0.65,
+"hoert": "Wie schwer ist der volle Korb?",
+"note": 2.757,
+"satz": "Wie schwer ist der volle Korb?",
+"runden": 0
+},
+"9543f6daa0d5": {
+"ok": 1.0,
+"mos": 3.32,
+"hz": 279,
+"long": 0.57,
+"hoert": "Wie schwer ist die Glocke?",
+"note": 2.556,
+"satz": "Wie schwer ist die Glocke?",
+"runden": 0
+},
+"6c951656f651": {
+"ok": 1.0,
+"mos": 3.47,
+"hz": 225,
+"long": 0.65,
+"hoert": "Wie viele Ecken hat der Keks?",
+"note": 2.867,
+"satz": "Wie viele Ecken hat der Keks?",
+"runden": 0
+},
+"7f95b004a7ed": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 306,
+"long": 0.84,
+"hoert": "Wo das Fragezeichen ist, fehlt eine.",
+"note": 2.652,
+"satz": "Wo das Fragezeichen ist, fehlt eine.",
+"runden": 0
+},
+"520b4d05c130": {
+"ok": 0.95,
+"mos": 3.35,
+"hz": 246,
+"long": 0.86,
+"hoert": "Wo das Fahrgezeichen ist, fehlt einer.",
+"note": 2.842,
+"satz": "Wo das Fragezeichen ist, fehlt einer.",
+"runden": 0
+},
+"d532a0c36005": {
+"ok": 1.0,
+"mos": 3.1,
+"hz": 214,
+"long": 0.64,
+"hoert": "Wo ist mehr?",
+"note": 2.695,
+"satz": "Wo ist mehr?",
+"runden": 1
+},
+"34afd7625f94": {
+"ok": 1.0,
+"mos": 2.98,
+"hz": 311,
+"long": 0.64,
+"hoert": "Wo ist weniger?",
+"note": 2.449,
+"satz": "Wo ist weniger?",
+"runden": 0
+},
+"f7ec8a5307be": {
+"ok": 1.0,
+"mos": 2.91,
+"hz": 266,
+"long": 0.61,
+"hoert": "Wohin damit?",
+"note": 2.524,
+"satz": "Wohin damit?",
+"runden": 0
+},
+"5bab6ae1fd3f": {
+"ok": 1.0,
+"mos": 3.14,
+"hz": 290,
+"long": 0.66,
+"hoert": "Wohin rollt der Apfel?",
+"note": 2.577,
+"satz": "Wohin rollt der Apfel?",
+"runden": 0
+},
+"e9acd101c077": {
+"ok": 1.0,
+"mos": 3.24,
+"hz": 323,
+"long": 0.74,
+"hoert": "Wunderbar!",
+"note": 2.592,
+"satz": "Wunderbar!",
+"runden": 0
+},
+"8dca5869c2df": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 207,
+"long": 0.74,
+"hoert": "Wähl unten eine Blume aus und tipp auf ein leeres Feld.",
+"note": 2.812,
+"satz": "Wähl unten eine Blume aus und tipp auf ein leeres Feld.",
+"runden": 0
+},
+"e773379b2efd": {
+"ok": 1.0,
+"mos": 3.17,
+"hz": 209,
+"long": 0.71,
+"hoert": "Zahl und Beeren gehören zusammen.",
+"note": 2.773,
+"satz": "Zahl und Beeren gehören zusammen.",
+"runden": 0
+},
+"d6e0904c2cfb": {
+"ok": 1.0,
+"mos": 3.26,
+"hz": 277,
+"long": 0.86,
+"hoert": "Zahl und Beeren zusammen 20.",
+"note": 2.731,
+"satz": "Zahl und Beeren: zusammen 20.",
+"runden": 0
+},
+"9c98ae6ab231": {
+"ok": 1.0,
+"mos": 3.2,
+"hz": 260,
+"long": 0.65,
+"hoert": "10 vor 2 zurück.",
+"note": 2.684,
+"satz": "Zehn vor, zwei zurück.",
+"runden": 0
+},
+"c82a7c24a24e": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 268,
+"long": 0.71,
+"hoert": "Zeig der Hütte, wie man Körbe füllt.",
+"note": 2.748,
+"satz": "Zeig der Hütte, wie man Körbe füllt!",
+"runden": 0
+},
+"57519d694bf7": {
+"ok": 1.0,
+"mos": 3.44,
+"hz": 213,
+"long": 0.65,
+"hoert": "Zieh die Äpfel aus der Schale auf die Teller.",
+"note": 2.808,
+"satz": "Zieh die Äpfel aus der Schale auf die Teller.",
+"runden": 0
+},
+"a3db749ade51": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 267,
+"long": 0.7,
+"hoert": "Zusammen 10!",
+"note": 2.714,
+"satz": "Zusammen 10!",
+"runden": 0
+},
+"0d68340cf063": {
+"ok": 1.0,
+"mos": 3.12,
+"hz": 280,
+"long": 0.69,
+"hoert": "Zusammen zwölf!",
+"note": 2.632,
+"satz": "Zusammen 12!",
+"runden": 0
+},
+"a9380b3475ef": {
+"ok": 1.0,
+"mos": 3.12,
+"hz": 283,
+"long": 0.64,
+"hoert": "Zusammen 20!",
+"note": 2.576,
+"satz": "Zusammen 20!",
+"runden": 0
+},
+"7a3399436ebc": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 259,
+"long": 0.67,
+"hoert": "Zusammen fünf.",
+"note": 2.713,
+"satz": "Zusammen 5.",
+"runden": 0
+},
+"ede86eba050e": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 172,
+"long": 0.63,
+"hoert": "zusammen sieben.",
+"note": 2.541,
+"satz": "Zusammen 7.",
+"runden": 0
+},
+"ef24dc07962f": {
+"ok": 1.0,
+"mos": 3.29,
+"hz": 217,
+"long": 0.65,
+"hoert": "Zwei Blätter haben zusammen zehn Beeren.",
+"note": 2.775,
+"satz": "Zwei Blätter haben zusammen 10 Beeren.",
+"runden": 0
+},
+"5a5878cdbd60": {
+"ok": 1.0,
+"mos": 3.19,
+"hz": 241,
+"long": 0.65,
+"hoert": "2 Farben",
+"note": 2.742,
+"satz": "Zwei Farben.",
+"runden": 0
+},
+"cd510191627e": {
+"ok": 1.0,
+"mos": 3.16,
+"hz": 281,
+"long": 0.86,
+"hoert": "Zwei Häufchen oder eins? Wo ist mehr?",
+"note": 2.687,
+"satz": "Zwei Häufchen oder eins: Wo ist mehr?",
+"runden": 0
+},
+"92cca3e030e9": {
+"ok": 1.0,
+"mos": 3.31,
+"hz": 278,
+"long": 0.86,
+"hoert": "Zwei Häufchen oder eins? Wo ist weniger?",
+"note": 2.74,
+"satz": "Zwei Häufchen oder eins: Wo ist weniger?",
+"runden": 0
+},
+"a6304b9d0e77": {
+"ok": 1.0,
+"mos": 3.27,
+"hz": 170,
+"long": 0.62,
+"hoert": "Zwei Schalen haben gleich viel.",
+"note": 2.527,
+"satz": "Zwei Schalen haben gleich viel.",
+"runden": 0
+},
+"4e19163931de": {
+"ok": 1.0,
+"mos": 3.28,
+"hz": 264,
+"long": 0.83,
+"hoert": "Zwei Türme, zusammen so hoch wie der rote.",
+"note": 2.778,
+"satz": "Zwei Türme, zusammen so hoch wie der rote.",
+"runden": 0
+},
+"853de9c83d0a": {
+"ok": 0.94,
+"mos": 3.41,
+"hz": 233,
+"long": 0.68,
+"hoert": "2 Weichenklemm",
+"note": 2.829,
+"satz": "Zwei Weichen klemmen.",
+"runden": 0
+},
+"846a5fd422e3": {
+"ok": 1.0,
+"mos": 3.38,
+"hz": 229,
+"long": 0.65,
+"hoert": "Zwei Zahlen machen zusammen zehn.",
+"note": 2.848,
+"satz": "Zwei Zahlen machen zusammen 10.",
+"runden": 0
+},
+"d5ec8efb1aa3": {
+"ok": 1.0,
+"mos": 3.41,
+"hz": 230,
+"long": 0.73,
+"hoert": "2 gleiche Schalen.",
+"note": 2.934,
+"satz": "Zwei gleiche Schalen.",
+"runden": 0
+},
+"93fa383f7860": {
+"ok": 1.0,
+"mos": 3.2,
+"hz": 275,
+"long": 0.65,
+"hoert": "2 Äpfel in 5 Sprüngen",
+"note": 2.641,
+"satz": "Zwei Äpfel in fünf Sprüngen.",
+"runden": 0
+},
+"bdb342e5db8d": {
+"ok": 1.0,
+"mos": 3.14,
+"hz": 290,
+"long": 0.72,
+"hoert": "2 Äpfel und ein Loch.",
+"note": 2.644,
+"satz": "Zwei Äpfel und ein Loch.",
+"runden": 0
+},
+"ff692e61c586": {
+"ok": 1.0,
+"mos": 3.36,
+"hz": 220,
+"long": 0.79,
+"hoert": "Zwei Äpfel, aber nur ein Tipp.",
+"note": 2.896,
+"satz": "Zwei Äpfel, aber nur ein Tipp!",
+"runden": 0
+},
+"e02f57ea0bcf": {
+"ok": 1.0,
+"mos": 3.1,
+"hz": 261,
+"long": 0.77,
+"hoert": "2 Äpfel, 2 Schalen.",
+"note": 2.731,
+"satz": "Zwei Äpfel, zwei Schalen.",
+"runden": 0
+},
+"ee6bcd834db9": {
+"ok": 1.0,
+"mos": 3.18,
+"hz": 322,
+"long": 0.68,
+"hoert": "Zwei Äpfel!",
+"note": 2.526,
+"satz": "Zwei Äpfel.",
+"runden": 0
+},
+"4e59e1a01c4c": {
+"ok": 1.0,
+"mos": 3.22,
+"hz": 282,
+"long": 0.73,
+"hoert": "12 Blätter",
+"note": 2.704,
+"satz": "Zwölf Blätter!",
+"runden": 0
+},
+"075ae89530cb": {
+"ok": 1.0,
+"mos": 3.25,
+"hz": 239,
+"long": 0.67,
+"hoert": "Über den Fächern stehen die Farben, links daneben die Formen.",
+"note": 2.79,
+"satz": "Über den Fächern stehen die Farben, links daneben die Formen.",
+"runden": 0
+}
+}

@@ -2,6 +2,7 @@ extends Node
 ## Spielstand: Einstellungen und je Planet ein Dorf (in der Datei: „dorf“ für Planet 1, „dorf2“ für Planet 2)
 const DATEI := "user://pidis_welt.json"
 var ton := true
+var stimme := true             # die Sprachausgabe der Probe (Klang.sprich); ohne Ton schweigt sie ohnehin
 var linse := false
 var treffer: Dictionary = {}    # Minispiel: "3-7" (Klasse-Level) -> getroffene Planeten
 var lauf_klasse := 1           # zuletzt gewählte Klasse im Minispiel
@@ -13,6 +14,7 @@ func _ready() -> void:
 	var d: Variant = JSON.parse_string(FileAccess.get_file_as_string(DATEI))
 	if d is Dictionary:
 		ton = d.get("ton", true)
+		stimme = d.get("stimme", true)
 		linse = d.get("linse", false)
 		for n in range(1, Daten.PLANETEN + 1):
 			if d.get(_name(n)) is Dictionary: _doerfer[n] = d[_name(n)]
@@ -23,7 +25,7 @@ func _ready() -> void:
 func sichern() -> void:
 	var f := FileAccess.open(DATEI, FileAccess.WRITE)
 	if not f: return
-	var d := {ton = ton, linse = linse, treffer = treffer, lauf_klasse = lauf_klasse}
+	var d := {ton = ton, stimme = stimme, linse = linse, treffer = treffer, lauf_klasse = lauf_klasse}
 	for n: int in _doerfer: d[_name(n)] = _doerfer[n]
 	if _probe is Dictionary: d["probe"] = _probe
 	f.store_string(JSON.stringify(d))

@@ -33,6 +33,8 @@ func _fisch(i: int) -> Array:
 	var w := zeit * (.42 + (i * 37 % 10) * .022) + i * 1.9
 	return [Vector2(links + breit / 2 + sin(w) * weit, teich_oben + (i / sp + .55) * bahn + sin(zeit * 2 + i) * 5), 1.0 if cos(w) >= 0 else -1.0]
 
+func sprech_art() -> String: return "partner" if a.art == "partner" else ""
+
 func schritt(dt: float) -> void:
 	for i: int in _zuck.keys(): _zuck[i] += dt
 	if _voll >= 0:

@@ -16,6 +16,10 @@ var wer := ""                           # wer sich das wünscht
 var fertig_seit := -1.0                 # Sekunden, seit die Aufgabe geschafft ist. Danach klappt das Spielzeug zu
 var nochmal_seit := -1.0                # Sekunden seit einem Versuch, der nicht so war wie gewünscht
 var zettel := {}                        # Seite fürs Buch, die am Ende gezeigt wird
+var _gesprochen := false                # Satz und Erklärung sind beim Öffnen gesprochen
+var _erinnert := false                  # nach langem Zögern kam die Erklärung schon noch einmal
+var _hoer := 9.0                        # Sekunden, seit der Satz zum Vorlesen angetippt wurde
+const LAUT := 46.0                      # Platz für den Lautsprecher rechts im Satz
 var _selbst_t := 0.0
 var _offen_seit := 0.0
 var _igel_froh := -9.0
@@ -35,6 +39,19 @@ func _process(dt: float) -> void:
 		return
 	knoepfe.clear()
 	knopf("zu", Rect2(g.x - r.z - 86, r.y + 14, 70, 66), schliesse)
+	# Die Stimme: beim Öffnen der Satz der Aufgabe, die ersten Male auch, wie das Spielzeug geht. Ein Tipp auf den Satz liest alles noch einmal vor
+	_hoer += dt
+	if satz != "" and _stimme_an():
+		knopf("satz", satz_feld(), vorlesen)
+		if not _gesprochen and blende > .6:
+			_gesprochen = true
+			var k := _erklaer_schluessel()
+			var n := int(probe.gehoert.get(k, 0))
+			sprich_aufgabe(n < 2)
+			if n < 2 and Main.selbst == 0: probe.gehoert[k] = n + 1
+		if laeuft() and still > 24 and not _erinnert and Main.selbst == 0:
+			_erinnert = true
+			sprich_aufgabe(true, true)
 	if fertig_seit >= 0:
 		fertig_seit += dt
 		if fertig_seit > (2.9 if not zettel.is_empty() else 2.0): schliesse()
@@ -76,6 +93,33 @@ func beim_schliessen() -> void: pass
 ## Nach einem Versuch, der nicht so war wie gewünscht: alles wieder auf Anfang
 func neuer_versuch() -> void: pass
 
+# ---------- Die Stimme (sprache.gd, Klang.sprich) ----------
+## Manche Arten eines Spielzeugs gehen anders und haben eine eigene Erklärung in Sprache.ERKLAER_ART: Dann nennt das Spielzeug hier die Art
+func sprech_art() -> String: return ""
+func _erklaer_schluessel() -> String:
+	var k := spiel + "/" + sprech_art()
+	return k if Sprache.ERKLAER_ART.has(k) else spiel
+## Wie dieses Spielzeug geht, in ein paar Sätzen
+func erklaerung() -> String:
+	var k := _erklaer_schluessel()
+	return str(Sprache.ERKLAER_ART[k]) if Sprache.ERKLAER_ART.has(k) else str(Sprache.ERKLAER.get(spiel, ""))
+func _stimme_an() -> bool: return Stand.ton and Stand.stimme
+## Spricht den Satz der Aufgabe und, mit: danach, wie das Spielzeug geht
+func sprich_aufgabe(mit: bool, nochmal := false) -> void:
+	Klang.sprich(satz, true, nochmal)
+	if mit: Klang.sprich(erklaerung(), false, nochmal)
+## Tipp auf den Satz: alles noch einmal hören
+func vorlesen() -> void:
+	_hoer = 0.0
+	_erinnert = true
+	sprich_aufgabe(true, true)
+## Am Ende einer Aufgabe: ein Lob. Oder: noch einmal, und was gewünscht war
+func sprich_ende(gut: bool) -> void:
+	if gut: Klang.sprich(Sprache.LOB[randi() % Sprache.LOB.size()], true, true)
+	else:
+		Klang.sprich(Sprache.NOCHMAL, true, true)
+		Klang.sprich(satz, false, true)
+
 ## Die nächste Aufgabe dieses Spielzeugs: Satz und wer sie sich wünscht
 func stelle_aufgabe(spiel_: String) -> void:
 	spiel = spiel_
@@ -98,6 +142,7 @@ func pruef(was: String) -> void:
 
 func _ende(gut: bool, seite := {}) -> void:
 	pruef("FERTIG" if gut else "NOCHMAL")
+	sprich_ende(gut)
 	if gut:
 		fertig_seit = 0.0
 		zettel = seite
@@ -148,20 +193,35 @@ func male_grund(himmel_oben: Color, himmel_unten: Color, boden: float, wiese := 
 	draw_circle(Vector2.ZERO, 720, wiese.lightened(.06))
 	draw_set_transform(Vector2.ZERO)
 
-## Der Satz der Aufgabe, oben in der Mitte (am Handy hochkant unter den Knöpfen), mit dem Kopf dessen, der sie sich wünscht
+## Der Satz der Aufgabe, oben in der Mitte (am Handy hochkant unter den Knöpfen), mit dem Kopf dessen, der sie sich wünscht.
+## Rechts ein Lautsprecher: Ein Tipp auf den Satz liest ihn und die Erklärung vor
+func _satz_zeilen() -> Array[String]:
+	var kopf := 52.0 if wer != "" else 0.0
+	var laut := LAUT if _stimme_an() else 0.0
+	return Probeleiste.umbruch(satz, (g.x - r.x - r.z - 40 if hochkant else g.x - r.x - r.z - 420) - kopf - 36 - laut, 23)
+func satz_feld() -> Rect2:
+	if satz == "": return Rect2()
+	var kopf := 52.0 if wer != "" else 0.0
+	var laut := LAUT if _stimme_an() else 0.0
+	var zeilen := _satz_zeilen()
+	var breit := 0.0
+	for z in zeilen: breit = maxf(breit, Mal.breite(z, 23, Mal.text_))
+	return Rect2(g.x / 2 - (breit + kopf + laut + 36) / 2, r.y + (92.0 if hochkant else 16.0), breit + kopf + laut + 36, maxf(60, zeilen.size() * 28 + 22))
 func male_satz() -> void:
 	if satz == "": return
 	var kopf := 52.0 if wer != "" else 0.0
-	var platz := (g.x - r.x - r.z - 40 if hochkant else g.x - r.x - r.z - 420) - kopf - 36
-	var zeilen := Probeleiste.umbruch(satz, platz, 23)
-	var breit := 0.0
-	for z in zeilen: breit = maxf(breit, Mal.breite(z, 23, Mal.text_))
-	var f := Rect2(g.x / 2 - (breit + kopf + 36) / 2, r.y + (92.0 if hochkant else 16.0), breit + kopf + 36, maxf(60, zeilen.size() * 28 + 22))
+	var laut := LAUT if _stimme_an() else 0.0
+	var zeilen := _satz_zeilen()
+	var f := satz_feld()
+	var breit := f.size.x - kopf - laut - 36
+	var hupf := sin(_hoer * 22) * 5 * maxf(0, 1 - _hoer * 2.5)
+	f.position.y += hupf
 	Mal.kasten(self, f, Mal.CREME, 24, 4, 5)
 	if wer != "": Spielbild.kopf(self, f.position + Vector2(38, f.size.y / 2), 42, Probe.ton_von(wer))
 	for i in zeilen.size():
 		var m := Vector2(f.position.x + 18 + kopf + breit / 2, f.get_center().y + (i - (zeilen.size() - 1) / 2.0) * 28)
 		Mal.schreib(self, zeilen[i], m, 23, Mal.TINTE, 0, Mal.text_)
+	if laut > 0: Spielbild.lautsprecher(self, Vector2(f.end.x - 34, f.get_center().y), 15, Mal.BLAU, zeit if Klang.spricht() else -1.0)
 
 ## Wo unter dem Satz das Spielfeld anfangen kann
 func oben() -> float: return r.y + (176.0 if hochkant else 96.0)

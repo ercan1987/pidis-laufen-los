@@ -42,6 +42,8 @@ func _fremd_ort(i: int) -> Vector2:
 	var zeilen := ceili(n / float(sp))
 	return Vector2(g.x / 2 + (i % sp - (mini(sp, n - (i / sp) * sp) - 1) / 2.0) * ab, g.y * .47 + (i / sp - (zeilen - 1) / 2.0) * ab * 1.05)
 
+func sprech_art() -> String: return s.nach if s.nach in ["beides", "fremd"] else ""
+
 func schritt(dt: float) -> void:
 	for i: int in _wackel.keys(): _wackel[i] += dt
 	if _weiter >= 0:
