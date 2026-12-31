@@ -245,6 +245,57 @@ def glocke():
     kugel((.17, .17, .19), (0, 0, .2), G_, teile=4, glanz=.85, rau=.2, huckel=0); reif(.175, .024, (0, 0, .09), ton(G_, .85), glanz=.85)
     kugel(.04, (0, 0, .4), ton(G_, .8), teile=2, glanz=.85); kugel(.035, (0, 0, .06), (.5, .38, .1), teile=2)
 
+# ---------- Die sieben weiteren Minispiele: Kekse, Fisch, Bauklotz, Turmuhr ----------
+HELL = (.97, .96, .93)      # weiße Knete: Das Spiel färbt diese Teile selbst ein
+
+def keks(nr):
+    """Flache Knetform von vorn: 0 Kreis, 1 Dreieck, 2 Viereck, 3 Stern, 4 Fünfeck, 5 Sechseck. Hell, damit das Spiel sie färben kann"""
+    def vieleck(n, r, dreh=math.pi / 2, innen=0.0):
+        p = []
+        for i in range(n * (2 if innen else 1)):
+            a = dreh + i * math.tau / (n * (2 if innen else 1)); rr = innen if innen and i % 2 else r
+            p.append((math.cos(a) * rr, math.sin(a) * rr))
+        return p
+    def teile():
+        umriss = [vieleck(28, .23), vieleck(3, .29), vieleck(4, .28, math.pi / 4), vieleck(5, .29, innen=.135), vieleck(5, .26), vieleck(6, .26, 0)][nr]
+        return [D.platte(umriss, .09, HELL, rund=.035 if nr != 3 else .025)]
+    return teile
+
+def fisch(farbe):
+    """Fisch von der Seite, schwimmt nach rechts"""
+    def teile():
+        d = ton(farbe, .82)
+        t = [kugel((.1, .27, .17), (0, 0, 0), farbe, teile=4, wellig=.006, groesse=.2)]
+        t.append(D.platte([(-.2, 0), (-.42, .16), (-.36, 0), (-.42, -.16)], .05, d, rund=.022))
+        t.append(D.platte([(-.1, .12), (.07, .14), (-.03, .27)], .04, d, rund=.02))
+        t.append(kugel((.03, .075, .045), (.09, -.03, -.04), d, teile=2))
+        t.append(kugel(.05, (.065, .13, .05), (1, 1, 1), teile=2, glanz=.6)); t.append(kugel(.024, (.105, .145, .05), (.08, .06, .1), teile=2, glanz=.8))
+        return t
+    return teile
+
+def klotz():
+    kasten((.3, .3, .3), (0, 0, .15), HELL, rund=.05, wellig=.004)
+
+def uhrturm():
+    """Kleiner Uhrturm: heller Putz, Eckbalken, rotes Spitzdach, an jeder Seite ein Zifferblatt"""
+    rng = random.Random(77)
+    kasten((.52, .52, .1), (0, 0, .05), STEIN, rund=.03)
+    kasten((.4, .4, .95), (0, 0, .57), (.96, .9, .78), rund=.03, wellig=.006)
+    for sx in (-1, 1):
+        for sy in (-1, 1): kasten((.055, .055, .95), (sx * .2, sy * .2, .57), HOLZ_D, rund=.014)
+    walze(.37, .03, .36, (0, 0, 1.04), ROT, dreh=(0, 0, math.pi / 4), ecken=4, rund=.02)
+    kugel(.05, (0, 0, 1.43), GELB, teile=2, glanz=.8)
+    for a in range(4):
+        w = a * math.pi / 2; n = Vector((math.cos(w), math.sin(w), 0)); q = Vector((-math.sin(w), math.cos(w), 0))
+        o = n * .205 + Vector((0, 0, .78))
+        walze(.155, .155, .03, o, (1, .98, .9), dreh=(0, math.pi / 2, w), ecken=24, rund=.006, wellig=0)
+        reif(.155, .022, o + n * .02, HOLZ_D, dreh=(0, math.pi / 2, w))
+        z = o + n * .04
+        stab(z, z + Vector((0, 0, .11)), .012, (.14, .1, .1)); stab(z, z + q * .075 + Vector((0, 0, .025)), .015, (.14, .1, .1))
+        kugel(.02, z, (.14, .1, .1), teile=2)
+    kasten((.03, .15, .26), (.2, 0, .23), HOLZ_D, rund=.02); kasten((.15, .03, .26), (0, -.2, .23), HOLZ_D, rund=.02)
+    drumherum(rng, ((.38, .32), (-.38, -.3), (.3, -.4)))
+
 FEST = dict(korb=("s_korb", korb, 5 * C + 2 * RAND + .1, 2 * C + 2 * RAND + .1), korb_voll=("s_korb_voll", korb_voll, 5 * C + 2 * RAND + .1, 2 * C + 2 * RAND + .1), laub=("s_laub", laub, 1.5, .9), brett=("s_brett", brett, 2.3, .34), bock=("s_bock", bock, .74, 1.0),
             tisch=("s_tisch", tisch, 1.6, 1.6), teller=("s_teller", teller, .46, .46), schale=("s_schale", schale, .68, .68))
 for _n in range(1, 6): FEST["zweig%d" % _n] = ("s_zweig%d" % _n, zweig(_n), .16 * _n + .2, .24)
@@ -252,7 +303,10 @@ for _n in range(1, 6): FEST["planke%d" % _n] = ("s_planke%d" % _n, brett_lang(_n
 ZEICHEN = dict(blume0=("s_blume0", blume_gross(0), 288, 288), blume1=("s_blume1", blume_gross(1), 288, 288), blume2=("s_blume2", blume_gross(2), 288, 288), blume3=("s_blume3", blume_gross(3), 288, 288),
                stein=("s_stein", huepfstein, 288, 288), seerose=("s_seerose", seerose((1, .55, .75)), 288, 288), seerose2=("s_seerose2", seerose((1, .97, .9)), 288, 288),
                igel=("s_igel", igel, 384, 384), ballon=("s_ballon", ballon, 448, 672), buch=("s_buch", buch, 288, 288), paket=("s_paket", paket, 288, 288), glocke=("s_glocke", glocke, 288, 288))
-FELDER = dict(markt=("b_markt", markt, 1.05))
+for _n in range(6): FEST["keks%d" % _n] = ("s_keks%d" % _n, keks(_n), .68, .68)
+for _n, _f in enumerate(((.98, .5, .16), (1, .8, .2), (.3, .62, .95), (.45, .8, .4))): FEST["fisch%d" % _n] = ("s_fisch%d" % _n, fisch(_f), .84, .62)
+ZEICHEN["klotz"] = ("s_klotz", klotz, 288, 288)
+FELDER = dict(markt=("b_markt", markt, 1.05), uhr=("b_uhr", uhrturm, 1.0))
 
 if __name__ == "__main__":
     K.ZIEL = os.environ.get("ZIEL", "assets/roh_p0_k4/")

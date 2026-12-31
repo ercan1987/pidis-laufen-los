@@ -7,6 +7,7 @@ var probe: Probe
 var menue := false
 var buch := false
 var eltern := false
+var kiste := false                     # Tafel „Alle Minispiele“: jedes zum Ausprobieren, auch wenn sein Ort noch nicht steht
 var fest_seit := -1.0                  # Sekunden seit dem Fest; die Tafel steht, bis „Weiterspielen“ getippt ist
 var meldungen: Array[Dictionary] = []  # {art, t, …}
 var _satz := ""
@@ -67,13 +68,27 @@ func herz(n: int, bei: Variant) -> void:
 	for i in n: _herzen.append({von = von + Vector2(i * 26 - (n - 1) * 13, 0), t = -i * .16})
 
 ## Keine Tafel offen?
-func frei() -> bool: return not buch and not eltern and not menue and fest_seit < 0
+func frei() -> bool: return not buch and not eltern and not kiste and not menue and fest_seit < 0
 
 # ---------- Knöpfe ----------
 func _nichts() -> void: pass
 func _zu() -> void:
 	buch = false
 	eltern = false
+	kiste = false
+func _kiste_auf() -> void:
+	eltern = false
+	kiste = true
+func _probiere(spiel: String) -> void:
+	kiste = false
+	insel.probiere(spiel)
+## Feld Nummer i auf der Tafel „Alle Minispiele“
+func _kachel(i: int) -> Rect2:
+	var f := _tafel_feld()
+	var spalten := 3 if insel.hochkant else 6
+	var zeilen := ceili(Aufgaben.SPIELE.size() / float(spalten))
+	var gr := Vector2((f.size.x - 40) / spalten, (f.size.y - 110) / zeilen)
+	return Rect2(f.position + Vector2(20 + (i % spalten) * gr.x + 5, 90 + (i / spalten) * gr.y + 5), gr - Vector2(10, 10))
 func _menue_um() -> void: menue = not menue
 func _buch_auf() -> void:
 	buch = true
@@ -114,8 +129,8 @@ func _karte_feld() -> Rect2:
 
 func _tafel_feld() -> Rect2:
 	var g := insel.g
-	var b := minf(g.x - 20, 900 if buch else 660)
-	var h := minf(g.y - insel.r.y - insel.r.w - 40, (1040.0 if insel.hochkant else 640.0) if buch else 600.0)
+	var b := minf(g.x - 20, (1100 if kiste else 900) if buch or kiste else 660)
+	var h := minf(g.y - insel.r.y - insel.r.w - 40, (1040.0 if insel.hochkant else 640.0) if buch or kiste else 600.0)
 	return Rect2(g.x / 2 - b / 2, g.y / 2 - h / 2, b, h)
 
 func _fest_feld() -> Rect2:
@@ -145,7 +160,7 @@ func ordne() -> void:
 		s.knopf("schleier", Rect2(Vector2.ZERO, g), _nichts)
 		if fest_seit > 1.6: s.knopf("weiter", Rect2(g.x / 2 - 170, _fest_feld().end.y - 104, 340, 78), _fest_zu)
 		return
-	if buch or eltern:
+	if buch or eltern or kiste:
 		var f := _tafel_feld()
 		s.knopf("schleier", Rect2(Vector2.ZERO, g), _zu)
 		s.knopf("tafel", f, _nichts)
@@ -153,7 +168,11 @@ func ordne() -> void:
 		if buch and _blaetter() > 1:
 			s.knopf("rueck", Rect2(f.position.x + 24, f.end.y - 84, 90, 64), _rueck)
 			s.knopf("vor", Rect2(f.end.x - 114, f.end.y - 84, 90, 64), _vor)
-		if eltern: s.knopf("neu", Rect2(f.position.x + 30, f.end.y - 88, 300, 62), _neu_anfangen)
+		if eltern:
+			s.knopf("neu", Rect2(f.position.x + 30, f.end.y - 88, 290, 62), _neu_anfangen)
+			s.knopf("kiste", Rect2(f.end.x - 320, f.end.y - 88, 290, 62), _kiste_auf)
+		if kiste:
+			for i in Aufgaben.SPIELE.size(): s.knopf("probier%d" % i, _kachel(i), _probiere.bind(Aufgaben.SPIELE[i]))
 		return
 	s.knopf("menue", Rect2(_re - 66, _o, 66, 62), _menue_um)
 	if menue:
@@ -222,6 +241,24 @@ func _draw() -> void:
 	if fest_seit >= 0: _male_fest()
 	if buch: _male_buch()
 	if eltern: _male_eltern()
+	if kiste: _male_kiste()
+
+## Alle Minispiele auf einer Tafel: Bild, Name und wie weit die Leiter schon geschafft ist. Antippen spielt die nächste Aufgabe
+func _male_kiste() -> void:
+	_male_tafel("Alle Minispiele")
+	for i in Aufgaben.SPIELE.size():
+		var sp := Aufgaben.SPIELE[i]
+		var m := insel.male_knopf(self, "probier%d" % i, Color(1, 1, 1), 20)
+		if m == Vector2.ZERO: continue
+		var f := _kachel(i)
+		var bild := str(Probe.ZEICHEN[sp])
+		var gross := 1.22 if bild.begins_with("b_") or bild.begins_with("n_") else 1.0
+		Spielbild.zeichen(self, bild, Vector2(m.x, f.position.y + f.size.y * (.3 if gross > 1 else .36)), minf(f.size.y * .5, 92) * gross)
+		var name_ := str(Aufgaben.NAME[sp])
+		var gr := 19
+		while gr > 12 and Mal.breite(name_, gr, Mal.text_) > f.size.x - 12: gr -= 1
+		Mal.schreib(self, name_, Vector2(m.x, f.end.y - 46), gr, Mal.TINTE, 0, Mal.text_)
+		Mal.schreib(self, "%d von %d" % [mini(int(probe.stufen.get(sp, 0)), Aufgaben.leiter(sp).size()), Aufgaben.leiter(sp).size()], Vector2(m.x, f.end.y - 22), 15, Color(Mal.TINTE, .6), 0, Mal.text_)
 
 func _male_herzpille() -> void:
 	var t := str(probe.herzen)
@@ -476,14 +513,18 @@ func _male_eltern() -> void:
 		"Wünsche erfüllt: %d, Herzen: %d" % [probe.erfuellt, probe.herzen],
 		"Äpfel beim Igel: %d" % probe.igel,
 	]
-	var y := f.position.y + 104
+	var y := f.position.y + 100
 	for z in zeilen:
-		for teil in umbruch(z, f.size.x - 64, 22):
-			_links(teil, Vector2(f.position.x + 32, y), 22)
-			y += 31
-		if z == "": y += 8
+		# die lange Liste je Minispiel kleiner, damit alles auf die Tafel passt
+		var gr := 17 if z == _je_spiel() else 21
+		for teil in umbruch(z, f.size.x - 64, gr):
+			_links(teil, Vector2(f.position.x + 32, y), gr)
+			y += 24 if gr == 17 else 29
+		if z == "": y += 6
 	var m := s.male_knopf(self, "neu", Color(1, .5, .45) if _loeschen > 0 else Mal.CREME, 20)
 	Mal.schreib(self, "Wirklich? Noch mal tippen" if _loeschen > 0 else "Probe neu anfangen", m, 21, Mal.TINTE, 0, Mal.text_)
+	var mk := s.male_knopf(self, "kiste", Mal.GELB, 20)
+	Mal.schreib(self, "Alle Minispiele", mk, 21, Mal.TINTE, 0, Mal.text_)
 
 func _je_spiel() -> String:
 	var l: Array[String] = []

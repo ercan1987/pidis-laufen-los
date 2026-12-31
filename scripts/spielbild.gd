@@ -125,7 +125,7 @@ static func zettel(c: CanvasItem, s: Dictionary, m: Vector2, k := 1.0, alpha := 
 		for i in teile.size():
 			var h := maxf(4, 44.0 * k * int(teile[i]) / hoch)
 			Mal.flaeche(c, Rect2(m.x + 6 * k + (i - teile.size() / 2.0) * z + 2, m.y - 6 * k - h, z - 4, h), Color(GRUPPE[3], alpha), int(4 * k))
-	elif art == "huepfen":
+	elif art == "huepfen" or art == "rechnung":
 		# Bögen über einem Strich: jeder Sprung so weit, wie er war
 		var weit := 0
 		var hoechst := 1
@@ -187,4 +187,7 @@ static func zeichen(c: CanvasItem, n: String, m: Vector2, gr: float) -> void:
 	if n.begins_with("b_") or n.begins_with("k_") or n.begins_with("n_"): Mal.mitte(c, n, m - Vector2(0, gr * .1), gr * 1.75)
 	elif n == "wolke": Mal.mitte(c, n, m, gr * .56)
 	elif n.begins_with("s_korb"): Mal.mitte(c, n, m, gr * .6)
+	# weiße Knete, die das Spiel färbt: Bauklotz blau, Keks gelb
+	elif n == "s_klotz": Mal.mitte(c, n, m, gr * 1.1, Color(.3, .6, 1))
+	elif n.begins_with("s_keks"): Mal.mitte(c, n, m, gr * 1.15, Color(1, .82, .25))
 	else: Mal.mitte(c, n, m, gr)

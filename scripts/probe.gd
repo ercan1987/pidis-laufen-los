@@ -34,10 +34,20 @@ const ORTE: Array[Dictionary] = [
 	{spiel = "blick", typ = "lager", ab = 16},
 	{spiel = "weg", typ = "holz", ab = 19},
 	{spiel = "spiegel", typ = "brunnen", ab = 22},
+	# nach dem Fest (26 Herzen) kommen weitere, damit es danach immer wieder etwas Neues gibt
+	{spiel = "rutsche", typ = "saft", ab = 25},
+	{spiel = "paare", typ = "beeren", ab = 28},
+	{spiel = "tuerme", typ = "kloetze", ab = 31},
+	{spiel = "sortieren", typ = "back", ab = 34},
+	{spiel = "angeln", typ = "angel", ab = 37},
+	{spiel = "uhr", typ = "uhr", ab = 40},
+	{spiel = "kasten", typ = "raetsel", ab = 43},
 ]
 ## Welches Gebäude welches Spielzeug ist
-const SPIEL_VON := {sammler = "korb", markt = "wippe", haus = "tisch", landeplatz = "tisch", beet = "muster", stein = "huepfen", bank = "reihe", saege = "bruecke", lager = "blick", holz = "weg", brunnen = "spiegel"}
-const ZEICHEN := {korb = "s_korb_voll", wippe = "b_markt", tisch = "s_teller", muster = "s_blume0", huepfen = "s_stein", reihe = "b_bank", bruecke = "b_saege", blick = "s_schale", weg = "n_geschenk", spiegel = "s_seerose"}
+const SPIEL_VON := {sammler = "korb", markt = "wippe", haus = "tisch", landeplatz = "tisch", beet = "muster", stein = "huepfen", bank = "reihe", saege = "bruecke", lager = "blick", holz = "weg", brunnen = "spiegel",
+	saft = "rutsche", beeren = "paare", kloetze = "tuerme", back = "sortieren", angel = "angeln", uhr = "uhr", raetsel = "kasten"}
+const ZEICHEN := {korb = "s_korb_voll", wippe = "b_markt", tisch = "s_teller", muster = "s_blume0", huepfen = "s_stein", reihe = "b_bank", bruecke = "b_saege", blick = "s_schale", weg = "n_geschenk", spiegel = "s_seerose",
+	rutsche = "b_saft", paare = "d_beere", tuerme = "s_klotz", sortieren = "s_keks3", angeln = "s_fisch0", uhr = "b_uhr", kasten = "n_wiese"}
 
 var dorf: Dorf
 var herzen := 0
@@ -627,6 +637,53 @@ func abschluss(spiel: String, r: Variant) -> bool:
 		glatt = k.fehl == 0
 		var letzte: Array = k.runden.back()
 		if gut and letzte.size() == 2: seite("blick", [Regeln.Blick.menge(letzte[0]), Regeln.Blick.menge(letzte[1])], 0)
+	elif r is Regeln.Rutsche:
+		gut = (r as Regeln.Rutsche).wie_gewuenscht()
+		glatt = (r as Regeln.Rutsche).pannen == 0
+	elif r is Regeln.Sortieren:
+		var s: Regeln.Sortieren = r
+		gut = s.fertig()
+		glatt = s.pannen == 0
+		# so viele lagen in jedem Fach: eine Zerlegung
+		if gut and s.nach != "fremd" and s.nach != "beides" and s.drin.size() <= 4:
+			var n := 0
+			for d in s.drin: n += d
+			seite("kekse", s.drin, n)
+	elif r is Regeln.Paare:
+		var p: Regeln.Paare = r
+		gut = p.fertig()
+		glatt = p.daneben == 0
+		if gut and p.art == "summe": seite("paare", p.paare[0], p.ziel)
+		elif gut and p.art == "doppelt": seite("paare", [int(p.paare[0][0]), int(p.paare[0][0])], int(p.paare[0][1]))
+	elif r is Regeln.Tuerme:
+		var t: Regeln.Tuerme = r
+		gut = t.fertig()
+		var a := aufgabe(spiel)
+		if gut and (t.alles or t.summe > 0):
+			var teile: Array = []
+			var n := 0
+			for i in t.freie():
+				teile.append(t.hoehen[i])
+				n += t.hoehen[i]
+			seite("tuerme", teile, n)
+		elif gut and a.has("folge"): seite("folge", t.hoehen, 0)
+		elif gut and a.has("rechnung"): _seite_rechnung(a.rechnung)
+	elif r is Regeln.Uhr:
+		gut = (r as Regeln.Uhr).stimmt()
+		glatt = (r as Regeln.Uhr).pannen == 0
+		if gut and aufgabe(spiel).has("rechnung"): _seite_rechnung(aufgabe(spiel).rechnung)
+	elif r is Regeln.Angeln:
+		var g: Regeln.Angeln = r
+		gut = g.fertig()
+		glatt = g.pannen == 0
+		if gut and not g.gefangen.is_empty():
+			match g.art:
+				"mehr": seite("blick", [g.gefangen.min(), g.grenze], 0)
+				"weniger": seite("blick", [g.gefangen.max(), g.grenze], 0)
+				"partner": seite("angeln", [g.eimer.back(), g.gefangen.back()], g.ziel)
+	elif r is Regeln.Kasten:
+		gut = (r as Regeln.Kasten).fertig()
+		glatt = (r as Regeln.Kasten).pannen == 0
 	if gut: geschafft(spiel, glatt)
 	return gut
 
@@ -641,7 +698,17 @@ func regel(spiel: String) -> Variant:
 		"weg": return Regeln.Weg.aus(a)
 		"spiegel": return Regeln.Spiegel.aus(a)
 		"blick": return Regeln.Blick.aus(a)
+		"rutsche": return Regeln.Rutsche.aus(a)
+		"sortieren": return Regeln.Sortieren.aus(a)
+		"paare": return Regeln.Paare.aus(a)
+		"tuerme": return Regeln.Tuerme.aus(a)
+		"uhr": return Regeln.Uhr.aus(a)
+		"angeln": return Regeln.Angeln.aus(a)
+		"kasten": return Regeln.Kasten.aus(a)
 	return null
+
+## Seite aus einer Rechnung der Aufgabe: [3, 2, 5] wird „3 + 2 = 5“, [9, -3, 6] wird „9 − 3 = 6“ (mit Bögen wie bei den Hüpfsteinen)
+func _seite_rechnung(re: Array) -> void: seite("rechnung", [int(re[0]), int(re[1])], int(re[2]))
 
 ## Der Händler bringt neue Orte, sobald genug Herzen da sind
 func _geschenke() -> void:
@@ -840,7 +907,7 @@ static func schrift(s: Dictionary) -> String:
 	for n: int in s.teile: t.append(str(n))
 	match str(s.art):
 		"wippe": return "%d = %s" % [int(s.summe), " + ".join(t)]
-		"huepfen":
+		"huepfen", "rechnung":
 			var text := ""
 			for n: int in s.teile: text += (str(n) if text == "" else (" + %d" % n if n > 0 else " − %d" % -n))
 			return "%s = %d" % [text, int(s.summe)]

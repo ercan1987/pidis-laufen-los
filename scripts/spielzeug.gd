@@ -117,8 +117,8 @@ func gedrueckt(p: Vector2) -> void:
 	if not schluss: super(p)
 
 ## Ein Teil fliegt im Bogen von a nach b. verzug: startet so viele Sekunden später
-func flieg(bild: String, von: Vector2, nach: Vector2, dauer: float, hoch: float, gr: float, dann := Callable(), verzug := 0.0, gr2 := -1.0) -> void:
-	fluege.append({bild = bild, von = von, nach = nach, t = -verzug, dauer = dauer, hoch = hoch, gr = gr, gr2 = gr if gr2 < 0 else gr2, dann = dann})
+func flieg(bild: String, von: Vector2, nach: Vector2, dauer: float, hoch: float, gr: float, dann := Callable(), verzug := 0.0, gr2 := -1.0, farbe := Color.WHITE) -> void:
+	fluege.append({bild = bild, von = von, nach = nach, t = -verzug, dauer = dauer, hoch = hoch, gr = gr, gr2 = gr if gr2 < 0 else gr2, dann = dann, farbe = farbe})
 
 func funke(m: Vector2, n := 8, farbe := Mal.GELB) -> void:
 	for i in n:
@@ -131,7 +131,7 @@ func male_fluege() -> void:
 		if t < 0: continue
 		var k := clampf(t / float(f.dauer), 0, 1)
 		var ort := (f.von as Vector2).lerp(f.nach, ease(k, -1.6)) - Vector2(0, float(f.hoch) * 4 * k * (1 - k))
-		Mal.mitte(self, str(f.bild), ort, lerpf(float(f.gr), float(f.gr2), k))
+		Mal.mitte(self, str(f.bild), ort, lerpf(float(f.gr), float(f.gr2), k), f.get("farbe", Color.WHITE))
 	for f in funken:
 		var t := float(f.t)
 		Spielbild.stern(self, f.pos, float(f.gr) * (1 - t / 1.1), Color(f.farbe as Color, 1 - smoothstep(.6, 1.1, t)), t * 5)

@@ -82,6 +82,8 @@ static func es_fehlt(ding: String) -> String: return "Es %s %s" % ["fehlt" if EI
 ## Name des Bildes: Gebäude von Planet 2 heißen k_…, wo es ein eigenes Modell gibt
 static func bild(typ: String, stufe := 1) -> String:
 	if typ == "weg": return "weg"
+	# Orte der Probe, die ein vorhandenes Bild benutzen (Teich, Busch, Wiese, Baustelle)
+	if (BAUTEN[typ] as Dictionary).has("bild"): return str(BAUTEN[typ].bild)
 	var n := typ
 	if (BAUTEN[typ] as Dictionary).has("stufen"): n = "%s%d" % [typ, stufe]
 	if planet == 2 and Mal.gibt("k_" + n): return "k_" + n

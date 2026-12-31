@@ -459,3 +459,448 @@ class Blick:
 		for i in schalen().size():
 			if passt(i): return i
 		return -1
+
+
+# ---------- Apfelrutsche: Weichen stellen, dann rollt der Apfel ----------
+class Rutsche:
+	var tiefe := 1
+	var weichen: Array[int] = []    # je Weiche 0 (links) oder 1 (rechts), oberste zuerst: unter Weiche i liegen 2i+1 und 2i+2
+	var fest: Array[int] = []       # diese Weichen klemmen
+	var kipp := false               # jede Weiche kippt um, wenn ein Apfel durchgerollt ist
+	var ziele: Array[int] = []      # je Schale: so viele Äpfel sollen hinein
+	var gelandet: Array[int] = []
+	var hoechstens := 0             # so viele Tipps auf Weichen sind erlaubt, 0 = egal
+	var tipps := 0
+	var pannen := 0
+
+	static func aus(a: Dictionary) -> Rutsche:
+		var u := Rutsche.new()
+		u.tiefe = int(a.tiefe)
+		u.weichen.assign(a.get("weichen", []))
+		while u.weichen.size() < (1 << u.tiefe) - 1: u.weichen.append(0)
+		u.fest.assign(a.get("fest", []))
+		u.kipp = bool(a.get("kipp", false))
+		u.ziele.assign(a.ziele)
+		for i in u.ziele.size(): u.gelandet.append(0)
+		u.hoechstens = int(a.get("hoechstens", 0))
+		return u
+
+	func schalen() -> int: return 1 << tiefe
+	func fehlen() -> int:
+		var n := 0
+		for i in ziele.size(): n += ziele[i] - gelandet[i]
+		return n
+	func fertig() -> bool: return fehlen() == 0
+	func wie_gewuenscht() -> bool: return fertig() and (hoechstens == 0 or tipps <= hoechstens)
+
+	func tippe(i: int) -> bool:
+		if i < 0 or i >= weichen.size() or fest.has(i): return false
+		weichen[i] = 1 - weichen[i]
+		tipps += 1
+		return true
+
+	## Wohin der nächste Apfel rollt: die Weichen auf seinem Weg, zuletzt die Nummer der Schale
+	func weg() -> Array[int]:
+		var l: Array[int] = []
+		var i := 0
+		for t in tiefe:
+			l.append(i)
+			i = 2 * i + 1 + weichen[i]
+		l.append(i - weichen.size())
+		return l
+
+	## Ein Apfel rollt los. Gibt seinen Weg zurück und ob die Schale ihn haben wollte (sonst kullert er zum Igel)
+	func rolle() -> Dictionary:
+		var w := weg()
+		var blatt: int = w[-1]
+		var gut := gelandet[blatt] < ziele[blatt]
+		if gut: gelandet[blatt] += 1
+		else: pannen += 1
+		if kipp:
+			for k in tiefe: weichen[w[k]] = 1 - weichen[w[k]]
+		return {weg = w, blatt = blatt, gut = gut}
+
+	## Die Weiche, die für die nächste hungrige Schale noch falsch steht. -1: einfach rollen lassen
+	func tipp() -> int:
+		for blatt in ziele.size():
+			if gelandet[blatt] >= ziele[blatt]: continue
+			var i := 0
+			var erste := -1
+			var geht := true
+			for t in tiefe:
+				var soll := (blatt >> (tiefe - 1 - t)) & 1
+				if weichen[i] != soll:
+					if fest.has(i): geht = false
+					elif erste < 0: erste = i
+				i = 2 * i + 1 + soll
+			if geht: return erste
+		return -1
+
+
+# ---------- Kekse sortieren: nach Farbe, Form, Größe, Ecken. Oder: Welcher passt nicht? ----------
+class Sortieren:
+	const ECKEN: Array[int] = [0, 3, 4, 10, 5, 6]      # Kreis, Dreieck, Viereck, Stern, Fünfeck, Sechseck
+	var nach := "farbe"            # farbe, form, groesse, ecken, beides (Gitter: Zeile Form, Spalte Farbe), fremd (einer passt nicht)
+	var kekse: Array = []          # warten noch, jeder [Form, Farbe, groß (0 oder 1)]
+	var faecher: Array = []        # Wert jedes Fachs (bei beides: [Form, Farbe])
+	var zeilen: Array = []
+	var spalten: Array = []
+	var drin: Array[int] = []
+	var runden: Array = []         # nur fremd: je Runde die Kekse
+	var fremd: Array[int] = []     # und welcher davon nicht passt
+	var nr := 0
+	var pannen := 0
+
+	static func aus(a: Dictionary) -> Sortieren:
+		var s := Sortieren.new()
+		s.nach = str(a.nach)
+		if s.nach == "fremd":
+			s.runden = a.runden.duplicate(true)
+			s.fremd.assign(a.fremd)
+			return s
+		s.kekse = a.kekse.duplicate(true)
+		if s.nach == "beides":
+			for k: Array in s.kekse:
+				if not s.zeilen.has(int(k[0])): s.zeilen.append(int(k[0]))
+				if not s.spalten.has(int(k[1])): s.spalten.append(int(k[1]))
+			s.zeilen.sort()
+			s.spalten.sort()
+			for z: int in s.zeilen:
+				for sp: int in s.spalten: s.faecher.append([z, sp])
+		else:
+			for k: Array in s.kekse:
+				if not s.faecher.has(s.wert(k)): s.faecher.append(s.wert(k))
+			s.faecher.sort()
+		for f in s.faecher.size(): s.drin.append(0)
+		return s
+
+	func wert(k: Array) -> Variant:
+		match nach:
+			"form": return int(k[0])
+			"groesse": return int(k[2])
+			"ecken": return ECKEN[int(k[0])]
+			"beides": return [int(k[0]), int(k[1])]
+		return int(k[1])
+
+	func naechster() -> Array: return kekse[0] if not kekse.is_empty() else []
+	func richtig() -> int: return faecher.find(wert(kekse[0])) if not kekse.is_empty() else -1
+	func lege(fach: int) -> bool:
+		if kekse.is_empty(): return false
+		if fach != richtig():
+			pannen += 1
+			return false
+		drin[fach] += 1
+		kekse.pop_front()
+		return true
+
+	func runde() -> Array: return runden[mini(nr, runden.size() - 1)]
+	func waehle(i: int) -> bool:
+		if i == fremd[mini(nr, fremd.size() - 1)]: return true
+		pannen += 1
+		return false
+	func weiter() -> void: nr += 1
+	func fertig() -> bool: return nr >= runden.size() if nach == "fremd" else kekse.is_empty()
+	func tipp() -> int: return fremd[mini(nr, fremd.size() - 1)] if nach == "fremd" else richtig()
+
+
+# ---------- Beerenversteck: Paare finden (gleich viele, zusammen zehn, doppelt so viele) ----------
+class Paare:
+	var karten: Array = []          # jede [Wert, Bild]: "wuerfel" (wie auf dem Würfel), "reihe" (Fünferreihen), "zahl"
+	var art := "gleich"             # gleich, summe (zusammen ziel), doppelt
+	var ziel := 10
+	var verdeckt := true
+	var gefunden: Array[bool] = []
+	var auf: Array[int] = []        # gerade aufgedeckt, höchstens zwei
+	var gesehen := {}
+	var versuche := 0
+	var daneben := 0                # Fehlgriffe, obwohl beide Blätter schon einmal offen waren (oder alles offen liegt)
+	var paare: Array = []           # gefundene Paare als [Wert, Wert]
+
+	static func aus(a: Dictionary) -> Paare:
+		var p := Paare.new()
+		p.karten = a.karten.duplicate(true)
+		p.art = str(a.get("paar", "gleich"))
+		p.ziel = int(a.get("ziel", 10))
+		p.verdeckt = bool(a.get("verdeckt", true))
+		for k in p.karten: p.gefunden.append(false)
+		return p
+
+	func passt(i: int, j: int) -> bool:
+		if i == j: return false
+		var a := int(karten[i][0])
+		var b := int(karten[j][0])
+		match art:
+			"summe": return a + b == ziel
+			"doppelt": return a == 2 * b or b == 2 * a
+		return a == b
+
+	## Ein Blatt umdrehen. "eins": das erste von zweien, "paar": passt zum ersten, "kein": passt nicht (zu() dreht beide wieder um)
+	func decke_auf(i: int) -> String:
+		if i < 0 or i >= karten.size() or gefunden[i] or auf.has(i) or auf.size() >= 2: return "nein"
+		auf.append(i)
+		if auf.size() == 1:
+			gesehen[i] = true
+			return "eins"
+		versuche += 1
+		var e := auf[0]
+		if passt(e, i):
+			gefunden[e] = true
+			gefunden[i] = true
+			var w: Array = [int(karten[e][0]), int(karten[i][0])]
+			w.sort()
+			paare.append(w)
+			auf.clear()
+			gesehen[i] = true
+			return "paar"
+		# Pech beim Raten ist keine Panne. Eine Panne ist es nur, wenn man es wissen konnte
+		if not verdeckt or gesehen.has(i) and _partner_gesehen(e): daneben += 1
+		gesehen[i] = true
+		return "kein"
+
+	func _partner_gesehen(i: int) -> bool:
+		for j in karten.size():
+			if passt(i, j) and gesehen.has(j): return true
+		return false
+
+	func zu() -> void: auf.clear()
+	func fertig() -> bool: return not gefunden.has(false)
+	## Welches Blatt als Nächstes: zum offenen den Partner, sonst das erste, das noch zu ist
+	func tipp() -> int:
+		if auf.size() == 1:
+			for j in karten.size():
+				if not gefunden[j] and passt(auf[0], j): return j
+		for i in karten.size():
+			if not gefunden[i] and not auf.has(i): return i
+		return -1
+	## Jede Karte hat genau einen Partner: Dann geht das Spiel immer auf
+	func eindeutig() -> bool:
+		for i in karten.size():
+			var n := 0
+			for j in karten.size():
+				if passt(i, j): n += 1
+			if n != 1: return false
+		return true
+
+
+# ---------- Bauklötze: Türme gleich hoch, als Treppe, doppelt so hoch ----------
+class Tuerme:
+	const HOCH := 10
+	var hoehen: Array[int] = []
+	var fest: Array[int] = []       # diese Türme bleiben, wie sie sind (der rote Turm)
+	var vorrat := 0                 # lose Klötze
+	var soll: Array[int] = []       # so soll jeder Turm am Ende sein, -1 = egal
+	var summe := 0                  # die freien Türme zusammen so hoch (0 = egal), jeder mindestens einen Klotz
+	var alles := false              # alle Klötze müssen verbaut sein (gleich hoch machen)
+	var zuege := 0
+
+	static func aus(a: Dictionary) -> Tuerme:
+		var t := Tuerme.new()
+		t.hoehen.assign(a.hoehen)
+		t.fest.assign(a.get("fest", []))
+		t.vorrat = int(a.get("vorrat", 0))
+		t.soll.assign(a.get("soll", []))
+		while t.soll.size() < t.hoehen.size(): t.soll.append(-1)
+		t.summe = int(a.get("summe", 0))
+		t.alles = bool(a.get("alles", false))
+		return t
+
+	func nimm(i: int) -> bool:
+		if i < 0 or i >= hoehen.size() or fest.has(i) or hoehen[i] <= 0: return false
+		hoehen[i] -= 1
+		vorrat += 1
+		zuege += 1
+		return true
+	func setze(i: int) -> bool:
+		if i < 0 or i >= hoehen.size() or fest.has(i) or vorrat <= 0 or hoehen[i] >= HOCH: return false
+		hoehen[i] += 1
+		vorrat -= 1
+		zuege += 1
+		return true
+	func freie() -> Array[int]:
+		var l: Array[int] = []
+		for i in hoehen.size():
+			if not fest.has(i): l.append(i)
+		return l
+	func fertig() -> bool:
+		for i in hoehen.size():
+			if soll[i] >= 0 and hoehen[i] != soll[i]: return false
+		if summe > 0:
+			var n := 0
+			for i in freie():
+				if hoehen[i] < 1: return false
+				n += hoehen[i]
+			if n != summe: return false
+		return not alles or vorrat == 0
+	## Nächster Griff als [Turm, +1 oder -1]
+	func tipp() -> Array[int]:
+		if summe > 0:
+			var n := 0
+			var l := freie()
+			for i in l: n += hoehen[i]
+			for i in l:
+				if hoehen[i] < 1 and vorrat > 0: return [i, 1]
+			if n < summe and vorrat > 0: return [l[0] if hoehen[l[0]] < HOCH else l[-1], 1]
+			if n > summe:
+				for i in l:
+					if hoehen[i] > 1: return [i, -1]
+			return [] as Array[int]
+		if vorrat > 0:
+			for i in hoehen.size():
+				if soll[i] >= 0 and hoehen[i] < soll[i]: return [i, 1]
+		for i in hoehen.size():
+			if soll[i] >= 0 and hoehen[i] > soll[i]: return [i, -1]
+		return [] as Array[int]
+
+
+# ---------- Turmuhr: volle und halbe Stunden, später und früher ----------
+class Uhr:
+	var zeit := 24                  # was die Uhr zeigt, in halben Stunden: 2 = 1 Uhr, 3 = halb 2, 24 = 12 Uhr
+	var ziel := 2
+	var halb := false               # es gibt den Knopf für die halbe Stunde
+	var pannen := 0
+	var zuege := 0
+
+	static func aus(a: Dictionary) -> Uhr:
+		var u := Uhr.new()
+		u.zeit = int(a.get("start", 24))
+		u.ziel = int(a.ziel)
+		u.halb = bool(a.get("halb", false))
+		return u
+
+	static func rund(z: int) -> int: return posmod(z - 1, 24) + 1
+	## Den kleinen Zeiger auf eine Zahl stellen: volle Stunde
+	func stelle(stunde: int) -> void:
+		zeit = rund(stunde * 2)
+		zuege += 1
+	## Um so viele halbe Stunden weiterdrehen (oder zurück)
+	func drehe(halbe: int) -> void:
+		zeit = rund(zeit + halbe)
+		zuege += 1
+	func stimmt() -> bool: return zeit == rund(ziel)
+	func laeute() -> bool:
+		if stimmt(): return true
+		pannen += 1
+		return false
+	## So viele halbe Stunden muss die Uhr noch weiter (auf dem kürzeren Weg)
+	func tipp() -> int:
+		var d := posmod(rund(ziel) - zeit, 24)
+		return d if d <= 12 else d - 24
+	static func text(z: int) -> String:
+		var h := rund(z) / 2
+		return "halb %d" % (h % 12 + 1) if rund(z) % 2 == 1 else "%d Uhr" % h
+
+
+# ---------- Angelteich: die richtigen Fische fangen ----------
+class Angeln:
+	var fische: Array[int] = []
+	var da: Array[bool] = []
+	var art := "mehr"               # mehr (als grenze), weniger, genau, zwischen (grenze und bis), partner (mit dem Eimer zusammen ziel), gerade, ungerade
+	var grenze := 5
+	var bis := 0
+	var ziel := 10
+	var eimer: Array[int] = []      # nur partner: je Runde, wie viele Äpfel schon im Eimer liegen
+	var nr := 0
+	var zahlen := false             # die Fische tragen Zahlen statt Punkte
+	var pannen := 0
+	var gefangen: Array[int] = []
+
+	static func aus(a: Dictionary) -> Angeln:
+		var g := Angeln.new()
+		g.fische.assign(a.fische)
+		for f in g.fische: g.da.append(true)
+		g.art = str(a.fang)
+		g.grenze = int(a.get("grenze", 5))
+		g.bis = int(a.get("bis", 0))
+		g.ziel = int(a.get("ziel", 10))
+		g.eimer.assign(a.get("eimer", []))
+		g.zahlen = bool(a.get("zahlen", false))
+		return g
+
+	func im_eimer() -> int: return eimer[mini(nr, eimer.size() - 1)] if not eimer.is_empty() else 0
+	func passt(i: int) -> bool:
+		if i < 0 or i >= fische.size() or not da[i]: return false
+		var w := fische[i]
+		match art:
+			"weniger": return w < grenze
+			"genau": return w == grenze
+			"zwischen": return w > grenze and w < bis
+			"partner": return nr < eimer.size() and w + im_eimer() == ziel
+			"gerade": return w % 2 == 0
+			"ungerade": return w % 2 == 1
+		return w > grenze
+	func fange(i: int) -> bool:
+		if i < 0 or i >= fische.size() or not da[i]: return false
+		if not passt(i):
+			pannen += 1
+			return false
+		da[i] = false
+		gefangen.append(fische[i])
+		if art == "partner": nr += 1
+		return true
+	func tipp() -> int:
+		for i in fische.size():
+			if passt(i): return i
+		return -1
+	func fertig() -> bool: return nr >= eimer.size() if art == "partner" else tipp() < 0
+
+
+# ---------- Blumenrätsel: in jeder Reihe und Spalte jede Blume nur einmal ----------
+class Kasten:
+	var n := 3
+	var viertel := false            # bei vier mal vier: auch in jedem Viertel jede Blume nur einmal
+	var loesung: Array[int] = []
+	var fest := {}                  # Feld -> true: Die Blume stand schon da
+	var gelegt := {}                # Feld -> Farbe
+	var pannen := 0
+
+	static func aus(a: Dictionary) -> Kasten:
+		var k := Kasten.new()
+		k.n = int(a.n)
+		k.viertel = bool(a.get("viertel", false))
+		k.loesung.assign(a.loesung)
+		for i in k.n * k.n:
+			if not (a.offen as Array).has(i):
+				k.fest[i] = true
+				k.gelegt[i] = k.loesung[i]
+		return k
+
+	func farbe(i: int) -> int: return int(gelegt.get(i, -1))
+	func setze(i: int, f: int) -> String:
+		if i < 0 or i >= n * n or gelegt.has(i): return "nein"
+		if loesung[i] != f:
+			pannen += 1
+			return "doppelt"
+		gelegt[i] = f
+		return "passt"
+	func fertig() -> bool: return gelegt.size() == n * n
+	## Welche Blumen hier noch gehen, wenn man nur auf Reihe, Spalte (und Viertel) schaut
+	func moeglich(i: int) -> Array[int]:
+		var l: Array[int] = []
+		for f in n:
+			var frei := true
+			for j in n * n:
+				if j == i or not gelegt.has(j) or int(gelegt[j]) != f: continue
+				if j / n == i / n or j % n == i % n: frei = false
+				if viertel and j / n / 2 == i / n / 2 and j % n / 2 == i % n / 2: frei = false
+			if frei: l.append(f)
+		return l
+	## Ein Feld, bei dem nur noch eine Blume geht (das kann man wissen), sonst irgendein leeres: [Feld, Farbe]
+	func tipp() -> Array[int]:
+		var irgendeins: Array[int] = []
+		for i in n * n:
+			if gelegt.has(i): continue
+			if moeglich(i).size() == 1: return [i, loesung[i]]
+			if irgendeins.is_empty(): irgendeins = [i, loesung[i]]
+		return irgendeins
+	## Lässt sich das Rätsel ganz ohne Raten lösen (immer gibt es ein Feld mit nur einer Möglichkeit)?
+	func ohne_raten() -> bool:
+		var k := Kasten.new()
+		k.n = n
+		k.viertel = viertel
+		k.loesung = loesung
+		k.gelegt = gelegt.duplicate()
+		while not k.fertig():
+			var t := k.tipp()
+			if k.moeglich(t[0]).size() != 1: return false
+			k.gelegt[t[0]] = t[1]
+		return true

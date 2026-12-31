@@ -226,6 +226,30 @@ Ehrlich dazu: 300 ist die Zahl der einzelnen Aufgaben. Echte Abwechslung bringen
 ![Brücke am Ende](probe/bruecke_ende.jpg)
 ![Insel mit allen Orten](probe/insel_zehn.jpg)
 
+### Siebzehn Minispiele (31.12.2026)
+
+Ercan nach den zehn Spielzeugen: „ok bitte noch mehr minigames“. Sieben sind dazugekommen. Ausgesucht so, dass jedes anders gegriffen und anders gedacht wird als die vorhandenen:
+
+![Sieben weitere Minispiele](probe/sieben_weitere.jpg)
+
+| Minispiel | Der Griff | Was neu daran ist |
+|---|---|---|
+| Apfelrutsche | Weichen umlegen, dann rollt der Apfel | Vorausdenken. Blaue Weichen kippen nach jedem Apfel von selbst: Wer zuschaut, merkt die Regel |
+| Beerenversteck | Zwei Blätter umdrehen | Merken und Zuordnen: gleich viel in zwei Bildern, Zahl und Menge, zusammen 10, das Doppelte |
+| Bauklötze | Klötze auflegen und herunternehmen | Ausgleichen (gleich hoch machen ist Mittelwert, ohne dass das Wort fällt), Verdoppeln, Halbieren, Treppen |
+| Kekse sortieren | Keks ins Fach tippen, oder den, der nicht passt | Ordnen nach einem und nach zwei Merkmalen, Ecken zählen |
+| Angelteich | Schwimmende Fische antippen | Bewegung. Vergleichen, gerade und ungerade (ein Punkt bleibt allein), Ergänzen bis 10, 12, 20 |
+| Turmuhr | Zeiger stellen, Glocke läuten | Uhrzeit: volle und halbe Stunden, zwei Stunden später, drei Stunden früher |
+| Blumenrätsel | Blume wählen, Feld antippen | Reine Logik (kleines Sudoku). Jedes Rätsel geht ohne Raten auf |
+
+Zusammen sind es jetzt 478 Aufgaben. Wie bei den ersten 300 gilt: Die Abwechslung kommt aus den 17 verschiedenen Spielen und ihren Aufgabenarten, innerhalb einer Art ändern sich Zahlen und Anordnung.
+
+Die neuen Orte bringt der Händler rund um das Fest und danach (bei 25, 28, 31, 34, 37, 40 und 43 Herzen). So gibt es auch nach dem Fest immer wieder etwas Neues, genau in der Zeit, in der der Test misst, ob ein Kind freiwillig weiterspielt.
+
+Zum Testen ohne langes Vorspielen: Menü oben rechts, „Für Erwachsene“, „Alle Minispiele“. Dort lässt sich jedes der 17 direkt starten.
+
+Zwei Dinge sind Abstriche: Die Turmuhr braucht ihren Satz zum Verstehen („Es ist 3 Uhr. In 2 Stunden gibt es Kuchen.“), für Kinder, die noch nicht lesen, muss ihn jemand vorlesen. Und von den neuen Orten hat nur die Turmuhr ein eigenes Modell, die anderen nutzen Bilder von Planet 1 (Saftpresse, Bäckerei, Beerenbusch, Baustelle, Teich, Blumenwiese).
+
 ## 7. Was bleibt, was sich ändert
 
 **Bleibt:** Knetwelt, alle Modelle beider Planeten, Pidi, die Insel in Schrägsicht, Wolken und Entdecken, Träger und Lager, der Rahmen der 13 Planeten, das Minispiel (wird das Spielzeug der Startrampe), die Technik.

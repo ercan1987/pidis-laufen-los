@@ -578,6 +578,22 @@ func oeffne_spiel(spiel: String) -> void:
 		"weg": oeffne(Wegspiel.new())
 		"spiegel": oeffne(Spiegelspiel.new())
 		"blick": oeffne(Blickspiel.new())
+		"rutsche": oeffne(Rutschspiel.new())
+		"paare": oeffne(Paarespiel.new())
+		"tuerme": oeffne(Turmspiel.new())
+		"sortieren": oeffne(Sortierspiel.new())
+		"angeln": oeffne(Angelspiel.new())
+		"uhr": oeffne(Uhrspiel.new())
+		"kasten": oeffne(Kastenspiel.new())
+
+## Von der Tafel „Alle Minispiele“: ein Spielzeug sofort spielen, auch wenn sein Ort noch nicht auf der Insel steht
+func probiere(spiel_: String) -> void:
+	if spiel_ == "wippe":
+		probe.erfuellt = maxi(probe.erfuellt, 1)
+		probe.haendler_weg = 0
+		if not probe.hat_wunsch("wippe"): probe._wuensche({wer = "tueftel", art = "spiel", spiel = "wippe"})
+	if spiel_ == "tisch": probe.alle_gaeste = true
+	oeffne_spiel(spiel_)
 
 ## Zum Prüfen: ?probe=1&spiel=4&stufe=7 öffnet sofort das vierte Spielzeug (Reihenfolge in aufgaben.gd) mit seiner achten Aufgabe
 func _pruef_start() -> void:

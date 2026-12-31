@@ -258,6 +258,94 @@ func _loese(spiel: String, a: Dictionary, saat: int, p: Probe = null, patzer := 
 				var t := s.tipp()
 				s.tippe(t[0], maxi(1, int(t[1])))
 			return _fertig(spiel, s, s.fertig() and s.vorlage.size() == int(a.zahl), p)
+		"rutsche":
+			var u := Regeln.Rutsche.aus(a)
+			if patzer and not u.kipp and u.hoechstens == 0: u.rolle()
+			var griffe := 0
+			while not u.fertig() and griffe < 80:
+				griffe += 1
+				var t := u.tipp()
+				if t >= 0: u.tippe(t)
+				else: u.rolle()
+			if not patzer and u.pannen > 0: return false
+			return _fertig(spiel, u, u.wie_gewuenscht(), p)
+		"sortieren":
+			var s := Regeln.Sortieren.aus(a)
+			var griffe := 0
+			if s.nach == "fremd":
+				if s.runden.size() != s.fremd.size(): return false
+				while not s.fertig() and griffe < 20:
+					griffe += 1
+					if patzer and griffe == 1: s.waehle((s.tipp() + 1) % s.runde().size())
+					if not s.waehle(s.tipp()): return false
+					s.weiter()
+			else:
+				if s.faecher.size() < 2: return false
+				if patzer: s.lege((s.richtig() + 1) % s.faecher.size())
+				while not s.fertig() and griffe < 40:
+					griffe += 1
+					if not s.lege(s.richtig()): return false
+			return _fertig(spiel, s, s.fertig(), p)
+		"paare":
+			var q := Regeln.Paare.aus(a)
+			if not q.eindeutig(): return false
+			var griffe := 0
+			while not q.fertig() and griffe < 80:
+				griffe += 1
+				var erg := q.decke_auf(q.tipp())
+				if erg == "nein": return false
+				if erg == "kein": q.zu()
+			return _fertig(spiel, q, q.fertig(), p)
+		"tuerme":
+			var t := Regeln.Tuerme.aus(a)
+			if t.fertig(): return false
+			var griffe := 0
+			while not t.fertig() and griffe < 80:
+				griffe += 1
+				var g := t.tipp()
+				if g.is_empty(): return false
+				if g[1] > 0:
+					if not t.setze(g[0]): return false
+				elif not t.nimm(g[0]): return false
+			return _fertig(spiel, t, t.fertig(), p)
+		"uhr":
+			var u := Regeln.Uhr.aus(a)
+			if u.stimmt(): return false
+			if u.ziel % 2 == 1 and not u.halb: return false
+			if patzer: u.laeute()
+			var d := u.tipp()
+			# so wie ein Kind: Stunden einzeln weiterdrehen, die halbe zuletzt
+			while absi(d) >= 2:
+				u.drehe(2 * signi(d))
+				d = u.tipp()
+			if d != 0: u.drehe(d)
+			if not u.laeute(): return false
+			return _fertig(spiel, u, u.stimmt(), p)
+		"angeln":
+			var g := Regeln.Angeln.aus(a)
+			if g.fertig(): return false
+			var griffe := 0
+			if patzer:
+				for i in g.fische.size():
+					if not g.passt(i):
+						g.fange(i)
+						break
+			while not g.fertig() and griffe < 30:
+				griffe += 1
+				if not g.fange(g.tipp()): return false
+			return _fertig(spiel, g, g.fertig(), p)
+		"kasten":
+			var k := Regeln.Kasten.aus(a)
+			if k.fertig() or not k.ohne_raten(): return false
+			var griffe := 0
+			if patzer:
+				var t := k.tipp()
+				k.setze(t[0], (t[1] + 1) % k.n)
+			while not k.fertig() and griffe < 40:
+				griffe += 1
+				var t := k.tipp()
+				if k.setze(t[0], t[1]) != "passt": return false
+			return _fertig(spiel, k, k.fertig(), p)
 		"blick":
 			var k := Regeln.Blick.aus(a)
 			while not k.fertig():
@@ -330,6 +418,7 @@ func _spiele(saat: int, sauber: bool) -> void:
 			_schreibe(p, d, "fest%d" % saat)
 		if p.erfuellt == 3 and saat == 1: _schreibe(p, d, "drei")
 		if saat == 1 and p.geschenkt == 4 and p.pakete.is_empty(): _schreibe(p, d, "vier_orte")
+	if saat == 1: _schreibe(p, d, "ende")
 	pruef(fest_bei > 0, "Saat %d: Das Fest kam nicht (Herzen %d, erfüllt %d)" % [saat, p.herzen, p.erfuellt])
 	pruef(p.geschenkt == Probe.ORTE.size() and p.spiele_da().size() == Aufgaben.SPIELE.size(), "Saat %d: Nur diese Spielzeuge sind da: %s" % [saat, p.spiele_da()])
 	for spiel in Aufgaben.SPIELE: pruef(int(p.gemacht.get(spiel, 0)) >= 3, "Saat %d: %s nur %d mal gespielt" % [saat, spiel, int(p.gemacht.get(spiel, 0))])
