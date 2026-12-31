@@ -2,9 +2,11 @@
 
 28.12.2026: **Planet 1 „Apfelrund“, Planet 2 „Krümel“ (erste Fassung) und das Minispiel „Pidis laufen los“ (260 Level) sind gebaut und online.** Neuer Chat? Zuerst diese Datei lesen.
 
-**30.12.2026, Ercans Urteil: „Ich finde das Gameplay weiterhin ziemlich langweilig.“** Er will Mathe so eingebaut, dass Kinder nicht merken, dass sie rechnen, und auch Kinder mit Mathe-Angst erreichen. Diagnose, Forschung mit Quellen und Vorschlag für ein neues Spielprinzip (Gebäude als Spielzeug, beibringen, Pidis mit Macken, Notizbuch): **`konzept/SPIELPRINZIP.md`**. Seine Entscheidung dazu steht aus. Bis dahin keine weiteren Planeten und keinen neuen Inhalt auf dem alten Kern bauen.
+**30.12.2026, Ercans Urteil: „Ich finde das Gameplay weiterhin ziemlich langweilig.“** Er will Mathe so eingebaut, dass Kinder nicht merken, dass sie rechnen, und auch Kinder mit Mathe-Angst erreichen. Diagnose, Forschung mit Quellen und Vorschlag für ein neues Spielprinzip (Gebäude als Spielzeug, beibringen, Pidis mit Macken, Notizbuch): **`konzept/SPIELPRINZIP.md`**.
 
-- Spielbar: https://ercan1987.github.io/pidis-laufen-los/ · direkt auf die Insel: `?insel=1`, auf den Keksplaneten: `?insel=2`
+**31.12.2026: Die Probe dieses Prinzips ist gebaut und online** (Ercan: „ja bitte“): die ersten 15 Minuten von Planet 1 als eigener Modus, **`?probe=1`** oder Knopf „Die Probe“ auf der Planetenkarte. Was drin ist und wie getestet wird: `konzept/SPIELPRINZIP.md`, Abschnitt „Die Probe ist gebaut“. **Als Nächstes: Ercan probiert sie selbst und mit Kindern, dann entscheidet er über Weg A, B oder C.** Bis dahin keine weiteren Planeten und keinen neuen Inhalt auf dem alten Kern bauen.
+
+- Spielbar: https://ercan1987.github.io/pidis-laufen-los/ · direkt auf die Insel: `?insel=1`, auf den Keksplaneten: `?insel=2` · **die Probe: `?probe=1`**
 - Repo `ercan1987/pidis-laufen-los` (öffentlich), GitHub Pages aus `docs/` auf `main`
 - Original (Unity), Vorentwicklung: privates Repo `ercan1987/pidis-world`
 
@@ -126,7 +128,21 @@ Auf Ercans „ok lass uns nun level 2 bauen“. Feindesign, Tabellen, Zahlen und
 
 Bekannt: Das Spiel ist durch den zweiten Bildsatz von 10,5 auf 13,7 MB gewachsen. Gäste stehen manchmal hinter den Kisten vor dem Laden. Die Backstube von Planet 1 und 2 heißt gleich, sieht aber verschieden aus (gewollt).
 
+## Die Probe des neuen Spielprinzips (31.12.2026)
+
+- Eigener Planet 0: `scripts/planet0.gd` (nur die Abweichungen von Planet 1: kein Essen, Lager bis 200, alles kostet nichts, Wolken kosten Äpfel). `Daten.waehle(0)` legt sie über die Tabellen von Planet 1
+- Regeln ohne Bild: `scripts/probe.gd` (Figuren, Wünsche und Drehbuch, Herzen, Fest, Korb, Wippe, Tisch, Beibringen, Notizbuch, Händler). Die Insel und die Spielzeuge rufen dort nur an und lesen `ereignisse`
+- Bild und Griff: `scripts/spielzeug.gd` (Grundlage: liegt über der Insel und bekommt alle Finger), `korbspiel.gd`, `wippenspiel.gd`, `tischspiel.gd`, `spielbild.gd` (Malhilfen: Pidi als Figur, Zettel, Zehnerkorb), `probeleiste.gd` (Leiste statt `anzeige.gd`: Wünsche, Äpfel, Herzen, Buch, Paket, Meldungen, Fest, „Für Erwachsene“)
+- In `insel.gd` hängt alles an `probe` (null im bisherigen Spiel): Laden und Speichern, `oeffne_korb/wippe/tisch`, `_probe_tipp`, `_probe_ereignisse`, `_male_probe`, `stelle_auf` (Paket vom Händler mit dem vorhandenen Bau-Modus)
+- **Eigener Spielstand** im selben Browserspeicher unter dem Schlüssel `probe` (`{dorf, probe}`). `Stand.dorf_sichern` tut in der Probe nichts: Sie kann kein Dorf überschreiben. Das Dorf speichert Pidis nicht einzeln, darum merkt sich die Probe je Haus, welche Figuren dort wohnen
+- Bilder: `tools/blender/spiel3d.py` → `assets/roh_p0_k4/` → `atlas_p0_k4` und `atlas_p0_k2`. **Die Teile der Spielzeuge (`s_…`) liegen in beiden Sätzen in voller Größe** (sie werden groß gezeigt), nur `b_markt` ist im zweiten halbiert: `python tools/halb.py assets/roh_p0_k4 /tmp/halb`, dann `s_*.png` aus `roh_p0_k4` und `b_*.png` aus `/tmp/halb` nach `assets/roh_p0_k2/`, dann `python tools/atlas.py assets/roh_p0_k4 assets/bilder/atlas_p0_k4 16 4096` und `python tools/atlas.py assets/roh_p0_k2 assets/bilder/atlas_p0_k2 8 2048`
+- Zum Prüfen: `?probe=1&spiel=1` öffnet sofort den Korb, `spiel=2` die Wippe, `spiel=3` den Tisch. `godot --headless --path . -s tests/probe.gd` prüft die Regeln und spielt zweimal bis zum Fest und weiter (einmal sauber, einmal mit Pannen), muss mit `FEHLER: 0` enden. `PIDIS_STAND=/tmp/b` davor schreibt `probe_drei.json`, `probe_fest1.json`, `probe_fest7.json` für `python tests/web.py … "?probe=1" datei.json`
+- Geprüft am 31.12.2026: alle vier Tests ohne Fehler. Im Testbrowser quer mit Maus: erster Korb, Ankunft des Händlers, Tausch an der Wippe, Paket aufstellen, Tisch decken, Wolke wegpusten, Buch, Menü, „Für Erwachsene“, Planet 1 und 2 und die Karte wie vorher. Als nachgestelltes Handy (Pixel 7) hochkant mit Fingertipps: erster Korb, Tausch, Aufstellen, Hinweis bei zu wenig Äpfeln, Tisch mit Tippen und Ziehen, Fest, Buch. **Nicht geprüft: ein echtes Gerät, ein ganzer Durchgang von Hand am Stück, ein Kind**
+- Das Spiel ist damit 14,7 MB groß (vorher 13,7)
+
 ## Nächste Schritte
+
+0. **Probe testen (Ercan, dann Kinder), danach seine Entscheidung zum Spielprinzip.** Offen in der Probe: eigene Stimmen und Geräusche, Kleidung der Figuren, Pläne und Werkzeuge, mehr Waren als Äpfel
 
 1. **Pidi ist freigegeben** (28.12.2026, nach der letzten Korrektur an der Rückansicht: „ok wir können weitermachen“). Nicht mehr anfassen, Einzelheiten in `konzept/MESSLATTE.md`
    - **Gebaut am 28.12.2026: alle Modelle von Planet 1 in der freigegebenen Güte** (`tools/blender/dorf3d.py`): Haus 2 und 3, Holzhütte, Sammelhütte, Steinhütte, Lager, Sägewerk, Saftpresse, Bäckerei, Brunnen, Beet, Bank, Laterne, Baustelle, Tanne, Fels, Beerenbusch, Blumenwiese, Teich, Geschenk, Weg, 14 Waren und Zeichen, dazu Baumhaus 1 bis 3, Startrampe, große Baustelle, Rakete, Wolke. Übersicht: `konzept/stil/messlatte/modelle.jpg`. **Ercans Urteil dazu steht aus**

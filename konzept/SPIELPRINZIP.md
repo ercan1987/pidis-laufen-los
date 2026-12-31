@@ -167,6 +167,34 @@ Dann mit **5 bis 8 Kindern zwischen 6 und 9** spielen, darunter mindestens zwei,
 
 Spielt weniger als die Hälfte freiwillig weiter, wird das Prinzip überarbeitet. Erst wenn die Probe trägt, lohnen Planet 3 bis 13.
 
+### Die Probe ist gebaut (31.12.2026)
+
+Ercan am 30.12.2026 auf die Frage, ob die Probe gebaut werden soll: „ja bitte“. Sie läuft unter **https://ercan1987.github.io/pidis-laufen-los/?probe=1** und über den gelben Knopf „Die Probe“ auf der Planetenkarte. Eigener Spielstand: Die Dörfer von Planet 1 und 2 bleiben unberührt.
+
+![Insel](probe/insel.jpg)
+
+Was drin ist:
+
+| Teil | So ist es gebaut |
+|---|---|
+| **Apfelkorb** (Tipp auf einen Apfelbaum oder die Sammelhütte) | Sechs Äste mit 1 bis 5 Äpfeln, ein Korb mit zwei Reihen zu fünf Mulden. Ast antippen, die Äpfel fallen hinein. Was nicht passt, kullert zum Igel (er freut sich, nichts geht verloren außer diesen Äpfeln). Genau gefüllt: Zettel „5 + 3 + 2 = 10“ mit dem Korb in Farben. Es hängt immer etwas, womit der Korb genau voll werden kann. Drei Stufen: zwei Fünfer vorn, dann gemischt, dann liegt manchmal schon etwas im Korb (Ergänzen bis 10) |
+| **Wippe** (Tipp auf den Händlerplatz oder den Ballon) | Links die Ware des fliegenden Händlers, rechts legt das Kind Äpfel auf: einzeln, als Zweig (2), als Ast (5), als vollen Korb (10). Keine Zahl an der Ware, nur die Neigung. Steht die Wippe gerade, gilt der Tausch, Zettel „7 = 5 + 2“. Mit so wenigen Stücken wie möglich gibt es ein Herz dazu. Ab dem dritten Tausch fährt Naschi beim Händler mit (ein Apfel mehr), später die Zwillinge, einer auf jeder Seite (hebt sich auf) |
+| **Tisch decken** (Tipp auf ein Haus oder die Kapsel) | Äpfel aus der Schale auf die Teller ziehen oder einen Teller antippen. Die Zwillinge Mimi und Momo sind nur zufrieden, wenn keiner mehr hat. Naschi nimmt sich vorher einen. Später bleibt ein Apfel übrig, noch später hat jeder seinen eigenen Wunsch (Blase mit so vielen Äpfeln). Glocke läuten: Alle essen. Alle zufrieden: Herz und Zettel „2 + 2 = 4“ |
+| **Vier Figuren** | Tüftel (schreibt das Buch), Naschi (gelb, nimmt sich immer einen), Mimi und Momo (lila, wollen gleich viel). Tipp auf einen Pidi stellt ihn vor. Weitere Bewohner ziehen mit neuen Häusern ein |
+| **Wünsche und Herzen** | Die Pidis wünschen sich etwas (Blase über dem Kopf, Leiste links oben, Tipp zeigt den Ort). Erfüllt gibt es Herzen. Die ersten neun Wünsche führen der Reihe nach alles ein, danach kommen sie zufällig, höchstens drei zugleich. **Bei 14 Herzen feiern die Pidis ein Fest**: das Ende der ersten Viertelstunde. Danach geht es frei weiter |
+| **Beibringen** | Steht eine Sammelhütte, schaut sie beim Körbefüllen zu. Nach drei Körben kann sie es selbst und sammelt von allein, mit ein bis drei Sternen: so sauber, wie es ihr gezeigt wurde (weniger Sterne, kleinere Ladung). Wer es später sauberer zeigt, verbessert sie. Häuser lernen genauso das Tischdecken und essen dann morgens von selbst |
+| **Notizbuch** | Jede neue Zerlegung wird eine Seite in „Tüftels Buch“. Die Schrift kommt immer nach dem Tun, nie davor |
+| **Wolken** | Kosten 10, 20 oder 30 Äpfel, also ein, zwei oder drei volle Körbe |
+| **Für Erwachsene** (Menü oben rechts) | Spielzeit, **Zeit nach dem Fest** (das Maß für freiwilliges Weiterspielen), Körbe und wie viele genau, Tausch, Mahlzeiten und wie viele gerecht, Seiten, Äpfel beim Igel. Dort lässt sich die Probe auch neu anfangen |
+
+![Korb](probe/korb.jpg)
+![Wippe](probe/wippe.jpg)
+![Tisch](probe/tisch.jpg)
+
+So wird getestet: Kind spielen lassen, nichts erklären. Nach dem Fest sagen: „Du kannst aufhören oder weiterspielen.“ Danach im Menü unter „Für Erwachsene“ ablesen, wie lange es von sich aus weitergespielt hat. Für das nächste Kind dort „Probe neu anfangen“.
+
+Was die Probe noch nicht hat: eigene Stimmen und Geräusche für die Spielzeuge (es klingen die vorhandenen), Kleidung der Figuren, Pläne und Werkzeuge (Baustein E), mehr als Äpfel. Geprüft ist sie im Testbrowser (Maus, quer) und als nachgestelltes Handy mit Fingertipps (hochkant), noch nicht auf einem echten Gerät und noch mit keinem Kind.
+
 ## 7. Was bleibt, was sich ändert
 
 **Bleibt:** Knetwelt, alle Modelle beider Planeten, Pidi, die Insel in Schrägsicht, Wolken und Entdecken, Träger und Lager, der Rahmen der 13 Planeten, das Minispiel (wird das Spielzeug der Startrampe), die Technik.

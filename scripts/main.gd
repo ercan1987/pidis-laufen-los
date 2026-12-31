@@ -7,6 +7,7 @@ var _ziel: Callable
 var _zu := false
 var _decke := Node2D.new()
 static var nackt := false      # ?nackt=1: Insel ohne Bedienung, für Bilder und Entwürfe
+static var spiel_start := 0    # ?probe=1&spiel=1/2/3: öffnet in der Probe sofort Korb, Wippe oder Tisch (zum Prüfen)
 
 func _ready() -> void:
 	get_window().size_changed.connect(_passe)
@@ -22,7 +23,9 @@ func _ready() -> void:
 	Mal.bildsatz = clampi(_adresse("bilder"), 0, 2)
 	_tast_an = _adresse("tast") > 0
 	nackt = _adresse("nackt") > 0
-	if _adresse("insel") > 0: zeige_insel(clampi(_adresse("insel"), 1, Daten.PLANETEN))
+	spiel_start = _adresse("spiel")
+	if _adresse("probe") > 0: zeige_probe()
+	elif _adresse("insel") > 0: zeige_insel(clampi(_adresse("insel"), 1, Daten.PLANETEN))
 	elif _adresse("level") > 0: zeige_wiese(clampi(_adresse("level"), 1, Level.ALLE.size()) - 1)
 	elif _adresse("lauf") > 0: zeige_lauf(_adresse("lauf"))
 	else: zeige_karte()
@@ -54,6 +57,8 @@ func rand() -> Vector4:
 
 func zeige_karte() -> void: _wechsel(func() -> Schirm: return Karte.neu(self))
 func zeige_insel(planet := 1) -> void: _wechsel(func() -> Schirm: return Insel.neu(self, planet))
+## Probe des neuen Spielprinzips (konzept/SPIELPRINZIP.md): eigener Spielstand neben den Dörfern. Adresse: ?probe=1
+func zeige_probe() -> void: _wechsel(func() -> Schirm: return Insel.neu(self, 0))
 ## Minispiel „Pidis laufen los“: Levelwahl einer Klasse und ein einzelnes Level
 func zeige_lauf(klasse := 0) -> void: _wechsel(func() -> Schirm: return Laufkarte.neu(self, klasse))
 func zeige_wiese(nr: int) -> void: _wechsel(func() -> Schirm: return Wiese.neu(self, nr))

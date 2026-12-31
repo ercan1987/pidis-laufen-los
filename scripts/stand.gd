@@ -6,6 +6,7 @@ var linse := false
 var treffer: Dictionary = {}    # Minispiel: "3-7" (Klasse-Level) -> getroffene Planeten
 var lauf_klasse := 1           # zuletzt gewählte Klasse im Minispiel
 var _doerfer := {}             # Planet (Zahl) -> gespeichertes Dorf als Dictionary
+var _probe: Variant = null     # Spielstand der Probe (neues Spielprinzip): {dorf, probe}
 
 func _ready() -> void:
 	if not FileAccess.file_exists(DATEI): return
@@ -15,6 +16,7 @@ func _ready() -> void:
 		linse = d.get("linse", false)
 		for n in range(1, Daten.PLANETEN + 1):
 			if d.get(_name(n)) is Dictionary: _doerfer[n] = d[_name(n)]
+		if d.get("probe") is Dictionary: _probe = d.probe
 		treffer = d.get("treffer", {})
 		lauf_klasse = int(d.get("lauf_klasse", 1))
 
@@ -23,6 +25,7 @@ func sichern() -> void:
 	if not f: return
 	var d := {ton = ton, linse = linse, treffer = treffer, lauf_klasse = lauf_klasse}
 	for n: int in _doerfer: d[_name(n)] = _doerfer[n]
+	if _probe is Dictionary: d["probe"] = _probe
 	f.store_string(JSON.stringify(d))
 
 static func _name(planet: int) -> String: return "dorf" if planet <= 1 else "dorf%d" % planet
@@ -35,9 +38,19 @@ func dorf_laden(planet := 1) -> Dorf:
 	if not d.has("p"): d["p"] = planet
 	return Dorf.laden(d)
 
-## Das Dorf gehört zu dem Planeten, dessen Tabellen gerade gelten
+## Das Dorf gehört zu dem Planeten, dessen Tabellen gerade gelten. Die Probe hat ihren eigenen Platz und überschreibt nie ein Dorf
 func dorf_sichern(d: Dorf) -> void:
-	_doerfer[maxi(Daten.planet, 1)] = d.sichern()
+	if Daten.planet < 1: return
+	_doerfer[Daten.planet] = d.sichern()
+	sichern()
+
+func hat_probe() -> bool: return _probe is Dictionary
+func probe_laden() -> Dictionary: return _probe if hat_probe() else {}
+func probe_sichern(d: Dictionary) -> void:
+	_probe = d
+	sichern()
+func probe_loeschen() -> void:
+	_probe = null
 	sichern()
 
 func dorf_loeschen(planet := 1) -> void:

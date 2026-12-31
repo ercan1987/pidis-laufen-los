@@ -32,7 +32,7 @@ static var _orte_k4: Dictionary = {}
 ## So bleibt jedes Bild klein genug für Handys, und Planet 1 kostet keinen Speicher für Planet 2
 static var _atlas_p: Texture2D
 static var _orte_p: Dictionary = {}
-static var _planet_p := 0
+static var _planet_p := -99                # Bildsatz welches Planeten geladen ist (0 ist die Probe)
 static var kopf_k4: Dictionary = {}      # Kopfhöhe von Pidi je Bewegung und Bild, für den Turm auf dem Kopf
 static var K4 := .25                     # so viel kleiner werden die gerenderten Bilder gezeichnet: vierfach .25, zweifach .5
 static var bildsatz := 0                 # 0 = selbst wählen, 1 = zweifach (Handy), 2 = vierfach (großer Bildschirm). Adresse: ?bilder=1 oder 2
@@ -55,14 +55,14 @@ static func _lade_k4() -> void:
 	_orte_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/%s.json" % satz))
 	kopf_k4 = JSON.parse_string(FileAccess.get_file_as_string("res://assets/bilder/pidi_k4.json"))
 
-## Bildsatz des Planeten, der gerade gespielt wird (ab Planet 2)
+## Bildsatz des Planeten, der gerade gespielt wird (ab Planet 2; die Probe hat atlas_p0 mit den Bildern der Spielzeuge)
 static func _lade_planet() -> void:
 	if _planet_p == Daten.planet: return
 	_planet_p = Daten.planet
 	_atlas_p = null
 	_orte_p = {}
 	var satz := "res://assets/bilder/atlas_p%d_%s" % [Daten.planet, "k4" if K4 < .4 else "k2"]
-	if Daten.planet < 2 or not FileAccess.file_exists(satz + ".json"): return
+	if Daten.planet == 1 or Daten.planet < 0 or not FileAccess.file_exists(satz + ".json"): return
 	_atlas_p = load(satz + ".png")
 	_orte_p = JSON.parse_string(FileAccess.get_file_as_string(satz + ".json"))
 

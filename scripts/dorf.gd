@@ -36,6 +36,7 @@ class Bau:
 	var bauuhr := 0.0
 	var weg := false           # abgerissen
 	var blech := 0             # Backstube: Nummer der gewählten Blechform
+	var guete := 3             # Probe: so gut wurde der Hütte das Sammeln gezeigt (1 bis 3). Ihr Pidi trägt entsprechend 3, 4 oder 5
 
 ## Gast von einem anderen Planeten: landet an der Kapsel, kauft im Laden, geht wieder
 class Gast:
@@ -154,8 +155,8 @@ func _init(saat := 7, leer := false) -> void:
 	kapsel.lager = (Daten.START.lager as Dictionary).duplicate()
 	for d: String in kapsel.lager: gesehen[d] = true
 	kapsel.rein = (Daten.START.rein as Dictionary).duplicate()
-	kapsel.bewohner = 3
-	for i in 3: _neuer_pidi(kapsel)
+	kapsel.bewohner = int(Daten.START.get("pidis", 3))
+	for i in kapsel.bewohner: _neuer_pidi(kapsel)
 	_schalte_frei()
 
 
@@ -423,7 +424,7 @@ func _kommt_ins_lager(ding: String) -> int:
 ## Wie viel von einem Ding noch in dieses Lager passt (Kisten zu je 10, eine Sorte je Kiste)
 func platz(b: Bau, ding: String) -> int:
 	# Die Kapsel hat für jede Sorte genau eine Kiste. So ist für alles Neue immer Platz.
-	if b.typ == "landeplatz": return maxi(0, KISTE - int(b.lager.get(ding, 0)) - int(b.unterwegs.get(ding, 0)))
+	if b.typ == "landeplatz": return maxi(0, Daten.KAPSELKISTE - int(b.lager.get(ding, 0)) - int(b.unterwegs.get(ding, 0)))
 	var benutzt := 0
 	for d: String in b.lager:
 		benutzt += ceili((int(b.lager[d]) + int(b.unterwegs.get(d, 0))) / float(KISTE))
@@ -539,6 +540,29 @@ func baue(typ: String, f: Vector2i) -> Bau:
 	_plane_neu()
 	ereignisse.append({art = "gesetzt", bau = b})
 	return b
+
+## Ein Gebäude steht sofort fertig da (Probe: Es kommt fertig vom Händler)
+func baue_fertig(typ: String, f: Vector2i) -> Bau:
+	var b := baue(typ, f)
+	if b: _fertig(b)
+	return b
+
+## Waren von außen ins Lager legen (Probe: ein gefüllter Korb). Was nicht passt, kullert davon
+func gib_ins_lager(ding: String, n: int) -> void:
+	gesehen[ding] = true
+	_notlager(ding, n)
+
+## Waren aus dem Lager nehmen, wenn genug da ist
+func nimm_aus_lager(ding: String, n: int) -> bool:
+	if verfuegbar(ding) < n: return false
+	var rest := n
+	for b in bauten:
+		if rest <= 0 or not ist_lager(b) or not b.fertig: continue
+		var m := mini(rest, maxi(0, offen(b, ding)))
+		if m <= 0: continue
+		b.lager[ding] = int(b.lager[ding]) - m
+		rest -= m
+	return true
 
 func zahl_alle(typ: String) -> int:
 	var n := 0
@@ -782,7 +806,8 @@ func tick(dt: float) -> void:
 	if tagzeit >= Daten.TAG:
 		tagzeit -= Daten.TAG
 		tag += 1
-		_fruehstueck()
+		if Daten.ESSEN: _fruehstueck()
+		else: ereignisse.append({art = "morgen"})
 	for o in natur:
 		var D: Dictionary = Daten.NATUR[o.typ]
 		if o.stueck >= int(D.voll): continue
@@ -793,9 +818,10 @@ func tick(dt: float) -> void:
 	_takt += dt
 	if _takt >= 1.5:
 		_takt = 0
-		_fuelle_kapselkorb()
-		_nachessen()
-		_einzug()
+		if Daten.ESSEN:
+			_fuelle_kapselkorb()
+			_nachessen()
+			_einzug()
 		_teile_arbeit()
 		_zahle_bau()
 		_pruefe_tuefteln()
@@ -1199,7 +1225,7 @@ func _pidi_tick(p: Pidi, dt: float) -> void:
 					p.tat = "bringe"
 					if not _pfad_zu(p, felder(p.zu)): _abbruch(p)
 				return
-			if p.natur.stueck > 0 and p.zahl < Daten.TRAGEN and p.zahl + int(p.arbeit.lager.get(Daten.NATUR[p.natur.typ].gibt, 0)) < KISTE:
+			if p.natur.stueck > 0 and p.zahl < Daten.TRAGEN - (3 - clampi(p.arbeit.guete, 1, 3)) and p.zahl + int(p.arbeit.lager.get(Daten.NATUR[p.natur.typ].gibt, 0)) < KISTE:
 				p.natur.stueck -= 1
 				p.zahl += 1
 				p.ding = Daten.NATUR[p.natur.typ].gibt
@@ -1387,6 +1413,7 @@ func _liefere(p: Pidi, ziel: Bau, dinge: Array, menge: int) -> bool:
 
 ## dringend = true: nur Häuser, deren Korb nicht für die nächste Mahlzeit reicht. false: Körbe für den Tag danach auffüllen
 func _auftrag_essen(p: Pidi, dringend: bool) -> bool:
+	if not Daten.ESSEN: return false
 	var liste: Array = []      # [Dringlichkeit, Haus, Dinge, Menge]
 	for b in bauten:
 		if not ist_haus(b) or not b.fertig: continue

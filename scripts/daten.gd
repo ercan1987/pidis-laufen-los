@@ -1,9 +1,14 @@
 class_name Daten
 ## Die Tabellen des Planeten, der gerade gespielt wird: Dinge, Vorkommen, Gebäude, Wünsche, Grenzen.
 ## Daten.waehle(1) stellt auf den Wiesenplaneten „Apfelrund“ (scripts/planet1.gd), Daten.waehle(2) auf den Keksplaneten „Krümel“ (planet2.gd).
+## Daten.waehle(0) ist die Probe des neuen Spielprinzips: Planet 1 mit den Abweichungen aus planet0.gd.
 ## Dorf, Insel und Anzeige lesen nur von hier. Ein neuer Planet ist eine neue Tabelle und ein Eintrag in waehle().
 const PLANETEN := 2             # so viele Planeten sind gebaut
-static var planet := 0
+static var planet := -1         # -1 = noch nichts gewählt
+static var probe: bool:
+	get: return planet == 0
+static var ESSEN := true        # Häuser brauchen jeden Morgen ihren Korb. In der Probe aus
+static var KAPSELKISTE := 10    # so viel passt von einer Sorte in die Kapsel
 static var NAME := ""
 static var UNTERTITEL := ""
 static var DINGE: Array[String] = []
@@ -35,6 +40,11 @@ static func waehle(n: int) -> void:
 	planet = n
 	var p: GDScript = [P1, P2][clampi(n, 1, PLANETEN) - 1]
 	var k := p.get_script_constant_map()
+	if n == 0:
+		var probe_: GDScript = P0
+		k.merge(probe_.get_script_constant_map(), true)
+	ESSEN = k.get("ESSEN", true)
+	KAPSELKISTE = k.get("KAPSELKISTE", 10)
 	NAME = k.NAME
 	UNTERTITEL = k.UNTERTITEL
 	DINGE.assign(k.DINGE)
@@ -63,7 +73,7 @@ static func waehle(n: int) -> void:
 
 ## Ohne Wahl gilt Planet 1 (Tests, alte Spielstände)
 static func sicher() -> void:
-	if planet == 0: waehle(1)
+	if planet < 0: waehle(1)
 
 ## „Äpfel fehlen“ oder „Milch fehlt“
 static func fehlt(ding: String) -> String: return "%s %s" % [DING_NAME[ding], "fehlt" if EINZAHL.has(ding) else "fehlen"]

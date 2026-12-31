@@ -47,6 +47,7 @@ func ordne() -> void:
 	knopf("los", Rect2(g.x / 2 - 150, g.y - r.w - 104, 300, 84), _los)
 	if _offen(wahl) and Stand.hat_dorf(wahl + 1): knopf("neu", Rect2(r.x + 14, g.y - r.w - 70, 190 if not hochkant else 150, 54), _neu)
 	knopf("alt", Rect2(g.x - r.z - (204 if not hochkant else 164), g.y - r.w - 70, 190 if not hochkant else 150, 54), _alt)
+	knopf("probe", Rect2(g.x - r.z - (204 if not hochkant else 164), g.y - r.w - 134, 190 if not hochkant else 150, 54), main.zeige_probe)
 	ton_knopf()
 
 static func _offen(i: int) -> bool: return i < Daten.PLANETEN
@@ -109,4 +110,8 @@ func _draw() -> void:
 	m = male_knopf(self, "alt", Mal.CREME, 16)
 	Mal.mitte(self, "rakete", m + Vector2(-70 if not hochkant else -52, 0), 44, Color.WHITE, Vector2.ONE, .5)
 	Mal.schreib(self, "Minispiel", m + Vector2(12, 0), 19, Mal.TINTE, 0, Mal.text_)
+	# Probe des neuen Spielprinzips: Gebäude zum Anfassen
+	m = male_knopf(self, "probe", Mal.GELB, 16)
+	Mal.mitte(self, "stern", m + Vector2(-70 if not hochkant else -52, 0), 34)
+	Mal.schreib(self, "Die Probe", m + Vector2(12, 0), 19, Mal.TINTE, 0, Mal.text_)
 	male_ton(self)

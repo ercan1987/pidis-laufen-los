@@ -68,12 +68,32 @@ var _passt_schluessel: Array = []
 var _passt_wert := false
 var _stau := false                  # Lager voll? Nur dann zeigen Hütten ihr Kisten-Schild
 var _stau_uhr := 0.0
+# Probe des neuen Spielprinzips (planet0.gd, probe.gd): eigene Leiste, Gebäude als Spielzeug
+var probe: Probe
+var leiste: Probeleiste
+var spiel: Spielzeug                # offenes Spielzeug (Korb, Wippe, Tisch) oder null
+var _ballon := 0.0                  # Händlerballon: 0 weg, 1 gelandet
+var _ruhe := 0.0                    # Sekunden ohne Finger
 
 
 static func neu(m: Main, planet := 1) -> Insel:
 	var s := Insel.new()
 	s.main = m
 	Daten.waehle(planet)
+	if planet == 0:
+		# Probe: eigener Spielstand {dorf, probe}, das Dorf von Planet 1 bleibt unberührt
+		var stand := Stand.probe_laden()
+		if OS.has_feature("web"):
+			var v: Variant = JavaScriptBridge.eval("window.pidisStand||''")
+			var d: Variant = JSON.parse_string(str(v)) if str(v) != "" else null
+			if d is Dictionary and d.has("dorf"): stand = d
+		if stand.get("dorf") is Dictionary:
+			s.dorf = Dorf.laden(stand.dorf)
+			s.probe = Probe.laden(stand.get("probe", {}), s.dorf)
+		else:
+			s.dorf = Dorf.new()
+			s.probe = Probe.new(s.dorf)
+		return s
 	s.dorf = Stand.dorf_laden(planet)
 	# Für Tests: ein vorbereiteter Spielstand aus der Seite
 	if OS.has_feature("web"):
@@ -107,8 +127,22 @@ func _ready() -> void:
 	add_child(_welt)
 	anzeige = Anzeige.new()
 	anzeige.insel = self
-	anzeige.visible = not Main.nackt
+	anzeige.visible = not Main.nackt and not probe
 	add_child(anzeige)
+	if probe:
+		leiste = Probeleiste.new()
+		leiste.insel = self
+		leiste.probe = probe
+		leiste.z_index = 5
+		leiste.visible = not Main.nackt
+		add_child(leiste)
+		probe.ereignisse.clear()
+		_ballon = 1.0 if probe.haendler_da() else 0.0
+		match Main.spiel_start:
+			1: oeffne_korb.call_deferred()
+			2: oeffne_wippe.call_deferred()
+			3: oeffne_tisch.call_deferred(probe.haeuser().back())
+		Main.spiel_start = 0
 	dorf.ereignisse.clear()
 	for z in Dorf.ZONEN + 1: _wolkenfelder.append([])
 	for summe in Dorf.G * 2:
@@ -121,7 +155,9 @@ func ordne() -> void:
 		_erstes = false
 		zoom = .66 if hochkant else .9
 	zoom = clampf(zoom, _zoom_min(), 1.7)
-	if anzeige: anzeige.ordne()
+	if spiel: spiel.passe(g, r)
+	if leiste: leiste.ordne()
+	elif anzeige: anzeige.ordne()
 
 func _zoom_min() -> float: return .3 if hochkant else .38
 
@@ -147,6 +183,14 @@ func _raute(m: Vector2, s := 1.0) -> PackedVector2Array:
 func _process(dt: float) -> void:
 	zeit += dt
 	dorf.tick(minf(dt, .1))
+	if probe:
+		probe.tick(minf(dt, .1))
+		_ballon = move_toward(_ballon, 1.0 if probe.haendler_da() else 0.0, dt / 1.6)
+		# Lange nichts getan: Die Insel zeigt noch einmal, wo der erste Wunsch spielt
+		_ruhe += dt
+		if _ruhe > 25 and not spiel and modus == "" and not probe.wuensche.is_empty() and leiste.frei():
+			_ruhe = 0
+			zeige_wunsch(probe.wuensche[0])
 	_ereignisse()
 	for s in schweben: s.t += dt
 	schweben = schweben.filter(func(s: Dictionary) -> bool: return s.t < 1.7)
@@ -176,22 +220,35 @@ func _process(dt: float) -> void:
 	_sicher += dt
 	if _sicher > 10:
 		_sicher = 0
-		Stand.dorf_sichern(dorf)
-	anzeige.ordne()
+		sichere()
+	if leiste:
+		leiste.ordne()
+		leiste.queue_redraw()
+	else: anzeige.ordne()
+	_welt.visible = not (spiel and spiel.blende >= 1 and not spiel.schluss)      # unter einem offenen Spielzeug muss die Insel nicht gemalt werden
 	_welt.position = g / 2 - kam * zoom
 	_welt.scale = Vector2.ONE * zoom
 	queue_redraw()
 	_dinge.queue_redraw()
 	anzeige.queue_redraw()
 
+## Spielstand ablegen: das Dorf des Planeten oder die Probe an ihrem eigenen Platz
+func sichere() -> void:
+	if probe: Stand.probe_sichern({dorf = dorf.sichern(), probe = probe.sichern()})
+	else: Stand.dorf_sichern(dorf)
+
+## Die Mathe-Linse gehört zum bisherigen Spiel. In der Probe gibt es sie nicht: Dort zeigt das Notizbuch die Schrift
+func _linse() -> bool: return Stand.linse and not probe
+
 func _ereignisse() -> void:
+	if probe: _probe_ereignisse()
 	for e in dorf.ereignisse:
 		match str(e.art):
 			"plus":
 				schwebe(e.bau, "+%d" % e.zahl, e.ding, "%d + %d = %d" % [e.vorher, e.zahl, e.vorher + e.zahl])
 				Klang.spiele("plopp", -6)
 			"minus":
-				if Stand.linse: schwebe(e.bau, "", e.ding, "%d − %d = %d" % [e.vorher, e.zahl, e.vorher - e.zahl])
+				if _linse(): schwebe(e.bau, "", e.ding, "%d − %d = %d" % [e.vorher, e.zahl, e.vorher - e.zahl])
 			"geliefert":
 				schwebe(e.bau, "+%d" % e.zahl, e.ding, "")
 				Klang.spiele("plopp", -9, 1.3)
@@ -211,7 +268,7 @@ func _ereignisse() -> void:
 			"wunsch":
 				Klang.spiele("stern")
 				anzeige.wunsch_blitz = 1.0
-				Stand.dorf_sichern(dorf)
+				sichere()
 				zeige_ziel(true)
 			"tuefteln":
 				Klang.spiele("sieg", -4)
@@ -224,7 +281,7 @@ func _ereignisse() -> void:
 				lueften[int(e.zone)] = 0.0
 				Klang.spiele("pfft", -3, .55)
 				Klang.spiele("stern", -2)
-				Stand.dorf_sichern(dorf)
+				sichere()
 			"fund":
 				var nr := 0
 				for d: String in e.inhalt:
@@ -236,7 +293,7 @@ func _ereignisse() -> void:
 				verkauf[e.bau.id] = e
 				wackel[e.bau.id] = .5
 				# Das spätere Schild schwebt höher: erst das Rückgeld (unten), dann die Malaufgabe (oben), so liest man von oben nach unten
-				if Stand.linse and int(e.zurueck) > 0: schwebe(e.bau, "", "taler", "%d − %d = %d" % [e.gezahlt, e.preis, e.zurueck])
+				if _linse() and int(e.zurueck) > 0: schwebe(e.bau, "", "taler", "%d − %d = %d" % [e.gezahlt, e.preis, e.zurueck])
 				schwebe(e.bau, "+%d" % e.preis, "taler", "%d · %d = %d" % [e.zahl, e.einzel, e.preis])
 				Klang.spiele("plopp", -4, 1.5)
 			"ausflug":
@@ -250,7 +307,7 @@ func _ereignisse() -> void:
 				gewaehlt = null
 				Klang.spiele("schub")
 				Klang.spiele("sieg")
-				Stand.dorf_sichern(dorf)
+				sichere()
 	dorf.ereignisse.clear()
 
 func schwebe(b: Dorf.Bau, text: String, ding: String, rechnung: String, bild := "") -> void:
@@ -262,6 +319,7 @@ func schwebe(b: Dorf.Bau, text: String, ding: String, rechnung: String, bild := 
 
 # ---------- Zeiger ----------
 func rad(f: float, um: Vector2) -> void:
+	if spiel: return
 	_fahrt = 1
 	var w := (um - g / 2) / zoom + kam
 	zoom = clampf(zoom * f, _zoom_min(), 1.7)
@@ -303,8 +361,22 @@ func _begrenze() -> void:
 	kam.x = clampf(kam.x, -Dorf.G * FB * .875, Dorf.G * FB * .875)
 	kam.y = clampf(kam.y, Dorf.G * FH * .125, Dorf.G * FH * 1.875)
 
+func gedrueckt(p: Vector2) -> void:
+	_ruhe = 0
+	if spiel: spiel.gedrueckt(p)
+	else: super(p)
+
+func losgelassen(p: Vector2) -> void:
+	if spiel: spiel.losgelassen(p)
+	else: super(p)
+
+func bewegt(p: Vector2) -> void:
+	if spiel: spiel.bewegt(p)
+	else: super(p)
+
 func abbruch() -> void:
 	super()
+	if spiel: spiel.abbruch()
 	_greift = false
 	_unten = false
 	_gezogen = true
@@ -396,6 +468,9 @@ func ende(p: Vector2) -> void:
 				vorschau = f
 				Klang.spiele("klick", -4, 1.0 if passt() else .7)
 		_:
+			if probe:
+				_probe_tipp(p)
+				return
 			menue = false
 			liste = false
 			var neu_: Variant = _finde(p)
@@ -420,7 +495,13 @@ func passt() -> bool:
 
 func bestaetige() -> void:
 	if not passt(): return
-	if modus == "versetzen": dorf.versetze(gewaehlt, vorschau)
+	if probe and modus == "bau":
+		# Probe: Das Paket vom Händler steht sofort fertig da
+		var b := dorf.baue_fertig(bautyp, vorschau)
+		if b:
+			probe.aufgestellt(b)
+			sichere()
+	elif modus == "versetzen": dorf.versetze(gewaehlt, vorschau)
 	else: dorf.baue(bautyp, vorschau)
 	modus = ""
 	vorschau = Vector2i(-1, -1)
@@ -446,8 +527,175 @@ func schluss() -> void:
 	vorschau = Vector2i(-1, -1)
 
 func zur_karte() -> void:
-	Stand.dorf_sichern(dorf)
+	sichere()
 	main.zeige_karte()
+
+
+# ---------- Probe: Gebäude als Spielzeug ----------
+func oeffne(s: Spielzeug) -> void:
+	if spiel: return
+	spiel = s
+	s.insel = self
+	s.probe = probe
+	s.main = main
+	gewaehlt = null
+	_unten = false
+	add_child(s)
+	s.passe(g, r)
+	Klang.spiele("huepf", -4)
+
+## Das Spielzeug ist zugeklappt: weiter auf der Insel, zum Beispiel das Paket aufstellen
+func spiel_zu(s: Spielzeug) -> void:
+	var danach := s.danach
+	s.queue_free()
+	spiel = null
+	sichere()
+	if danach.is_valid(): danach.call()
+
+func oeffne_korb() -> void: oeffne(Korbspiel.new())
+
+func oeffne_wippe() -> void:
+	if not probe.haendler_da():
+		leiste.sage("Der Händler ist unterwegs. Gleich landet er wieder.", "s_ballon")
+		return
+	oeffne(Wippenspiel.new())
+
+func oeffne_tisch(b: Dorf.Bau) -> void:
+	if probe.bewohner(b).is_empty(): return
+	var t := probe.tisch_spiel(b)
+	if not t:
+		leiste.sage("Zu wenig Äpfel für alle. Fülle erst einen Korb!", "s_korb_voll")
+		var baum := _baum_nah()
+		if baum.x >= 0: zeige_feld(baum)
+		return
+	var s := Tischspiel.new()
+	s.t = t
+	s.bau = b
+	oeffne(s)
+
+## Das Paket vom Händler aufstellen
+func stelle_auf(typ: String) -> void:
+	if not probe.pakete.has(typ): return
+	# mitten im Dorf anfangen, nicht dort, wo die Kamera zuletzt hingeschaut hat
+	_fahrt = 1
+	kam = welt(dorf.mitte(dorf.kapsel)) + Vector2(0, -30)
+	_begrenze()
+	waehle_bau(typ)
+	leiste.sage("Wohin damit? Schieb es an seinen Platz.", "s_paket")
+
+## Der sichtbare Apfelbaum, der dem Landeplatz am nächsten steht
+func _baum_nah() -> Vector2i:
+	var best := Vector2i(-1, -1)
+	var weit := 1e9
+	for o in dorf.natur:
+		if o.typ != "apfelbaum" or not dorf.sichtbar(o.feld): continue
+		var d := Vector2(o.feld).distance_to(dorf.mitte(dorf.kapsel))
+		if d < weit:
+			weit = d
+			best = o.feld
+	return best
+
+## Wo ein Wunsch spielt: das Feld, auf das der Pfeil zeigt (oder -1), bei einer Wolke die Kamerafahrt dorthin
+func zeige_wunsch(w: Dictionary) -> void:
+	leiste.sage(probe.satz(w), "", str(w.wer))
+	var ziel := Vector2i(-1, -1)
+	match str(w.art):
+		"korb", "seiten": ziel = _baum_nah()
+		"tausch", "zwei":
+			if not probe.pakete.is_empty():
+				leiste.sage("Stell erst das Paket auf.", "s_paket")
+				return
+			if probe.markt(): ziel = probe.markt().feld
+		"lernen":
+			if str(w.typ) == "haus": ziel = dorf.kapsel.feld
+			else: ziel = _baum_nah()
+		"essen":
+			for b in dorf.bauten:
+				if b.id == int(w.bau): ziel = b.feld
+		"wolke":
+			for z in range(1, Dorf.ZONEN + 1):
+				if not dorf.auf[z]:
+					_fahre_zu(_schild_ort(z) + Vector2(0, 60), clampf(zoom, .5, .8))
+					return
+	if ziel.x >= 0: zeige_feld(ziel)
+
+## Tipp auf die Insel in der Probe: Bäume, Hütten, Häuser und der Händlerplatz sind Spielzeuge
+func _probe_tipp(p: Vector2) -> void:
+	leiste.menue = false
+	var w := (p - g / 2) / zoom + kam
+	# Wunschblase über einem Pidi
+	for wu in probe.wuensche:
+		var pi := probe.pidi_von(str(wu.wer))
+		if pi and Rect2(welt(pi.pos) + Vector2(-44, -168), Vector2(88, 170)).has_point(w):
+			gewaehlt = null
+			Klang.spiele("klick", -4)
+			zeige_wunsch(wu)
+			return
+	var m := probe.markt()
+	if m and _ballon > .5 and Rect2(welt(dorf.mitte(m)) + Vector2(-70, -300), Vector2(140, 320)).has_point(w):
+		gewaehlt = null
+		oeffne_wippe()
+		return
+	# ein Pidi: Wer ist das?
+	for pi in dorf.pidis:
+		if Rect2(welt(pi.pos) + Vector2(-26, -76), Vector2(52, 84)).has_point(w):
+			gewaehlt = null
+			Klang.spiele("quiek", -8, 1.1)
+			leiste.sage(Probe.vorstellung(probe.schluessel(pi)), "", probe.schluessel(pi))
+			return
+	var ziel: Variant = _finde(p)
+	if ziel is Dorf.Natur:
+		gewaehlt = null
+		if (ziel as Dorf.Natur).typ == "apfelbaum": oeffne_korb()
+		elif (ziel as Dorf.Natur).typ == "geschenk": dorf.oeffne(ziel)
+		return
+	if ziel is Dorf.Bau:
+		var b: Dorf.Bau = ziel
+		if b.typ == "markt": oeffne_wippe()
+		elif dorf.ist_sammler(b): oeffne_korb()
+		elif dorf.ist_haus(b) and b.fertig and not probe.bewohner(b).is_empty(): oeffne_tisch(b)
+		else:
+			gewaehlt = null if gewaehlt == ziel else ziel
+			if gewaehlt != null: Klang.spiele("klick", -4)
+			return
+		gewaehlt = null
+		return
+	# Wolke oder nichts
+	gewaehlt = null if typeof(ziel) == typeof(gewaehlt) and ziel == gewaehlt else ziel
+	if gewaehlt != null: Klang.spiele("klick", -4)
+
+func _probe_ereignisse() -> void:
+	for e in probe.ereignisse:
+		match str(e.art):
+			"wunsch":
+				Klang.spiele("stern", -3)
+				leiste.neuer_wunsch(e.wunsch)
+				# Die ersten Wünsche zeigen von selbst, wo es langgeht
+				if not spiel and modus == "" and probe.erfuellt < 5: zeige_wunsch(e.wunsch)
+			"erfuellt":
+				Klang.spiele("sieg", -6)
+				leiste.melde({art = "erfuellt", wunsch = e.wunsch})
+			"herz": leiste.herz(int(e.zahl), e.bei)
+			"fest":
+				leiste.fest_seit = 0.0
+				sichere()
+			"einzug":
+				schwebe(e.bau, "+1", "", "", "pidi")
+				Klang.spiele("huepf")
+				leiste.melde({art = "einzug", figur = probe.schluessel(e.pidi)})
+			"satt": schwebe(e.bau, "", "", "", "z_herz")
+			"gelernt", "besser":
+				Klang.spiele("sieg", -3)
+				leiste.melde({art = str(e.art), typ = str(e.typ), sterne = int(e.sterne)})
+			"seite":
+				Klang.spiele("stern", -5, 1.3)
+				leiste.melde({art = "seite", seite = e.seite})
+			"haendler": Klang.spiele("huepf", -6, .7)
+			"erster_haendler":
+				Klang.spiele("huepf", -4, .7)
+				leiste.sage("Ein Ballon! Der Händler ist gelandet.", "s_ballon")
+			"tausch", "korb", "mahl": sichere()
+	probe.ereignisse.clear()
 
 ## Was liegt unter dem Finger? Erst das Feld, dann die Bilder, die über ihr Feld hinausragen
 func _finde(p: Vector2) -> Variant:
@@ -566,7 +814,7 @@ func _male_reichweite(typ: String, f: Vector2i) -> void:
 
 func _male_dinge() -> void:
 	var c := _dinge
-	var probe := (modus == "bau" or modus == "versetzen") and vorschau.x >= 0
+	var stellt := (modus == "bau" or modus == "versetzen") and vorschau.x >= 0
 	# Nur malen, was im Bild ist
 	var sicht := Rect2(kam - g / 2 / zoom, g / zoom).grow_individual(140, 80, 140, 460)
 	if modus != "":
@@ -579,7 +827,7 @@ func _male_dinge() -> void:
 				if not dorf.frei_land(k) or (dorf.belegt.has(k) and not (modus == "versetzen" and dorf.belegt[k] == gewaehlt)): continue
 				var m := welt(Vector2(k) + Vector2(.5, .5))
 				if sicht.has_point(m): c.draw_texture_rect(raute, Rect2(m - Vector2(57, 28.5) * S, Vector2(114, 57) * S), false, Color(1, 1, 1, hell))
-	if probe:
+	if stellt:
 		_male_reichweite(bautyp, vorschau)
 		for k in dorf.felder_ab(vorschau, Daten.gross(bautyp)): _licht(k, Color(.3, 1, .3, .8) if passt() else Color(1, .35, .3, .8))
 	elif gewaehlt is Dorf.Bau:
@@ -603,8 +851,11 @@ func _male_dinge() -> void:
 		if e[1] is Dorf.Natur: _male_natur(c, e[1])
 		elif e[1] is Dorf.Bau: _male_bau(c, e[1])
 		elif e[1] is Dorf.Gast: _male_gast(c, e[1])
-		else: _male_pidi(c, e[1])
-	if probe:
+		else:
+			if probe: _ton = Probe.ton_von(probe.schluessel(e[1]))      # jede Figur hat ihre Farbe
+			_male_pidi(c, e[1])
+			_ton = Color.WHITE
+	if stellt:
 		var gr := Daten.gross(bautyp)
 		var m := welt(Vector2(vorschau) + Vector2.ONE * gr * .5)
 		var stufe := (gewaehlt as Dorf.Bau).stufe if modus == "versetzen" else 1
@@ -625,19 +876,47 @@ func _male_dinge() -> void:
 		c.draw_colored_polygon(PackedVector2Array([q + Vector2(-34, -34), q + Vector2(34, -34), q + Vector2(0, 16)]), Mal.TINTE)
 		c.draw_colored_polygon(PackedVector2Array([q + Vector2(-22, -28), q + Vector2(22, -28), q + Vector2(0, 6)]), Mal.GELB)
 		_licht(zeiger, Color(1, .9, .2, .5 + .3 * sin(zeit * 6)))
-	for b in dorf.bauten:
-		if sicht.has_point(welt(dorf.mitte(b))): _male_zeichen(c, b)
+	if probe: _male_probe(c, sicht)
+	else:
+		for b in dorf.bauten:
+			if sicht.has_point(welt(dorf.mitte(b))): _male_zeichen(c, b)
 	for s in schweben:
 		var t: float = s.t
 		var p := welt(s.pos) + Vector2(0, -float(s.hoch) - 46 * ease(minf(t / 1.2, 1), .4))
 		var gr := minf(1, t * 8) * (1 - smoothstep(1.4, 1.7, t))
-		if Stand.linse and s.rechnung != "":
+		if _linse() and s.rechnung != "":
 			Mal.schild(c, s.rechnung, p, int(26 * gr) + 1)
 			Mal.mitte(c, "d_" + str(s.ding), p - Vector2(Mal.breite(s.rechnung, 26) / 2 + 34, 0), 40 * gr)
 		elif s.bild != "": Mal.mitte(c, s.bild, p, 44 * gr)
 		elif s.text != "":
 			Mal.mitte(c, "d_" + str(s.ding), p + Vector2(-22, 0), 34 * gr)
 			Mal.schreib(c, s.text, p + Vector2(20, 0), 30, Color.WHITE, 8, null, gr)
+
+## Probe: Händlerballon, Hütten, die noch zuschauen wollen, und die Wünsche der Pidis als Blasen über ihren Köpfen
+func _male_probe(c: CanvasItem, sicht: Rect2) -> void:
+	var m := probe.markt()
+	if m and _ballon > 0:
+		var o := welt(dorf.mitte(m))
+		var hoch := (1 - ease(_ballon, .4)) * 1000
+		Mal.stell(c, "s_ballon", o + Vector2(-10, -58 - hoch + sin(zeit * 1.4) * 5), 220)
+		if _ballon >= 1: Spielbild.pidi(c, o + Vector2(52, 26), .8, Wippenspiel.HAENDLER, zeit + 2.0)
+	var mass := clampf(.8 / zoom, 1, 1.8)
+	if not bool(probe.gelernt.sammler.fertig):
+		for b in dorf.bauten:
+			if not dorf.ist_sammler(b) or not sicht.has_point(welt(dorf.mitte(b))): continue
+			# Die Hütte schaut zu: drei Körbe, dann kann sie es selbst
+			var o := welt(dorf.mitte(b)) + Vector2(0, -150 - absf(sin(zeit * 2.4)) * 5)
+			Mal.kasten(c, Rect2(o - Vector2(52, 22) * mass, Vector2(104, 44) * mass), Mal.CREME, int(20 * mass), 3, 4)
+			for i in Probe.LERN_RUNDEN:
+				var da := i < int(probe.gelernt.sammler.zahl)
+				Mal.mitte(c, "s_korb_voll" if da else "s_korb", o + Vector2(-32 + i * 32, 0) * mass, 15 * mass, Color.WHITE if da else Color(1, 1, 1, .5))
+	for w in probe.wuensche:
+		var p := probe.pidi_von(str(w.wer))
+		if not p or not sicht.has_point(welt(p.pos)): continue
+		var o := welt(p.pos) + Vector2(0, -92 - 34 * mass - absf(sin(zeit * 3 + int(w.nr))) * 6)
+		Mal.kasten(c, Rect2(o - Vector2(34, 32) * mass, Vector2(68, 62) * mass), Mal.CREME, int(22 * mass), 3, 4)
+		c.draw_colored_polygon(PackedVector2Array([o + Vector2(-10, 27) * mass, o + Vector2(10, 27) * mass, o + Vector2(0, 42) * mass]), Mal.CREME)
+		Spielbild.zeichen(c, probe.zeichen(w), o - Vector2(0, 2) * mass, 44 * mass)
 
 func _schild_mass() -> float: return clampf(.8 / zoom, 1, 2.3)
 
@@ -714,7 +993,7 @@ func _male_natur(c: CanvasItem, o: Dorf.Natur) -> void:
 	var gr := float(STUECK_GR[o.typ])
 	var b := Mal.bild("d_" + ding)
 	for i in mini(o.stueck, orte.size()): c.draw_texture_rect(b, Rect2(m + orte[i] - Vector2.ONE * gr / 2, Vector2.ONE * gr), false)
-	if Stand.linse: Mal.schild(c, str(o.stueck), m + Vector2(40, -26), 24)
+	if _linse(): Mal.schild(c, str(o.stueck), m + Vector2(40, -26), 24)
 
 func _male_bau(c: CanvasItem, b: Dorf.Bau) -> void:
 	var m := welt(dorf.mitte(b))
@@ -728,7 +1007,7 @@ func _male_bau(c: CanvasItem, b: Dorf.Bau) -> void:
 	c.draw_set_transform(m, 0, Vector2(2 - s, s))
 	Mal.male(c, name_, -anker, Color.WHITE if b.an else Color(.72, .74, .82))
 	c.draw_set_transform(Vector2.ZERO)
-	if b.fertig and not dorf.ist_lager(b) and (zoom >= .78 or b == gewaehlt or Stand.linse):
+	if b.fertig and not dorf.ist_lager(b) and (zoom >= .78 or b == gewaehlt or _linse()):
 		# Fertige Ware: je Sorte eine Zehnerkiste vor dem Haus. Nur aus der Nähe, sonst wird das Dorf unübersichtlich
 		var k := 0
 		for d: String in b.lager:
@@ -908,7 +1187,7 @@ func _male_zeichen(c: CanvasItem, b: Dorf.Bau) -> void:
 		male_bedarf(c, kopf + Vector2(0, sin(zeit * 4) * 4), soll, {}, 22, Color(1, .86, .8))
 	else:
 		var s := dorf.sorge(b)
-		if s == "" or ((s == "leer" or (s == "voll" and not _stau)) and not Stand.linse and b != gewaehlt): return
+		if s == "" or ((s == "leer" or (s == "voll" and not _stau)) and not _linse() and b != gewaehlt): return
 		var p := kopf + Vector2(0, 10 + sin(zeit * 3 + b.id) * 4)
 		Mal.kasten(c, Rect2(p - Vector2(27, 50), Vector2(54, 50)), Mal.CREME, 14, 3, 3)
 		match s:
