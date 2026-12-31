@@ -63,7 +63,7 @@ func _da(i: int) -> void:
 	Klang.spiele("plopp", -6, 1.2)
 
 func beim_schliessen() -> void:
-	if _glocke < 0: probe.tisch_zurueck(t)
+	pass
 
 ## Was liegt unter dem Finger? -1 Schale, 0.. Teller, -2 nichts
 func _ort_bei(p: Vector2, weit := 1.0) -> int:

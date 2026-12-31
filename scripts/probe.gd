@@ -13,24 +13,31 @@ const FIGUREN := {
 }
 ## Wer später einzieht
 const NEUE: Array = [["Bo", Color(.5, 1.2, 1.1)], ["Lu", Color(.62, .8, 1.3)], ["Pip", Color(1.25, .82, .9)], ["Nuno", Color(.75, 1.15, .7)], ["Ela", Color(1.2, 1.0, .7)], ["Tom", Color(.7, .9, 1.1)]]
-## Was die Ware des Händlers wiegt, in Äpfeln: beim ersten, zweiten, dritten Kauf dieser Sorte
-const GEWICHT := {haus = [7, 12, 14, 16], sammler = [9, 11], beet = [4, 5, 6], laterne = [6, 8], bank = [8, 9]}
-const SCHMUCK: Array[String] = ["beet", "laterne", "bank"]
-const FEST_HERZEN := 14         # so viele Herzen, dann feiern die Pidis ein Fest (Ende des ersten Bogens)
+## Was die Ware des Händlers wiegt, in Äpfeln: beim ersten, zweiten, dritten Kauf dieser Sorte. Was hier nicht steht, wiegt 6, 9, 12 …
+const GEWICHT := {haus = [7, 12, 14, 16], sammler = [9, 11], laterne = [4, 6, 8]}
+const FEST_HERZEN := 26         # so viele Herzen, dann feiern die Pidis ein Fest (Ende des ersten Bogens)
 const LERN_RUNDEN := 3          # so oft zeigen, dann kann es das Gebäude selbst
 const OFFEN_HOECHSTENS := 3
-## Die ersten Wünsche in fester Folge. Die ersten drei kommen einzeln und führen je ein Spielzeug ein, danach sind bis zu drei offen
+## Die ersten Wünsche in fester Folge: Jeder führt ein Spielzeug ein. Danach wünschen sich die Pidis reihum die nächste Aufgabe
+## eines Spielzeugs, das es im Dorf schon gibt (aufgaben.gd), und hin und wieder etwas Besonderes (Wolke, Tausch, Beibringen)
 const DREHBUCH: Array[Dictionary] = [
-	{wer = "naschi", art = "korb", n = 1, herzen = 1},
+	{wer = "naschi", art = "spiel", spiel = "korb", herzen = 1},
 	{wer = "tueftel", art = "tausch", typ = "haus", herzen = 2},
-	{wer = "mimi", art = "essen", wo = "haus", herzen = 2},
-	{wer = "tueftel", art = "tausch", typ = "sammler", herzen = 1},
-	{wer = "naschi", art = "wolke", herzen = 2},
-	{wer = "momo", art = "zwei", typ = "beet", herzen = 3},
-	{wer = "tueftel", art = "lernen", typ = "sammler", herzen = 3},
-	{wer = "naschi", art = "essen", wo = "kapsel", herzen = 2},
-	{wer = "tueftel", art = "seiten", n = 4, herzen = 2},
+	{wer = "mimi", art = "spiel", spiel = "tisch", herzen = 2},
 ]
+## Neue Orte bringt der Händler als Geschenk, sobald genug Herzen da sind. Jeder Ort ist ein neues Spielzeug
+const ORTE: Array[Dictionary] = [
+	{spiel = "muster", typ = "beet", ab = 4},
+	{spiel = "huepfen", typ = "stein", ab = 7},
+	{spiel = "reihe", typ = "bank", ab = 10},
+	{spiel = "bruecke", typ = "saege", ab = 13},
+	{spiel = "blick", typ = "lager", ab = 16},
+	{spiel = "weg", typ = "holz", ab = 19},
+	{spiel = "spiegel", typ = "brunnen", ab = 22},
+]
+## Welches Gebäude welches Spielzeug ist
+const SPIEL_VON := {sammler = "korb", markt = "wippe", haus = "tisch", landeplatz = "tisch", beet = "muster", stein = "huepfen", bank = "reihe", saege = "bruecke", lager = "blick", holz = "weg", brunnen = "spiegel"}
+const ZEICHEN := {korb = "s_korb_voll", wippe = "b_markt", tisch = "s_teller", muster = "s_blume0", huepfen = "s_stein", reihe = "b_bank", bruecke = "b_saege", blick = "s_schale", weg = "n_geschenk", spiegel = "s_seerose"}
 
 var dorf: Dorf
 var herzen := 0
@@ -38,6 +45,10 @@ var seiten: Array[Dictionary] = []     # Notizbuch: {art, teile, summe}
 var wuensche: Array[Dictionary] = []   # offen: {nr, wer, art, typ, n, stand, herzen, bau, start}
 var erfuellt := 0
 var _buch: Array[int] = []             # Stellen im Drehbuch, die noch kommen
+var stufen := {}                       # Spielzeug -> Nummer der nächsten Aufgabe auf seiner Leiter
+var gemacht := {}                      # Spielzeug -> so viele Aufgaben geschafft
+var geschenkt := 0                     # so viele Orte hat der Händler schon gebracht
+var _reihum: Array[String] = []        # Spielzeuge in der Reihenfolge, in der sie zuletzt gewünscht wurden
 var _pause := 1.5                      # Sekunden bis zum nächsten Wunsch
 var _naechster := 1
 var gelernt := {sammler = {zahl = 0, sauber = 0, fertig = false}, haus = {zahl = 0, sauber = 0, fertig = false}}
@@ -49,7 +60,7 @@ var igel := 0                          # Äpfel, die der Igel bekommen hat
 var fest := false
 var korb_unsauber := 0                 # so viele der letzten Körbe sind übergelaufen
 var tisch_daneben := false             # beim letzten Essen war jemand nicht zufrieden
-var statistik := {zeit = 0.0, nach_fest = 0.0, koerbe = 0, sauber = 0, tausch = 0, mahl = 0, perfekt = 0}
+var statistik := {zeit = 0.0, nach_fest = 0.0, koerbe = 0, sauber = 0, tausch = 0, mahl = 0, perfekt = 0, aufgaben = 0, glatt = 0}
 var ereignisse: Array[Dictionary] = []
 var _takt := 0.0
 var zufall := RandomNumberGenerator.new()
@@ -64,7 +75,10 @@ class Korb:
 	var daneben := 0              # bei diesem Korb übergelaufen
 	var aeste: Array[int] = []    # Äpfel je Platz, 0 = wächst gerade nach
 	var uhr: Array[float] = []
-	var stufe := 0                # 0 leicht, 1 alle Größen, 2 der Korb ist manchmal schon angefangen
+	var stufe := 0                # 0: beim allerersten Korb hängen zwei Fünfer vorn
+	var regel_teile := 0          # der Korb soll mit genau so vielen Ästen voll werden (0 = egal)
+	var bis := 5                  # so groß sind die Äste höchstens
+	var vor_fest := 0             # so viele Äpfel liegen schon im Korb, wenn er kommt
 	var zufall := RandomNumberGenerator.new()
 
 	func _init(stufe_ := 0, saat := 0) -> void:
@@ -79,17 +93,31 @@ class Korb:
 		for i in PLAETZE: aeste[i] = anfang[i] if stufe == 0 else zufall.randi_range(1, 5)
 		neuer_korb()
 
+	## Die Wünsche einer Aufgabe (aufgaben.gd): schon gefüllte Mulden, Zahl der Äste, Größe der Äste. Gilt ab dem nächsten Korb
+	func stelle(a: Dictionary, neu_haengen := true) -> void:
+		regel_teile = int(a.get("teile", 0))
+		bis = int(a.get("bis", 5))
+		vor_fest = int(a.get("vor", 0))
+		if neu_haengen:
+			for i in PLAETZE: aeste[i] = zufall.randi_range(1, bis)
+		neuer_korb()
+
 	func neuer_korb() -> void:
 		teile.clear()
 		daneben = 0
-		vor = zufall.randi_range(2, 7) if stufe >= 2 and zufall.randf() < .6 else 0
+		vor = vor_fest
 		mulden = vor
 		if vor > 0: teile.append(vor)
+		for i in PLAETZE: aeste[i] = mini(aeste[i], bis)
 		_sichere()
 
 	func frei() -> int: return 10 - mulden
 	func voll() -> bool: return mulden >= 10
 	func sauber() -> bool: return daneben == 0
+	## So viele Äste sind in diesem Korb schon gelandet
+	func gelegt() -> int: return teile.size() - (1 if vor > 0 else 0)
+	## Genau voll, nichts daneben, und mit so vielen Ästen wie gewünscht
+	func wie_gewuenscht() -> bool: return voll() and sauber() and (regel_teile == 0 or gelegt() == regel_teile)
 
 	## Einen Ast in den Korb schütteln: so viele Äpfel fallen hinein, so viele kullern daneben
 	func lege(i: int) -> Dictionary:
@@ -104,36 +132,58 @@ class Korb:
 		return {zahl = n, rein = rein, daneben = n - rein, voll = voll()}
 
 	func tick(dt: float) -> void:
+		var gewachsen := false
 		for i in PLAETZE:
 			if aeste[i] > 0: continue
 			uhr[i] -= dt
-			if uhr[i] <= 0: aeste[i] = _neue_groesse(i)
+			if uhr[i] <= 0:
+				aeste[i] = _neue_groesse(i)
+				gewachsen = true
+		if gewachsen: _sichere()
+
+	## So viele Äste fehlen noch, wenn der Korb eine bestimmte Zahl von Ästen will und das noch aufgehen kann (sonst 0)
+	func noch_aeste() -> int:
+		if regel_teile <= 0 or gelegt() >= regel_teile: return 0
+		var noch := regel_teile - gelegt()
+		return noch if frei() >= noch and frei() <= noch * bis else 0
+
+	## Geht es mit diesen Ästen noch so auf, wie der Korb es will?
+	func moeglich(liste: Array) -> bool:
+		var noch := noch_aeste()
+		return genau(frei(), liste, noch) if noch > 0 else geht(frei(), liste)
 
 	## Ein neuer Ast wächst so, dass der Korb mit dem, was hängt, genau voll werden kann
 	func _neue_groesse(platz: int) -> int:
-		var rest := frei()
-		var wahl: Array[int] = [1, 2, 3, 4, 5]
-		for i in range(4, 0, -1):
+		var wahl: Array[int] = []
+		for n in range(1, bis + 1): wahl.append(n)
+		for i in range(wahl.size() - 1, 0, -1):
 			var k := zufall.randi_range(0, i)
 			var t := wahl[i]
 			wahl[i] = wahl[k]
 			wahl[k] = t
-		if rest <= 0 or geht(rest, aeste): return wahl[0]
+		if frei() <= 0 or moeglich(aeste): return wahl[0]
 		for s in wahl:
 			var probe_ := aeste.duplicate()
 			probe_[platz] = s
-			if geht(rest, probe_): return s
-		return mini(rest, 5)
+			if moeglich(probe_): return s
+		return wahl[0]
 
-	## Hängt nichts Passendes und wächst auch nichts nach, tauscht der Baum einen Ast aus
+	## Hängt nichts Passendes und wächst auch nichts nach, hängt der Baum eine passende Auswahl hin
 	func _sichere() -> void:
-		var rest := frei()
-		if rest <= 0 or geht(rest, aeste): return
+		if frei() <= 0 or moeglich(aeste): return
 		for i in PLAETZE:
-			if aeste[i] == 0: return      # hier wächst gleich das Passende
-		var platz := zufall.randi_range(0, PLAETZE - 1)
-		aeste[platz] = 0
-		aeste[platz] = _neue_groesse(platz)
+			if aeste[i] == 0: return      # hier wächst gleich etwas nach
+		# den Rest in Äste zerlegen: so viele, wie der Korb will, sonst so wenige wie nötig oder einer mehr
+		var rest := frei()
+		var noch := noch_aeste()
+		if noch == 0: noch = clampi(ceili(rest / float(bis)) + zufall.randi_range(0, 1), 1, mini(PLAETZE, rest))
+		var plaetze: Array[int] = []
+		for i in PLAETZE: plaetze.insert(zufall.randi_range(0, plaetze.size()), i)
+		for i in noch:
+			var bleiben := noch - i - 1
+			var t := zufall.randi_range(maxi(1, rest - bleiben * bis), mini(bis, rest - bleiben))
+			aeste[plaetze[i]] = t
+			rest -= t
 
 	## Lässt sich ziel genau aus einigen der Zahlen zusammensetzen?
 	static func geht(ziel: int, liste: Array) -> bool:
@@ -144,16 +194,28 @@ class Korb:
 				if s + z <= ziel: da[s + z] = true
 		return da.has(ziel)
 
-	## Ein Ast, der jetzt gut passt (für den Wink von Tüftel): am liebsten einer, der genau füllt, sonst der größte, der noch hineingeht
+	## Lässt sich ziel aus genau so vielen der Zahlen zusammensetzen?
+	static func genau(ziel: int, liste: Array, anzahl: int) -> bool:
+		var da := {Vector2i(0, 0): true}      # (Summe, Stück)
+		for z: int in liste:
+			if z <= 0: continue
+			for s: Vector2i in da.keys():
+				if s.x + z <= ziel and s.y < anzahl: da[Vector2i(s.x + z, s.y + 1)] = true
+		return da.has(Vector2i(ziel, anzahl))
+
+	## Ein Ast, der jetzt gut passt (für den Wink von Tüftel): am liebsten einer, der genau füllt, sonst der größte, mit dem es noch aufgeht
 	func tipp() -> int:
 		var rest := frei()
+		var noch := noch_aeste()
 		var bester := -1
 		for i in PLAETZE:
 			if aeste[i] <= 0 or aeste[i] > rest: continue
 			var uebrig := aeste.duplicate()
 			uebrig[i] = 0
-			if aeste[i] == rest or geht(rest - aeste[i], uebrig):
-				if bester < 0 or aeste[i] > aeste[bester]: bester = i
+			var gut := false
+			if noch > 0: gut = (aeste[i] == rest and noch == 1) or (noch > 1 and genau(rest - aeste[i], uebrig, noch - 1))
+			else: gut = aeste[i] == rest or geht(rest - aeste[i], uebrig)
+			if gut and (bester < 0 or aeste[i] > aeste[bester]): bester = i
 		return bester
 
 
@@ -166,6 +228,10 @@ class Wippe:
 	var mit_r := 0
 	var rechts: Array[int] = []  # was das Kind aufgelegt hat
 	var vorrat := 0              # Äpfel im Lager
+	var frei := false            # nur wiegen: Stücke gibt es beliebig viele, es kostet nichts
+	var erlaubt: Array[int] = [1, 2, 5, 10]
+	var bild := ""               # was beim Wiegen links liegt
+	var muss_flink := false      # gilt erst mit so wenigen Stücken wie möglich
 
 	func soll() -> int: return links + mit_l - mit_r
 	func liegt() -> int:
@@ -173,8 +239,8 @@ class Wippe:
 		for w in rechts: n += w
 		return n
 	func rest() -> int: return vorrat - liegt()
-	func kann(wert: int) -> bool: return rest() >= wert
-	func reicht() -> bool: return vorrat >= soll()
+	func kann(wert: int) -> bool: return erlaubt.has(wert) and (frei or rest() >= wert)
+	func reicht() -> bool: return frei or vorrat >= soll()
 	func lege(wert: int) -> bool:
 		if not kann(wert): return false
 		rechts.append(wert)
@@ -186,7 +252,18 @@ class Wippe:
 	func gleich() -> bool: return liegt() == soll()
 	## So wenige Stücke braucht man mindestens
 	static func wenigste(n: int) -> int: return n / 10 + (n % 10) / 5 + (n % 5) / 2 + (n % 5) % 2
-	func flink() -> bool: return gleich() and rechts.size() <= wenigste(soll())
+	## So wenige Stücke braucht es mit diesen Sorten mindestens (99: geht nicht)
+	static func wenigste_mit(n: int, werte: Array) -> int:
+		var best: Array[int] = [0]
+		for s in range(1, n + 1):
+			var m := 99
+			for w: int in werte:
+				if w <= s and best[s - w] + 1 < m: m = best[s - w] + 1
+			best.append(m)
+		return best[n]
+	func flink() -> bool: return gleich() and rechts.size() <= wenigste_mit(soll(), erlaubt)
+	## Die Wippe steht gerade, und so, wie die Aufgabe es will
+	func fertig() -> bool: return gleich() and (not muss_flink or flink())
 
 
 # ---------- Spielzeug 3: Tisch decken ----------
@@ -228,10 +305,14 @@ class Tisch:
 	func zufrieden(i: int) -> bool:
 		if teller[i] <= 0: return false
 		if will[i] > 0: return teller[i] >= will[i]
-		# Wer nichts Bestimmtes will, schaut auf die anderen: Keiner von ihnen soll mehr haben
+		# Wer nichts Bestimmtes will, schaut auf die anderen: Keiner von ihnen soll mehr haben.
+		# Und in die Schale: Reicht es dort noch für eine Runde, ist noch nicht fertig verteilt
+		var gleiche := 0
 		for k in teller.size():
-			if will[k] == 0 and teller[k] > teller[i]: return false
-		return true
+			if will[k] > 0: continue
+			gleiche += 1
+			if teller[k] > teller[i]: return false
+		return schale < gleiche
 
 	func bereit() -> bool:
 		for n in teller:
@@ -250,7 +331,8 @@ func _init(d: Dorf, saat := 0) -> void:
 	if saat != 0: zufall.seed = saat
 	else: zufall.randomize()
 	for i in DREHBUCH.size(): _buch.append(i)
-	for t: String in ["haus", "sammler", "beet", "laterne", "bank", "markt", "wolke"]: dorf.frei[t] = true
+	for t: String in ["haus", "sammler", "laterne", "markt", "wolke"]: dorf.frei[t] = true
+	for o in ORTE: dorf.frei[o.typ] = true
 	if dorf.pidis.size() >= 2 and figur.is_empty():
 		figur[dorf.pidis[0].id] = "tueftel"
 		figur[dorf.pidis[1].id] = "naschi"
@@ -339,6 +421,7 @@ func herz(n: int, bei: Variant = null) -> void:
 	if n <= 0: return
 	herzen += n
 	ereignisse.append({art = "herz", zahl = n, bei = bei})
+	_geschenke()
 	if not fest and herzen >= FEST_HERZEN:
 		fest = true
 		ereignisse.append({art = "fest"})
@@ -352,80 +435,91 @@ func _naechster_wunsch() -> void:
 		_buch.erase(i)
 		_wuensche(e)
 		return
-	if _buch.is_empty() or erfuellt >= 3: _wuensche(_zufallswunsch())
+	if _buch.is_empty(): _wuensche(_freier_wunsch())
 
 ## Kann dieser Wunsch jetzt schon kommen?
 func _geht(e: Dictionary) -> bool:
 	if not pidi_von(str(e.wer)): return false
 	for w in wuensche:
-		if str(w.art) == str(e.art): return false
-	match str(e.art):
-		"lernen": return dorf.zahl_bauten(str(e.typ)) > 0 and not bool(gelernt[e.typ].fertig)
-		"wolke": return dorf.wolken_weg() < Dorf.ZONEN
-		"essen": return _ort(str(e.wo)) != null
+		if str(w.art) == str(e.art) and str(w.get("spiel", "")) == str(e.get("spiel", "")): return false
+	if str(e.art) == "spiel": return hat_spiel(str(e.spiel))
 	return true
 
-func _ort(wo: String) -> Dorf.Bau:
-	if wo == "kapsel": return dorf.kapsel
-	for b in haeuser():
-		if b != dorf.kapsel: return b
-	return null
+## Gibt es dieses Spielzeug schon im Dorf?
+func hat_spiel(spiel: String) -> bool:
+	match spiel:
+		"korb": return true
+		"wippe": return erfuellt >= 1
+		"tisch": return haeuser().size() > 1
+	for typ: String in SPIEL_VON:
+		if SPIEL_VON[typ] == spiel and dorf.zahl_bauten(typ) > 0: return true
+	return false
+
+func spiele_da() -> Array[String]:
+	var l: Array[String] = []
+	for sp in Aufgaben.SPIELE:
+		if hat_spiel(sp): l.append(sp)
+	return l
+
+## Die Aufgabe, die bei diesem Spielzeug als Nächstes dran ist
+func aufgabe(spiel: String) -> Dictionary: return Aufgaben.hole(spiel, int(stufen.get(spiel, 0)))
+
+func hat_wunsch(spiel: String) -> bool:
+	for w in wuensche:
+		if str(w.art) == "spiel" and str(w.spiel) == spiel: return true
+	return false
 
 func _wuensche(e: Dictionary) -> void:
 	if e.is_empty(): return
-	var w := {nr = _naechster, wer = str(e.wer), art = str(e.art), typ = str(e.get("typ", "")), n = int(e.get("n", 1)), stand = 0, herzen = int(e.get("herzen", 1)), bau = 0, start = 0}
+	var w := {nr = _naechster, wer = str(e.wer), art = str(e.art), spiel = str(e.get("spiel", "")), typ = str(e.get("typ", "")), n = int(e.get("n", 1)), stand = 0, herzen = int(e.get("herzen", 2)), bau = 0, start = 0}
 	_naechster += 1
 	match str(w.art):
-		"essen":
-			var b: Dorf.Bau = e.bau if e.has("bau") else _ort(str(e.get("wo", "haus")))
-			if not b: return
-			w.bau = b.id
+		"spiel":
+			_reihum.erase(str(w.spiel))
+			_reihum.append(str(w.spiel))
 		"wolke": w.start = dorf.wolken_weg()
 		"tausch": w.start = dorf.zahl_bauten(str(w.typ))
-		"zwei":
-			w.start = dorf.zahl_bauten(str(w.typ))
-			w.n = 2
 	wuensche.append(w)
 	ereignisse.append({art = "wunsch", wunsch = w})
 
-## Nach dem Drehbuch: immer etwas zu tun, nie zweimal dasselbe zugleich
-func _zufallswunsch() -> Dictionary:
-	var wahl: Array[Dictionary] = []
+## Nach dem Drehbuch: reihum das Spielzeug, das am längsten nicht dran war. Jeder vierte Wunsch ist etwas Besonderes
+func _freier_wunsch() -> Dictionary:
+	var alle: Array = figur.values()
+	var wer := str(alle[(_naechster * 3 + zufall.randi_range(0, 1)) % alle.size()]) if not alle.is_empty() else "tueftel"
+	if _naechster % 4 == 0:
+		var b := _besonderer(wer)
+		if not b.is_empty(): return b
+	var best := ""
+	for sp in spiele_da():
+		if hat_wunsch(sp): continue
+		if not _reihum.has(sp): return {wer = wer, art = "spiel", spiel = sp}
+		if best == "" or _reihum.find(sp) < _reihum.find(best): best = sp
+	return {wer = wer, art = "spiel", spiel = best} if best != "" else _besonderer(wer)
+
+func _besonderer(wer: String) -> Dictionary:
 	var arten := {}
 	for w in wuensche: arten[str(w.art)] = true
-	var alle: Array = figur.values()
-	var wer := str(alle[zufall.randi_range(0, alle.size() - 1)]) if not alle.is_empty() else "tueftel"
-	if not arten.has("essen"):
-		for b in haeuser():
-			var l := bewohner(b)
-			if not l.is_empty(): wahl.append({wer = l[zufall.randi_range(0, l.size() - 1)], art = "essen", bau = b, herzen = 2})
-	if not arten.has("korb"): wahl.append({wer = wer, art = "korb", n = 2, herzen = 2})
-	if not arten.has("tausch") and not arten.has("zwei"):
-		wahl.append({wer = wer, art = "tausch", typ = SCHMUCK[zufall.randi_range(0, SCHMUCK.size() - 1)], herzen = 2})
-		if dorf.pidis.size() + 2 <= Daten.PIDIS: wahl.append({wer = "tueftel", art = "tausch", typ = "haus", herzen = 3})
-	if not arten.has("wolke") and dorf.wolken_weg() < Dorf.ZONEN: wahl.append({wer = wer, art = "wolke", herzen = 2})
-	if not arten.has("seiten"): wahl.append({wer = "tueftel", art = "seiten", n = seiten.size() + 2, herzen = 2})
-	if not arten.has("lernen") and not bool(gelernt.haus.fertig) and int(statistik.mahl) >= 1: wahl.append({wer = "tueftel", art = "lernen", typ = "haus", herzen = 3})
-	if wahl.is_empty(): return {}
-	return wahl[zufall.randi_range(0, wahl.size() - 1)]
+	if not arten.has("lernen") and dorf.zahl_bauten("sammler") > 0 and not bool(gelernt.sammler.fertig): return {wer = "tueftel", art = "lernen", typ = "sammler", herzen = 3}
+	if not arten.has("tausch") and pakete.is_empty():
+		if dorf.zahl_bauten("sammler") == 0: return {wer = "tueftel", art = "tausch", typ = "sammler", herzen = 2}
+		if _naechster % 8 == 0 and dorf.pidis.size() + 2 <= Daten.PIDIS: return {wer = wer, art = "tausch", typ = "haus", herzen = 3}
+	if not arten.has("wolke") and dorf.wolken_weg() < Dorf.ZONEN and _naechster % 8 == 4: return {wer = wer, art = "wolke", herzen = 3}
+	if not arten.has("tausch") and pakete.is_empty() and dorf.zahl_bauten("laterne") < 3: return {wer = wer, art = "tausch", typ = "laterne", herzen = 2}
+	return {}
 
 func _ist_erfuellt(w: Dictionary) -> bool:
 	match str(w.art):
-		"korb", "essen": return int(w.stand) >= int(w.n)
+		"spiel": return int(w.stand) >= int(w.n)
 		"tausch": return dorf.zahl_bauten(str(w.typ)) > int(w.start)
-		"zwei": return dorf.zahl_bauten(str(w.typ)) >= int(w.start) + 2
 		"wolke": return dorf.wolken_weg() > int(w.start)
 		"lernen": return bool(gelernt[w.typ].fertig)
-		"seiten": return seiten.size() >= int(w.n)
 	return false
 
 ## Fortschritt eines Wunsches von 0 bis 1 (für den Balken)
 func fortschritt(w: Dictionary) -> float:
 	match str(w.art):
-		"korb", "essen": return clampf(float(w.stand) / maxf(1, float(w.n)), 0, 1)
-		"zwei": return clampf((dorf.zahl_bauten(str(w.typ)) - int(w.start)) / 2.0, 0, 1)
+		"spiel": return clampf(float(w.stand) / maxf(1, float(w.n)), 0, 1)
 		"lernen": return clampf(float(gelernt[w.typ].zahl) / LERN_RUNDEN, 0, 1)
-		"seiten": return clampf(float(seiten.size()) / maxf(1, float(w.n)), 0, 1)
 	return 0.0
 
 func _erfuelle(w: Dictionary) -> void:
@@ -436,49 +530,122 @@ func _erfuelle(w: Dictionary) -> void:
 	ereignisse.append({art = "erfuellt", wunsch = w})
 	herz(int(w.herzen), pidi_von(str(w.wer)))
 
-## Ein Satz zum Wunsch, kurz und ohne Zahlenaufgabe
+## Ein Satz zum Wunsch: bei einem Spielzeug der Satz seiner nächsten Aufgabe
 func satz(w: Dictionary) -> String:
 	var wer := name_von(str(w.wer))
 	match str(w.art):
-		"korb": return "%s möchte Äpfel. Fülle einen Korb!" % wer if int(w.n) <= 1 else "%s möchte Äpfel. Fülle %d Körbe!" % [wer, int(w.n)]
+		"spiel": return str(aufgabe(str(w.spiel)).satz)
 		"tausch": return "%s wünscht sich: %s. Tausche beim Händler!" % [wer, _mit_artikel(str(w.typ))]
-		"zwei": return "%s möchte zwei gleiche: %s" % [wer, Daten.BAUTEN[w.typ].name]
-		"essen": return "%s hat Hunger. Deck den Tisch!" % wer
 		"wolke": return "%s ist neugierig: Was ist unter der Wolke?" % wer
-		"lernen": return "Zeig der Hütte, wie man Körbe füllt!" if str(w.typ) == "sammler" else "Zeig dem Haus, wie man den Tisch deckt!"
-		"seiten": return "%s sammelt Seiten für sein Buch." % wer
+		"lernen": return "Zeig der Hütte, wie man Körbe füllt!"
 	return ""
 
 static func _mit_artikel(typ: String) -> String:
-	return {haus = "ein Haus", sammler = "eine Sammelhütte", beet = "ein Blumenbeet", laterne = "eine Laterne", bank = "eine Bank"}.get(typ, typ)
+	return {haus = "ein Haus", sammler = "eine Sammelhütte", beet = "ein Blumenbeet", laterne = "eine Laterne", bank = "eine Bank"}.get(typ, "etwas Neues")
 
 ## Bild für die Wunschblase
 func zeichen(w: Dictionary) -> String:
 	match str(w.art):
-		"korb": return "s_korb_voll"
-		"tausch", "zwei": return Daten.bild(str(w.typ))
-		"essen": return "s_teller"
+		"spiel": return str(ZEICHEN.get(str(w.spiel), "stern"))
+		"tausch", "lernen": return Daten.bild(str(w.typ))
 		"wolke": return "wolke"
-		"lernen": return Daten.bild(str(w.typ))
-		"seiten": return "s_buch"
 	return "stern"
+
+## Eine Aufgabe ist geschafft: Die Leiter dieses Spielzeugs rückt eins weiter, ein Wunsch danach ist erfüllt.
+## Ohne Wunsch gespielt gibt es trotzdem ein Herz. glatt: ohne Panne
+func geschafft(spiel: String, glatt := true) -> void:
+	stufen[spiel] = int(stufen.get(spiel, 0)) + 1
+	gemacht[spiel] = int(gemacht.get(spiel, 0)) + 1
+	statistik.aufgaben = int(statistik.aufgaben) + 1
+	if glatt: statistik.glatt = int(statistik.glatt) + 1
+	var gewuenscht := false
+	for w in wuensche:
+		if str(w.art) == "spiel" and str(w.spiel) == spiel and int(w.stand) < int(w.n):
+			w.stand = int(w.stand) + 1
+			gewuenscht = true
+			break
+	if not gewuenscht: herz(1)
+	ereignisse.append({art = "geschafft", spiel = spiel, glatt = glatt})
+
+## Ein Spielzeug aus regeln.gd meldet sich fertig. Prüft, ob es so lief, wie die Aufgabe es wollte, schreibt die Seite ins Buch und zählt.
+## Gibt zurück, ob die Aufgabe geschafft ist (sonst: noch einmal versuchen)
+func abschluss(spiel: String, r: Variant) -> bool:
+	var gut := false
+	var glatt := true
+	if r is Regeln.Muster:
+		var m: Regeln.Muster = r
+		gut = m.fertig()
+		glatt = m.pannen == 0
+		if gut and glatt: seite("muster", m.folge.slice(0, mini(m.folge.size(), maxi(6, m.einheit.size() * 2))), 0)
+	elif r is Regeln.Bruecke:
+		var b: Regeln.Bruecke = r
+		gut = b.wie_gewuenscht()
+		glatt = b.pannen == 0
+		if b.drueben() and b.liegt.size() >= 2: seite("bruecke", b.liegt, b.laenge)
+	elif r is Regeln.Huepfen:
+		var h: Regeln.Huepfen = r
+		gut = h.wie_gewuenscht()
+		glatt = h.platsch == 0
+		if h.fertig() and h.weg.size() >= 2 and h.weg.size() <= 5: seite("huepfen", h.weg, h.pos)
+	elif r is Regeln.Reihe:
+		var o: Regeln.Reihe = r
+		gut = o.sortiert()
+		glatt = o.zuege <= o.werte.size()
+		if gut: seite("reihe", o.werte, -1 if o.ab else 1)
+	elif r is Regeln.Folge:
+		var f: Regeln.Folge = r
+		gut = f.fertig()
+		glatt = f.pannen == 0
+		if gut: seite("folge", f.folge, 0)
+	elif r is Regeln.Weg:
+		var w: Regeln.Weg = r
+		gut = w.wie_gewuenscht()
+		glatt = w.pannen == 0
+		if gut and w.befehle.size() <= 8: seite("weg", w.befehle, 0)
+	elif r is Regeln.Spiegel:
+		gut = (r as Regeln.Spiegel).fertig()
+		glatt = (r as Regeln.Spiegel).pannen == 0
+	elif r is Regeln.Blick:
+		var k: Regeln.Blick = r
+		gut = k.fertig()
+		glatt = k.fehl == 0
+		var letzte: Array = k.runden.back()
+		if gut and letzte.size() == 2: seite("blick", [Regeln.Blick.menge(letzte[0]), Regeln.Blick.menge(letzte[1])], 0)
+	if gut: geschafft(spiel, glatt)
+	return gut
+
+## Baut die Regeln eines Spielzeugs aus regeln.gd für seine nächste Aufgabe
+func regel(spiel: String) -> Variant:
+	var a := aufgabe(spiel)
+	match spiel:
+		"muster": return Regeln.Muster.aus(a)
+		"bruecke": return Regeln.Bruecke.aus(a)
+		"huepfen": return Regeln.Huepfen.aus(a)
+		"reihe": return Regeln.Folge.aus(a) if a.has("folge") else Regeln.Reihe.aus(a)
+		"weg": return Regeln.Weg.aus(a)
+		"spiegel": return Regeln.Spiegel.aus(a)
+		"blick": return Regeln.Blick.aus(a)
+	return null
+
+## Der Händler bringt neue Orte, sobald genug Herzen da sind
+func _geschenke() -> void:
+	while geschenkt < ORTE.size() and herzen >= int(ORTE[geschenkt].ab) and _buch.is_empty():
+		var o: Dictionary = ORTE[geschenkt]
+		geschenkt += 1
+		pakete.append(str(o.typ))
+		ereignisse.append({art = "geschenk", typ = str(o.typ), spiel = str(o.spiel)})
 
 
 # ---------- Spielzeug 1: Korb ----------
-func korb_stufe() -> int:
-	var s := 0 if int(statistik.sauber) < 2 else (1 if int(statistik.sauber) < 5 else 2)
-	return maxi(0, s - 1) if korb_unsauber >= 2 else s
-
 func korb_spiel(saat := 0) -> Korb:
-	# Beim allerersten Korb hängen zwei Fünfer vorn, danach nur noch auf der leichten Stufe gemischt
-	var k := Korb.new(korb_stufe(), saat)
-	if int(statistik.koerbe) > 0 and k.stufe == 0:
-		for i in Korb.PLAETZE: k.aeste[i] = [5, 3, 2, 5, 4, 1, 5, 2, 3][(i + int(statistik.koerbe) * 2) % 9]
-		k._sichere()
+	# Beim allerersten Korb hängen zwei Fünfer vorn
+	var erster := int(statistik.koerbe) == 0
+	var k := Korb.new(0 if erster else 1, saat)
+	k.stelle(aufgabe("korb"), not erster)
 	return k
 
-## Ein Korb ist voll: zehn Äpfel ins Lager. Sauber gefüllt gibt eine Seite im Buch
-func korb_voll(k: Korb) -> void:
+## Ein Korb ist voll: zehn Äpfel ins Lager. Genau gefüllt gibt eine Seite im Buch. Gibt zurück, ob die Aufgabe damit geschafft ist
+func korb_voll(k: Korb) -> bool:
 	dorf.gib_ins_lager("apfel", 10)
 	statistik.koerbe = int(statistik.koerbe) + 1
 	igel += k.daneben
@@ -487,51 +654,72 @@ func korb_voll(k: Korb) -> void:
 		korb_unsauber = 0
 		seite("korb", k.teile, 10)
 	else: korb_unsauber += 1
-	for w in wuensche:
-		if str(w.art) == "korb": w.stand = int(w.stand) + 1
 	zeige("sammler", k.sauber())
 	ereignisse.append({art = "korb", sauber = k.sauber()})
+	var gut := str(aufgabe("korb").art) == "voll" or k.wie_gewuenscht()
+	if gut: geschafft("korb", k.sauber())
+	return gut
 
 
 # ---------- Spielzeug 2: Wippe ----------
 func haendler_da() -> bool: return haendler_weg <= 0 and erfuellt >= 1
 
-## Was der Händler als Nächstes bringt: das, was sich gerade jemand wünscht, sonst Schmuck
+## Was der Händler zum Tausch anbietet: das, was sich gerade jemand wünscht, sonst reihum Schmuck, Häuser und Orte, die es schon gibt
 func angebot() -> String:
 	for w in wuensche:
-		if str(w.art) == "tausch" or str(w.art) == "zwei": return str(w.typ)
-	return SCHMUCK[int(statistik.tausch) % SCHMUCK.size()]
+		if str(w.art) == "tausch": return str(w.typ)
+	var wahl: Array[String] = ["laterne"]
+	if dorf.zahl_bauten("sammler") == 0: wahl.append("sammler")
+	if dorf.pidis.size() + 2 <= Daten.PIDIS: wahl.append("haus")
+	for i in geschenkt:
+		if dorf.zahl_bauten(str(ORTE[i].typ)) > 0: wahl.append(str(ORTE[i].typ))
+	return wahl[int(statistik.tausch) % wahl.size()]
 
 func gewicht(typ: String) -> int:
+	var mal := int(gekauft.get(typ, 0))
+	if not GEWICHT.has(typ): return mini(6 + mal * 3, 18)
 	var l: Array = GEWICHT[typ]
-	return int(l[mini(int(gekauft.get(typ, 0)), l.size() - 1)])
+	return int(l[mini(mal, l.size() - 1)])
 
+## Wünscht sich jemand das Wiegen, wiegt der Händler seine Sachen (kostet nichts). Sonst wird getauscht: Äpfel gegen Ware
 func wippe_spiel() -> Wippe:
+	if hat_wunsch("wippe"): return wiegen(aufgabe("wippe"))
 	var w := Wippe.new()
 	w.typ = angebot()
 	w.links = gewicht(w.typ)
 	w.vorrat = dorf.verfuegbar("apfel")
-	# Ab dem dritten Tausch fährt manchmal jemand mit: Naschi beim Händler, oder die Zwillinge, einer auf jeder Seite
-	var n := int(statistik.tausch)
-	if n >= 2 and pidi_von("naschi") and n % 3 == 2: w.mit_l = 1
-	elif n >= 3 and pidi_von("mimi") and pidi_von("momo") and n % 3 == 0:
-		w.mit_l = 1
-		w.mit_r = 1
+	return w
+
+static func wiegen(a: Dictionary) -> Wippe:
+	var w := Wippe.new()
+	w.frei = true
+	w.bild = str(a.bild)
+	w.links = int(a.gewicht)
+	w.mit_l = int(a.get("mit_l", 0))
+	w.mit_r = int(a.get("mit_r", 0))
+	w.erlaubt.assign(a.get("erlaubt", [1, 2, 5, 10]))
+	w.muss_flink = bool(a.get("flink", false))
 	return w
 
 ## Die Wippe steht gerade: Die Äpfel gehen an den Händler, die Ware kommt als Paket
 func getauscht(w: Wippe) -> bool:
-	if not w.gleich() or not dorf.nimm_aus_lager("apfel", w.liegt()): return false
+	if w.frei or not w.gleich() or not dorf.nimm_aus_lager("apfel", w.liegt()): return false
 	gekauft[w.typ] = int(gekauft.get(w.typ, 0)) + 1
 	statistik.tausch = int(statistik.tausch) + 1
 	pakete.append(w.typ)
 	haendler_weg = 9.0
 	if w.rechts.size() >= 2: seite("wippe", w.rechts, w.liegt())
-	if w.flink() and w.rechts.size() >= 2: herz(1, markt())
 	ereignisse.append({art = "tausch", typ = w.typ})
 	return true
 
-## Ein Paket ist aufgestellt. In ein Haus ziehen gleich zwei ein, eine Hütte wartet, bis man es ihr zeigt
+## Gewogen: Die Wippe steht gerade, so wie die Aufgabe es will
+func gewogen(w: Wippe) -> bool:
+	if not w.frei or not w.fertig(): return false
+	if w.rechts.size() >= 2: seite("wippe", w.rechts, w.liegt())
+	geschafft("wippe", w.flink())
+	return true
+
+## Ein Paket ist aufgestellt. In ein Haus ziehen gleich zwei ein, eine Hütte wartet, bis man es ihr zeigt, ein neuer Ort bringt sofort einen Wunsch mit
 func aufgestellt(b: Dorf.Bau) -> void:
 	pakete.erase(b.typ)
 	if dorf.ist_haus(b) and b.bewohner == 0:
@@ -543,6 +731,11 @@ func aufgestellt(b: Dorf.Bau) -> void:
 			figur[p.id] = (["mimi", "momo"][i] if erste else "neu%d" % (figur.size() - 4))
 			ereignisse.append({art = "einzug", bau = b, pidi = p})
 	if dorf.ist_sammler(b): _stelle_ein(b)
+	var spiel := str(SPIEL_VON.get(b.typ, ""))
+	if spiel != "" and b.typ != "haus" and dorf.zahl_bauten(b.typ) == 1 and not hat_wunsch(spiel) and _buch.is_empty():
+		var alle: Array = figur.values()
+		_wuensche({wer = str(alle[_naechster % alle.size()]), art = "spiel", spiel = spiel})
+		_pause = 4.0
 
 func _stelle_ein(b: Dorf.Bau) -> void:
 	b.an = bool(gelernt.sammler.fertig)
@@ -551,45 +744,22 @@ func _stelle_ein(b: Dorf.Bau) -> void:
 
 
 # ---------- Spielzeug 3: Tisch ----------
-func tisch_stufe() -> int:
-	var s := mini(3, int(statistik.mahl) / 2)
-	return maxi(0, s - 1) if tisch_daneben else s
-
-## Wer sitzt am Tisch, wie viele Äpfel stehen in der Schale? null, wenn die Äpfel nicht einmal für einen je Pidi reichen
+## Wer sitzt am Tisch, wie viele Äpfel stehen in der Schale? Das sagt die nächste Aufgabe. Zuerst sitzen die Bewohner des Hauses
 func tisch_spiel(b: Dorf.Bau) -> Tisch:
+	var a := aufgabe("tisch")
 	var leute := bewohner(b)
-	var stufe := tisch_stufe()
-	if stufe >= 1 and not leute.has("naschi") and pidi_von("naschi") and leute.size() < 4: leute.append("naschi")
+	for k: String in figur.values():
+		if leute.size() < int(a.gaeste) and not leute.has(k): leute.append(k)
+	leute = leute.slice(0, int(a.gaeste))
 	if leute.is_empty(): return null
-	var n := leute.size()
-	var wollen: Array[int] = []
-	var aepfel := n * 2
-	if stufe == 1: aepfel = n * 2
-	elif stufe == 2: aepfel = n * zufall.randi_range(2, 3) + 1
-	elif stufe >= 3:
-		aepfel = 0
-		for i in n:
-			wollen.append(zufall.randi_range(1, 4))
-			aepfel += wollen[i]
-		# Die Zwillinge wollen auch hier dasselbe
-		var a := leute.find("mimi")
-		var c := leute.find("momo")
-		if a >= 0 and c >= 0:
-			aepfel += wollen[a] - wollen[c]
-			wollen[c] = wollen[a]
-		aepfel += zufall.randi_range(0, 2)
-	# Reichen die Äpfel im Lager nicht, gibt es den einfachen Tisch (zwei für jeden). Reicht es auch dafür nicht: erst Körbe füllen
-	if dorf.verfuegbar("apfel") < aepfel:
-		wollen.clear()
-		aepfel = n * 2
-	if not dorf.nimm_aus_lager("apfel", aepfel): return null
+	# sitzen weniger am Tisch, als die Aufgabe will, gibt es für jeden zwei
 	var t := Tisch.new()
-	t.setze(leute, aepfel, wollen)
+	if leute.size() < int(a.gaeste): t.setze(leute, leute.size() * 2)
+	else: t.setze(leute, int(a.aepfel), a.get("will", []))
 	return t
 
-## Es wird gegessen. Was in der Schale bleibt, geht zurück ins Lager
-func gegessen(t: Tisch, b: Dorf.Bau) -> void:
-	if t.schale > 0: dorf.gib_ins_lager("apfel", t.schale)
+## Es wird gegessen. Sind alle zufrieden, ist die Aufgabe geschafft
+func gegessen(t: Tisch, b: Dorf.Bau) -> bool:
 	var gut := t.alle_zufrieden()
 	statistik.mahl = int(statistik.mahl) + 1
 	tisch_daneben = not gut
@@ -599,17 +769,10 @@ func gegessen(t: Tisch, b: Dorf.Bau) -> void:
 		for n in t.teller: auf.append(n)
 		if t.schale > 0: auf.append(t.schale)
 		seite("tisch", auf, t.anfang)
-		herz(1, b)
-	for w in wuensche:
-		if str(w.art) == "essen" and int(w.bau) == b.id: w.stand = int(w.stand) + 1
+		geschafft("tisch", true)
 	zeige("haus", gut)
 	ereignisse.append({art = "mahl", bau = b, gut = gut})
-
-## Abgebrochen: Alles kommt zurück ins Lager
-func tisch_zurueck(t: Tisch) -> void:
-	var n := t.schale
-	for k in t.teller: n += k
-	if n > 0: dorf.gib_ins_lager("apfel", n)
+	return gut
 
 
 # ---------- Beibringen ----------
@@ -640,8 +803,9 @@ func sterne(typ: String) -> int:
 func seite(art: String, teile: Array, summe: int) -> bool:
 	var l: Array[int] = []
 	for t: int in teile: l.append(t)
-	l.sort()
-	l.reverse()
+	if art in ["korb", "wippe", "tisch", "bruecke", "huepfen"]:
+		l.sort()
+		l.reverse()
 	for s in seiten:
 		if str(s.art) == art and s.teile == l: return false
 	var s := {art = art, teile = l, summe = summe}
@@ -649,11 +813,20 @@ func seite(art: String, teile: Array, summe: int) -> bool:
 	ereignisse.append({art = "seite", seite = s})
 	return true
 
-## Die Seite in Pidi-Schrift: „5 + 3 + 2 = 10“
+## Die Seite in Pidi-Schrift: „5 + 3 + 2 = 10“, „7 = 5 + 2“, „10 − 2 = 8“, „2 < 4 < 7“, „2, 4, 6, 8“. Muster, Weg und Spiegel sind Bilder ohne Schrift
 static func schrift(s: Dictionary) -> String:
 	var t: Array[String] = []
 	for n: int in s.teile: t.append(str(n))
-	if str(s.art) == "wippe": return "%d = %s" % [int(s.summe), " + ".join(t)]
+	match str(s.art):
+		"wippe": return "%d = %s" % [int(s.summe), " + ".join(t)]
+		"huepfen":
+			var text := ""
+			for n: int in s.teile: text += (str(n) if text == "" else (" + %d" % n if n > 0 else " − %d" % -n))
+			return "%s = %d" % [text, int(s.summe)]
+		"reihe": return (" > " if int(s.summe) < 0 else " < ").join(t)
+		"folge": return ", ".join(t)
+		"blick": return "%s %s %s" % [t[0], "=" if s.teile[0] == s.teile[1] else (">" if s.teile[0] > s.teile[1] else "<"), t[1]]
+		"muster", "weg", "spiegel": return ""
 	return "%s = %d" % [" + ".join(t), int(s.summe)]
 
 
@@ -664,7 +837,8 @@ func sichern() -> Dictionary:
 	for i in dorf.bauten.size():
 		if dorf.ist_haus(dorf.bauten[i]): f.append([i, bewohner(dorf.bauten[i])])
 	return {v = 2, herzen = herzen, seiten = seiten, wuensche = wuensche, erfuellt = erfuellt, buch = _buch, naechster = _naechster, gelernt = gelernt, figur = f, gekauft = gekauft,
-		haendler_weg = haendler_weg, pakete = pakete, igel = igel, fest = fest, korb_unsauber = korb_unsauber, tisch_daneben = tisch_daneben, statistik = statistik}
+		haendler_weg = haendler_weg, pakete = pakete, igel = igel, fest = fest, korb_unsauber = korb_unsauber, tisch_daneben = tisch_daneben, statistik = statistik,
+		stufen = stufen, gemacht = gemacht, geschenkt = geschenkt, reihum = _reihum}
 
 static func laden(d: Dictionary, dorf_: Dorf) -> Probe:
 	var p := Probe.new(dorf_)
@@ -702,6 +876,10 @@ static func laden(d: Dictionary, dorf_: Dorf) -> Probe:
 	p.igel = int(d.get("igel", 0))
 	p.fest = bool(d.get("fest", false))
 	p.korb_unsauber = int(d.get("korb_unsauber", 0))
+	for k: String in d.get("stufen", {}): p.stufen[k] = int(d.stufen[k])
+	for k: String in d.get("gemacht", {}): p.gemacht[k] = int(d.gemacht[k])
+	p.geschenkt = int(d.get("geschenkt", 0))
+	p._reihum.assign(d.get("reihum", []))
 	p.tisch_daneben = bool(d.get("tisch_daneben", false))
 	for k: String in p.statistik: p.statistik[k] = (d.get("statistik", {}) as Dictionary).get(k, p.statistik[k])
 	for b in dorf_.bauten:

@@ -87,7 +87,7 @@ func _weg_damit() -> void:
 	gefuellt += 1
 	flieg("s_korb_voll", korb_ort, Vector2(r.x + 60, r.y + 48), .5, 150, 2 * C * ek + 40, Callable(), 0, 44)
 	Klang.spiele("plopp", -3, .8)
-	k.stufe = probe.korb_stufe()      # wer sauber füllt, bekommt mit der Zeit kniffligere Körbe
+	k.stelle(probe.aufgabe("korb"), false)      # der nächste Korb gehört zur nächsten Aufgabe
 	k.neuer_korb()
 	_neuer_korb()
 	_voll = -1.0
